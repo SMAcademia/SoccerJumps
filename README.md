@@ -51,3 +51,10 @@ Próxima fase: Copa del Rey y Champions League.
 - **Entradas**: precio general y precio propio para el próximo partido en casa. La ocupación influye en la taquilla y en la ventaja de local.
 - **Personal** con niveles (★) y sueldo semanal: 2º entrenador, entrenador de porteros, preparador físico, psicólogo, médico, fisioterapeuta, analista de vídeo y ojeador de cantera, cada uno con funciones propias. Puedes despedir y fichar.
 - Guardado `scs_save_v5` (las partidas de fases anteriores no son compatibles).
+
+## Fase 5 – TV, mercado de entrenadores y estadio ampliable
+
+- **Derechos de TV**: cada temporada eliges entre tres patrocinadores con condiciones distintas (adelanto en efectivo, pago semanal y duración de 1 o 2 temporadas; uno de ellos da prima si cumples el objetivo). Si juegas sin elegir se firma el equilibrado.
+- **Mercado de entrenadores**: tras cada temporada puedes recibir ofertas de otros clubes de tu liga (más o menos ofertas según tu resultado). Se aceptan antes de jugar la J1; cambias de club con su plantilla, presupuesto y estadio.
+- **Estadio**: nuevas ampliaciones (aparcamientos, fanzone, accesos PMR, gimnasio y campo auxiliar de cantera) además de gradas, luces, VIP y césped. El dibujo del estadio se genera con las mejoras: de campo de barrio a coliseo. Efectos: taquilla y aforo, tienda, patrocinio, ánimo de la afición, lesiones, recuperación, evolución de jugadores y calidad/plazas de la cantera.
+- Guardado `scs_save_v6` (las partidas anteriores no son compatibles).

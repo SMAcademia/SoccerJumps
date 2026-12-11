@@ -169,10 +169,17 @@ const BEATS={1:0,0:3,3:2,2:1},COUNTER=[1,2,3,0],MINDN=["Defensiva","Equilibrada"
 const MERCH=[["Camiseta","👕",.016,45],["Bufanda","🧣",.005,15],["Taza","☕",.003,9],["Póster","🖼️",.0025,6],["Gorra","🧢",.004,18]];
 const LVM=[0,1,1.45,1.9],TIERN=["Popular","Normal","Premium"];
 let LASTM=null;
-const OBRAS={Gradas:"+28% taquilla por nivel",Luces:"+ventaja de local y taquilla",VIP:"+30% patrocinio por nivel",Cesped:"+técnica y menos lesiones"};
+const OBRAS={Gradas:"+28% taquilla por nivel",Luces:"+ventaja de local y taquilla",VIP:"+30% patrocinio por nivel",Cesped:"+técnica y menos lesiones",
+ Aparca:"Aparcamientos: más aforo y +4% taquilla por nivel",Fanzone:"Fanzone: +12% tienda y más ánimo de la afición",PMR:"Accesos PMR: más aforo, +3% patrocinio y ánimo",
+ Gimnasio:"Gimnasio: menos lesiones, más recuperación y mejor evolución de los jugadores",Cantera:"Campo auxiliar: mejores juveniles, más plazas y progresión"};
+const NEWOB=["Aparca","Fanzone","PMR","Gimnasio","Cantera"];
+const obCost=(k,lv)=>NEWOB.includes(k)?(lv+1)*4:lv*5;
+const TVN=["Canal Costa","Sportvisión","Iberia Play","Liga Stream","Atlántico TV","Nova Deportes"];
+function initObras(c){const p=c.pres;return{Gradas:p>=1.4?3:p>=1.1?2:1,Luces:p>=1.2?2:1,VIP:p>=1.25?2:1,Cesped:p>=1.15?2:1,
+ Aparca:p>=1.45?3:p>=1.2?2:p>=.95?1:0,Fanzone:p>=1.3?2:p>=1.1?1:0,PMR:p>=1.4?2:p>=1.15?1:0,Gimnasio:p>=1.35?2:p>=1.0?1:0,Cantera:p>=1.3?2:p>=1.05?1:0};}
 const NOM=["Hugo","Martín","Lucas","Leo","Pablo","Álvaro","Adrián","Enzo","Diego","Iker","Yeray","Ayoze","Dani","Marc","Nacho","Rubén","Aitor","Jonay","Samu","Borja"];
 const APE=["García","Rodríguez","López","Martínez","Sánchez","Pérez","Gómez","Ruiz","Díaz","Moreno","Torres","Santana","Hernández","Navarro","Cabrera","Suárez","Medina","Ortega","Vega","Castro"];
-const LS="scs_save_v5",MAXS=30,MINS=16;
+const LS="scs_save_v6",MAXS=30,MINS=16;
 const BREAKS=[5,10,15,29];
 const PRIZE20=[14,10,8,6,4.5,4,3,2.6,2.2,2,1.6,1.4,1.2,1,.8,.7,.6,.5,.4,.3];
 const NATA=new Set(["ESP","FRA","ARG","BRA","ENG","POR","GER","NED"]),NATB=new Set(["BEL","ITA","URU","CRO","COL","MAR","USA","MEX","JPN","KOR","SEN","NGA","TUR","SUI","DEN","NOR","SWE","AUT","CIV","CMR","GHA","SRB","POL","UKR"]);
@@ -208,7 +215,7 @@ function calcVal(p){const f=p.a<=21?1.25:p.a<=24?1.1:p.a<=29?1:p.a<=32?.8:.55;re
 function mkP(str){const[n,p,o,a,nat]=str.split("|");const q={id:id(),n,p,o:+o,a:+a,nat:nat||"ESP",e:rnd(88,100),g:0,inj:0,sus:0,sel:0,yc:0};q.val=calcVal(q);return q;}
 function genP(pos,olo,ohi,alo,ahi){return mkP(`${pick(NOM)} ${pick(APE)}|${pos}|${rnd(olo,ohi)}|${rnd(alo,ahi)}|${pick(NATS)}`);}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");return s&&s.v===5?s:null;}catch(e){return null;}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");return s&&s.v===6?s:null;}catch(e){return null;}}
 
 /* ============ ALINEACIONES ============ */
 function autoSlots(c,form,skipBad){
@@ -320,9 +327,9 @@ function start(idx,cust){
     const k=clubs[idx],o=k.ros.map(p=>p.o).sort((a,b)=>b-a).slice(0,11),base=Math.round(o.reduce((a,b)=>a+b,0)/11);
     k.n=cust.n;k.s=cust.s;k.col=cust.col;k.coach="Tú";k.ros=mkSquad(base);k.cash=Math.max(6,k.cash);k.custom=true;
   }
-  S={v:5,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
+  S={v:6,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
      staff:[{id:id(),r:"2º Entrenador",n:"Carlos Mendoza",lv:1,w:.003,b:"★☆☆"}],sty:{plan:0,mind:1,press:1},tix:1,tixm:{},mer:[{lv:1,t:1},{lv:0,t:1},{lv:0,t:1},{lv:0,t:1},{lv:0,t:1}],hype:.5,cm:0,awh:[],mo:-1,mktP:[],mktS:[],canLvl:1,youths:[],
-     obras:{Gradas:1,Luces:1,VIP:1,Cesped:1},obraAct:null,logs:[cust?`Nace ${cust.n}. Tienes 10 temporadas para llegar a lo más alto.`:"Bienvenido al club. Tienes 10 temporadas por delante."],hof:[],ev:[],cup:null,cl:null,clq:null,
+     obras:initObras(clubs[idx]),tv:null,tvo:[],offers:[],obraAct:null,logs:[cust?`Nace ${cust.n}. Tienes 10 temporadas para llegar a lo más alto.`:"Bienvenido al club. Tienes 10 temporadas por delante."],hof:[],ev:[],cup:null,cl:null,clq:null,
      fix:[],ofix:[],oi:0,fed:FED.map(f=>({n:f[0],s:f[1],col:f[2],std:f[3]})),obj:1,fin:0,over:false,last:null};
   S.clubs.forEach(k=>k.sf=1+(Math.random()-.5)*SFV);
   setFix();setComps();
@@ -344,10 +351,11 @@ function genMkt(){
 }
 function addYouth(free){
   const c=me();
-  if(S.youths.length>=5){if(!free)toast("Cantera llena (5)");return;}
+  const cap=5+((S.obras.Cantera||0)>=2?1:0)+((S.obras.Cantera||0)>=4?1:0);
+  if(S.youths.length>=cap){if(!free)toast(`Cantera llena (${cap})`);return;}
   if(!free){if(c.cash<.6)return toast("Falta presupuesto");c.cash=+(c.cash-.6).toFixed(2);}
-  const o=rnd(58+S.canLvl*2,66+S.canLvl*2),bonus=Math.round(ef("Ojeador Cantera")*4);
-  S.youths.push({id:id(),nat:pick(NATS),n:`${pick(NOM)} ${pick(APE)}`,p:pick(["POR","DEF","MED","DEL"]),a:rnd(15,17),o,pot:Math.min(94,rnd(o+10,82+S.canLvl*3)+bonus)});
+  const CA=S.obras.Cantera||0,o=rnd(58+S.canLvl*2+CA,66+S.canLvl*2+CA),bonus=Math.round(ef("Ojeador Cantera")*4);
+  S.youths.push({id:id(),nat:pick(NATS),n:`${pick(NOM)} ${pick(APE)}`,p:pick(["POR","DEF","MED","DEL"]),a:rnd(15,17),o,pot:Math.min(94,rnd(o+10,82+S.canLvl*3+CA*2)+bonus)});
   if(!free)render();
 }
 function fixAI(c){
@@ -382,7 +390,7 @@ function step(m){
       s.out=true;if(t.isMe)p.sus=1;ev.push({t:"r",min:m.min,sd,tx:`🟥 ¡Roja directa a ${p.n} (${t.c.s})!`});
     }
     /* lesiones (solo del club del usuario) */
-    if(t.isMe&&Math.random()<.0006*(1-.08*(S.obras.Cesped-1))*(1-.0015*S.tr.fis)*(1-.2*ef("Médico"))){
+    if(t.isMe&&Math.random()<.0006*(1-.08*(S.obras.Cesped-1))*(1-.0015*S.tr.fis)*(1-.2*ef("Médico"))*(1-.06*(S.obras.Gimnasio||0))){
       const cand=t.slots.filter(s=>!s.out),s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
       p.inj=Math.max(1,Math.round(rnd(1,5)*inj7()));
       ev.push({t:"i",min:m.min,sd,tx:`🚑 Lesión de ${p.n}: baja ${p.inj} jornada(s).`});
@@ -426,6 +434,31 @@ let KSC=22,SFV=.14,CMP=.78;
 
 /* ============ FLUJO DE JORNADA ============ */
 /* ============ PREMIOS ============ */
+function genTv(){
+  const c=me(),an=.18*ECSC*(c.div===1?1:.55)*c.pres*38,nm=[...TVN].sort(()=>Math.random()-.5),j=()=>.92+Math.random()*.16;
+  S.tvo=[
+   {n:nm[0],left:2,up:+(an*1.5*j()).toFixed(2),mult:+(.75*j()).toFixed(2),bon:0,d:"2 temporadas · mucho dinero ya, pero pagan poco por semana"},
+   {n:nm[1],left:1,up:+(an*.5*j()).toFixed(2),mult:+(1.0*j()).toFixed(2),bon:0,d:"1 temporada · equilibrado"},
+   {n:nm[2],left:1,up:0,mult:+(1.35*j()).toFixed(2),bon:+(an*.5).toFixed(2),d:"1 temporada · sin adelanto, paga más por semana y prima si cumples el objetivo"}];
+}
+function pickTv(i){
+  const o=S.tvo[i],c=me();if(!o)return;
+  S.tv={...o};c.cash=+(c.cash+o.up).toFixed(2);S.tvo=[];log(`📺 Contrato de TV con ${o.n}: ${o.left} temp., adelanto €${o.up}M, ×${o.mult} semanal.`);save();
+}
+function switchClub(i){
+  const old=me(),nw=S.clubs[i];
+  old.coach=`${pick(NOM)} ${pick(APE)}`;nw.coach="Tú";
+  S.me=i;S.obras=initObras(nw);S.obraAct=null;S.youths=[];S.canLvl=1;S.tr={tac:0,tec:0,fis:0,por:0};S.tixm={};S.tix=1;S.hype=.5;
+  S.slots=autoSlots(nw,S.form,true);S.offers=[];S.tv=null;
+  setFix();setComps();S.obj=calcObj();genMkt();addYouth(1);addYouth(1);genTv();
+  log(`🔀 Nuevo reto: ahora entrenas al ${nw.n}.`);save();render();
+}
+function genOffers(good){
+  const c=me(),pool=S.clubs.filter(k=>k.div===c.div&&k.i!==S.me);
+  const n=good?rnd(1,3):rnd(0,1);
+  const sel=good?pool.filter(k=>k.pres>=c.pres*.98):pool.filter(k=>k.pres<=c.pres*1.1);
+  return sel.sort(()=>Math.random()-.5).slice(0,n).map(k=>({i:k.i,obj:clamp(Math.round((pool.length+1-[...pool,c].sort((a,b)=>b.pres-a.pres).findIndex(x=>x.i===k.i))*.75),1,16)}));
+}
 function monthAward(){
   const c=me(),ks=S.clubs.filter(k=>k.div===c.div&&k.rh&&k.rh.length>=4);
   if(!ks.length)return;
@@ -487,21 +520,21 @@ function simOthers(round){
 }
 let ECSC=.3,WGF=.0013;
 const ticketRef=c=>22*Math.pow(c.pres,.9)*(c.div===1?1:.7);
-function attend(c,x,opp){let f=1.2-.45*x;f*=.9+.2*clamp(S.hype,0,1);if(opp&&opp.pres>=c.pres*1.1)f*=1.07;return clamp(f,.12,1);}
+function attend(c,x,opp){let f=1.2-.45*x+.025*(S.obras.Aparca||0)+.02*(S.obras.PMR||0);f*=.9+.2*clamp(S.hype,0,1);if(opp&&opp.pres>=c.pres*1.1)f*=1.07;return clamp(f,.12,1);}
 const priceX=md=>(md&&S.tixm[md])||S.tix;
 function merchItem(c,i){
   const m=S.mer[i];if(!m.lv)return 0;const hy=clamp(S.hype,0,1);
   const star=clamp(1+(Math.max(...c.ros.map(p=>p.o))-80)*.01,.9,1.2);
   const tm=m.t===0?.92:m.t===2?1.25*clamp(.55+.5*hy,.4,1):1;
-  return MERCH[i][2]*c.pres*(c.div===1?1:.55)*LVM[m.lv]*tm*(.7+.6*hy)*star*((S.md>=14&&S.md<=19)?1.35:1);
+  return MERCH[i][2]*c.pres*(c.div===1?1:.55)*LVM[m.lv]*tm*(.7+.6*hy)*star*(1+.12*(S.obras.Fanzone||0))*((S.md>=14&&S.md<=19)?1.35:1);
 }
 const merchWeek=c=>MERCH.reduce((a,_,i)=>a+merchItem(c,i),0);
 const mcost=i=>+(.35*(S.mer[i].lv+1)*(i===0?1.2:1)).toFixed(2);
 function econ(home,md,opp){
   const c=me(),o=S.obras,pres=c.pres;
   const SC=ECSC,dv=c.div===1?1:.55,x=priceX(md),att=attend(c,x,opp);
-  const gate=home?.30*SC*(c.div===1?1:.75)*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1))*(x*att/.75):0;
-  const spon=.22*SC*dv*pres*(1+.30*(o.VIP-1)),tv=.18*SC*dv*pres;
+  const gate=home?.30*SC*(c.div===1?1:.75)*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1))*(1+.04*(o.Aparca||0))*(x*att/.75):0;
+  const spon=.22*SC*dv*pres*(1+.30*(o.VIP-1))*(1+.03*(o.PMR||0)),tv=.18*SC*dv*pres*(S.tv?S.tv.mult:1);
   const wage=c.ros.reduce((a,p)=>a+p.val,0)*WGF*SC,stf=S.staff.reduce((a,q)=>a+(q.w||.003),0),merch=merchWeek(c);
   return{gate,spon,tv,wage,stf,merch,att:home?att:null,net:gate+spon+tv+merch-wage-stf};
 }
@@ -512,19 +545,19 @@ function weekEnd(m,extra){
   if(!extra){S.tr={tac:S.tr.tac*.93,tec:S.tr.tec*.93,fis:S.tr.fis*.93,por:S.tr.por*.93};
   S.trn.forEach(i=>{const t=TASKS[i];fat+=t[1];if(t[2]!=="rec")S.tr[t[2]]=Math.min(100,S.tr[t[2]]+t[3]*(t[2]==="tac"?1+.12*ef("2º Entrenador"):t[2]==="por"?1+.2*ef("Entr. Porteros"):1));});}
   const fm=1-.2*ef("Preparador Físico");
-  const rec=(extra?4:12-fat*.4*(fat>0?fm:1))+ef("Fisioterapeuta")*1.5+ef("Preparador Físico");
+  const rec=(extra?4:12-fat*.4*(fat>0?fm:1))+ef("Fisioterapeuta")*1.5+ef("Preparador Físico")+.8*(S.obras.Gimnasio||0);
   const pl=m?m.me_played:new Set();
   c.ros.forEach(p=>{
     if(!extra){if(p.inj>0){p.inj--;if(p.inj>0&&Math.random()<.3*ef("Médico"))p.inj--;}if(p.sus>0)p.sus--;}
     const cost=pl.has(p.id)?rnd(6,10)+(S.sty.press-1)*2:0;
     p.e=Math.round(clamp(p.e+rec-cost,25,100));
-    if(pl.has(p.id)&&p.inj<=0&&Math.random()<.02*(1+(100-p.e)/150)*(1-.003*S.tr.fis)){p.inj=Math.max(1,Math.round(rnd(1,4)*inj7()));log(`🚑 ${p.n} se lesiona tras el partido (${p.inj}j).`);}
+    if(pl.has(p.id)&&p.inj<=0&&Math.random()<.02*(1+(100-p.e)/150)*(1-.003*S.tr.fis)*(1-.05*(S.obras.Gimnasio||0))){p.inj=Math.max(1,Math.round(rnd(1,4)*inj7()));log(`🚑 ${p.n} se lesiona tras el partido (${p.inj}j).`);}
   });
   if(extra){const e=econ(m.h.isMe,0,m.a.c);c.cash=+(c.cash+(m.h.isMe?e.gate:0)).toFixed(2);return;}
   /* economía */
   const home=m?m.h.isMe:false,e=econ(home,S.md,m&&home?m.a.c:null);c.cash=+(c.cash+e.net).toFixed(2);S.last={...e,home};delete S.tixm[S.md];
   if(m){const my=m.h.isMe?m.h:m.a,ot=m.h.isMe?m.a:m.h,res=my.gl>ot.gl?1:my.gl<ot.gl?.1:.45;
-    S.hype=clamp(S.hype*.85+.15*res+S.mer.filter(q=>q.lv&&q.t===0).length*.004,0,1);}
+    S.hype=clamp(S.hype*.85+.15*res+S.mer.filter(q=>q.lv&&q.t===0).length*.004+.002*(S.obras.Fanzone||0)+.0015*(S.obras.PMR||0),0,1);}
   /* obras */
   if(S.obraAct){S.obraAct.left--;if(S.obraAct.left<=0){S.obras[S.obraAct.k]++;log(`🏗️ Obra terminada: ${S.obraAct.k} Nv.${S.obras[S.obraAct.k]}.`);toast(`Obra terminada: ${S.obraAct.k}`);S.obraAct=null;}}
   S.clubs.forEach(k=>k.ros.forEach(p=>{if(p.sel>0)p.sel--;}));
@@ -561,6 +594,7 @@ function play(){
   if(M)return;
   if(S.over)return toast("La carrera ha terminado. Empieza un juego nuevo.");
   if(me().ros.length<MINS)return toast(`Necesitas al menos ${MINS} jugadores.`);
+  if(!S.tv){if(!S.tvo.length)genTv();pickTv(1);toast("TV: se firma el contrato equilibrado");}
   fixXI();
   if(agenda(false))return;
   const rd=S.fix[S.md-1],fx=rd.find(([h,a])=>h===S.me||a===S.me);
@@ -767,7 +801,8 @@ function endSeason(){
     const keep=[];
     k.ros.forEach(p=>{
       p.a++;
-      const d=p.a<=21?rnd(1,4):p.a<=24?rnd(0,3):p.a<=29?rnd(-1,1):p.a<=33?rnd(-2,0):rnd(-3,-1);
+      let d=p.a<=21?rnd(1,4):p.a<=24?rnd(0,3):p.a<=29?rnd(-1,1):p.a<=33?rnd(-2,0):rnd(-3,-1);
+      if(k.i===S.me){const G=S.obras.Gimnasio||0;if(p.a<=26&&Math.random()<.15*G)d++;if(p.a>=30&&d<0&&Math.random()<.2*G)d++;}
       p.o=clamp(p.o+d,50,p.pot?Math.min(p.pot,94):94);
       p.g=0;p.cg=0;p.mp=0;p.ga=0;p.cs=0;p.inj=0;p.sus=0;p.yc=0;p.e=100;p.val=calcVal(p);
       if(p.a>=38&&Math.random()<(p.a-36)*.25){if(k.i===S.me)notes.push(`🧓 Se retira ${p.n} (${p.a}).`);return;}
@@ -781,18 +816,19 @@ function endSeason(){
   while(c.ros.length<MINS){const q=genP(pick(["DEF","MED","MED","DEL"]),70,76,19,26);c.ros.push(q);notes.push(`✍️ La plantilla quedó corta: se incorpora a ${q.n} (${q.p} ${q.o}) como agente libre.`);}
   /* cantera */
   const out=[];
-  S.youths.forEach(y=>{y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5));if(y.a>21){out.push(y.n);}});
+  S.youths.forEach(y=>{y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0));if(y.a>21){out.push(y.n);}});
   S.youths=S.youths.filter(y=>y.a<=21);
   if(out.length)notes.push(`🌱 Salen de la cantera por edad: ${out.join(", ")}.`);
   for(let k=0;k<S.canLvl;k++)addYouth(1);
   /* huecos de la plantilla: se rehace el XI */
   S.slots=autoSlots(c,S.form,true);
   S.tr={tac:0,tec:0,fis:0,por:0};S.tixm={};S.cm=0;S.mo=-1;
+  if(S.tv){if(S.tv.bon&&objOk){c.cash=+(c.cash+S.tv.bon).toFixed(2);notes.push(`📺 Prima de ${S.tv.n} por cumplir el objetivo: €${S.tv.bon}M.`);}S.tv.left--;if(S.tv.left<=0){S.tv=null;}}
   const done=S.sea>=10||fired;
   S.fin={sea:S.sea,pos,champ:champ.n,objOk,obj:S.obj,prize,div:d,mv,top:top&&top.g>0?`${top.n} (${top.cs}) ${top.g} goles`:"—",notes,last:done||fired};
   log(`🏁 T${S.sea} terminada: ${pos}º (${objOk?"objetivo cumplido":"objetivo fallado"}). Premio €${prize}M.`);
   S.sea++;S.md=1;
-  if(done){S.over=true;if(!fired)S.sea=10;S.md=NR()+1;S.fired=fired;}else{setFix();setComps();S.obj=calcObj();genMkt();}
+  if(done){S.over=true;if(!fired)S.sea=10;S.md=NR()+1;S.fired=fired;}else{setFix();setComps();S.obj=calcObj();genMkt();if(!S.tv)genTv();S.offers=genOffers(objOk&&pos<=Math.ceil((d===1?20:22)*.5));if(S.offers.length)notes.push(`🧳 Has recibido ${S.offers.length} oferta(s) para entrenar a otros clubes (pestaña 💼 Club).`);}
   save();render();openSeasonModal();
 }
 function openSeasonModal(){
@@ -906,6 +942,8 @@ function offView(v,c){
   const tips=[],st=S.slots.map(s=>c.ros.find(p=>p.id===s.pid));
   if(st.some(bad))tips.push("🚨 Tienes bajas en el XI (lesión, sanción o selección). Se sustituirán solos, pero revisa la Pizarra.");
   if(st.filter(p=>p.e<68).length>=2)tips.push("⚡ Varios titulares cansados. Elige Recuperación Activa en Entrenos o rota la plantilla.");
+  if(!S.tv)tips.push("📺 Tienes que elegir patrocinador de TV en la pestaña 💼 Club.");
+  if(S.offers&&S.offers.length&&S.md===1)tips.push("🧳 Tienes ofertas de otros clubes en 💼 Club.");
   if(c.cash<4)tips.push("💰 Caja baja: sube juveniles de La Cantera o amplía Palcos VIP.");
   if(c.ros.length>=MAXS-1)tips.push("👥 Plantilla casi llena: vende a algún suplente.");
   const nextBreak=BREAKS.find(b=>b>=S.md);if(nextBreak&&nextBreak-S.md<=1&&!S.over)tips.push(`🌍 Se acerca un parón de selecciones (antes de la J${nextBreak}): tus internacionales pueden perderse un partido.`);
@@ -978,19 +1016,56 @@ function canView(v){
   <table style="margin-top:8px"><tr><th>Juvenil</th><th>Dem</th><th>Edad</th><th>MED</th><th>Pot</th><th></th></tr>${S.youths.map(y=>`<tr><td>${y.n}</td><td>${y.p}</td><td>${y.a}</td><td class="c">${y.o}</td><td class="g">${y.pot}</td><td><button type="button" class="p" data-a="pry" data-y="${y.id}">Subir</button></td></tr>`).join("")||'<tr><td colspan="6" class="m">Sin juveniles. Haz un ojeo.</td></tr>'}</table>
   <div style="font-size:10px;margin-top:8px" class="m">Los juveniles mejoran cada temporada hasta su potencial. A los 22 años salen de la cantera si no los subes al primer equipo.</div></div>`;
 }
+function stadiumSVG(c){
+  const o=S.obras,col=c.col||"#00f3ff",G=o.Gradas,B=S.obraAct&&S.obraAct.k;
+  const seats=(x,y,w,h,n)=>{let r="";for(let i=0;i<n;i++)r+=`<line x1="${x}" y1="${y+(i+.5)*h/n}" x2="${x+w}" y2="${y+(i+.5)*h/n}" stroke="#0b1220" stroke-width=".8" stroke-dasharray="2 1.5"/>`;return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" opacity=".85"/>${r}`;};
+  const ph=(on,x,y,w,h,t)=>on?"":`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="#334155" stroke-dasharray="3 3" opacity=".7"/><text x="${x+w/2}" y="${y+h/2+3}" text-anchor="middle" fill="#475569" font-size="7">${t}</text>`;
+  const lit=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-18}" stroke="#94a3b8" stroke-width="1.5"/><circle cx="${x}" cy="${y-19}" r="${o.Luces>=4?4.5:3.2}" fill="#fef08a"/>${o.Luces>=4?`<circle cx="${x}" cy="${y-19}" r="9" fill="#fef08a" opacity=".18"/>`:""}`;
+  let sv=`<svg viewBox="0 0 360 260" style="width:100%;background:#0a1020;border-radius:8px;margin-top:6px"><rect width="360" height="260" fill="#0d1526"/>
+  <rect x="0" y="228" width="360" height="32" fill="#111a2e"/><path d="M0 232 H360" stroke="#1e293b"/>`;
+  /* campo aux */
+  sv+=o.Cantera?`<rect x="12" y="176" width="92" height="56" fill="${o.Cantera>1?"#047857":"#3f6b3a"}" stroke="#34d399" stroke-width=".8"/><line x1="58" y1="176" x2="58" y2="232" stroke="#fff" opacity=".6"/><rect x="12" y="195" width="8" height="18" fill="none" stroke="#fff" opacity=".6"/><rect x="96" y="195" width="8" height="18" fill="none" stroke="#fff" opacity=".6"/>${o.Cantera>2?'<rect x="12" y="236" width="92" height="5" fill="#94a3b8"/>':""}<text x="58" y="171" text-anchor="middle" fill="#6ee7b7" font-size="7">CAMPO AUXILIAR Nv${o.Cantera}</text>`:ph(0,12,176,92,56,"campo auxiliar");
+  /* gimnasio */
+  sv+=o.Gimnasio?`<rect x="14" y="62" width="${40+o.Gimnasio*6}" height="40" fill="#1e293b" stroke="#64748b"/><rect x="14" y="56" width="${40+o.Gimnasio*6}" height="8" fill="#475569"/><text x="${14+(40+o.Gimnasio*6)/2}" y="88" text-anchor="middle" font-size="16">🏋️</text>`:ph(0,14,62,40,40,"gimnasio");
+  /* estadio: césped */
+  const px=118,py=78,pw=130,ph2=84;
+  sv+=`<rect x="${px-8}" y="${py-8}" width="${pw+16}" height="${ph2+16}" fill="#0f172a" opacity="${G>1?1:.0}"/>`;
+  sv+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph2}" fill="${o.Cesped>2?"#059669":o.Cesped>1?"#0f9a6c":"#3f7d3b"}" stroke="#d1fae5" stroke-width=".8"/>`;
+  for(let i=0;i<6;i++)sv+=`<rect x="${px+i*pw/6}" y="${py}" width="${pw/12}" height="${ph2}" fill="#fff" opacity=".04"/>`;
+  sv+=`<line x1="${px+pw/2}" y1="${py}" x2="${px+pw/2}" y2="${py+ph2}" stroke="#fff" opacity=".8"/><circle cx="${px+pw/2}" cy="${py+ph2/2}" r="11" fill="none" stroke="#fff" opacity=".8"/><rect x="${px}" y="${py+26}" width="16" height="32" fill="none" stroke="#fff" opacity=".8"/><rect x="${px+pw-16}" y="${py+26}" width="16" height="32" fill="none" stroke="#fff" opacity=".8"/>`;
+  /* gradas */
+  const S1=py+ph2+3;
+  sv+=seats(px+10,S1,G>=2?pw-20:60,G>=3?14:9,G>=3?4:3);                       /* sur */
+  if(G>=2)sv+=seats(px+(G>=3?10:30),py-(G>=3?17:12),G>=3?pw-20:70,G>=3?14:9,G>=3?4:3);   /* norte */
+  if(G>=3){sv+=seats(px-17,py+8,14,ph2-16,4);}                                  /* oeste */
+  if(G>=4){sv+=seats(px+pw+3,py+8,14,ph2-16,4);sv+=`<path d="M${px-20} ${py-21} H${px+pw+20} V${py+ph2+22} H${px-20} Z" fill="none" stroke="#e2e8f0" stroke-width="2.4" opacity=".85"/>`;}
+  else if(G===1)sv+=`<rect x="${px+pw-48}" y="${S1+11}" width="34" height="9" fill="#78350f"/><text x="${px+pw-31}" y="${S1+18}" text-anchor="middle" fill="#fde68a" font-size="6">caseta</text>`;
+  if(o.VIP>1)sv+=`<rect x="${px+pw/2-20-(o.VIP-2)*6}" y="${S1+(G>=3?15:10)}" width="${40+(o.VIP-2)*12}" height="6" fill="#facc15"/><text x="${px+pw/2}" y="${S1+(G>=3?21:16)+6}" text-anchor="middle" fill="#facc15" font-size="6">VIP</text>`;
+  /* focos */
+  if(o.Luces>=2)sv+=lit(px-14,py-2)+lit(px+pw+14,py-2);
+  if(o.Luces>=3)sv+=lit(px-14,py+ph2+10)+lit(px+pw+14,py+ph2+10);
+  /* aparcamientos */
+  if(o.Aparca){sv+=`<rect x="268" y="54" width="82" height="${58+o.Aparca*8}" fill="#1f2937" stroke="#475569"/>`;
+    const n=o.Aparca*4;for(let i=0;i<n;i++){const cx=274+(i%4)*19,cy=60+Math.floor(i/4)*16;sv+=`<rect x="${cx}" y="${cy}" width="14" height="8" rx="2" fill="${["#ef4444","#3b82f6","#f59e0b","#e2e8f0","#22c55e"][i%5]}"/>`;}
+    sv+=`<text x="309" y="${50}" text-anchor="middle" fill="#94a3b8" font-size="7">APARCAMIENTO Nv${o.Aparca}</text>`;}else sv+=ph(0,268,54,82,50,"aparcamientos");
+  /* fanzone */
+  if(o.Fanzone){sv+=`<text x="309" y="152" text-anchor="middle" fill="#fda4af" font-size="7">FANZONE Nv${o.Fanzone}</text>`;for(let i=0;i<Math.min(4,o.Fanzone+1);i++){const x=270+i*20;sv+=`<path d="M${x} 178 l9 -12 l9 12 Z" fill="${i%2?col:"#f8fafc"}"/><rect x="${x+2}" y="178" width="14" height="8" fill="#334155"/><line x1="${x+9}" y1="166" x2="${x+9}" y2="158" stroke="#cbd5e1"/><path d="M${x+9} 158 l7 2 l-7 2 Z" fill="${col}"/>`;}}else sv+=ph(0,268,156,82,34,"fanzone");
+  /* pmr */
+  if(o.PMR){sv+=`<path d="M${px+pw/2-14} ${S1+28} h28 l10 22 h-48 Z" fill="#0ea5e9" opacity=".75"/><text x="${px+pw/2}" y="${S1+48}" text-anchor="middle" font-size="15">♿</text>`;if(o.PMR>1)sv+=`<text x="${px+pw/2+30}" y="${S1+46}" font-size="9">♿</text>`;}else sv+=ph(0,px+pw/2-20,S1+28,40,22,"acceso PMR");
+  /* entrada */
+  sv+=`<rect x="${px+pw/2-12}" y="${S1+(o.PMR?50:30)}" width="24" height="5" fill="#64748b"/>`;
+  /* obras */
+  if(B){const pos={Gradas:[px,py+ph2+2],Luces:[px-14,py-20],VIP:[px+50,S1+8],Cesped:[px+30,py+20],Aparca:[270,60],Fanzone:[270,160],PMR:[px+40,S1+30],Gimnasio:[14,62],Cantera:[14,180]}[B]||[150,100];sv+=`<rect x="${pos[0]}" y="${pos[1]}" width="64" height="16" rx="3" fill="#dc2626"/><text x="${pos[0]+32}" y="${pos[1]+11}" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">🚧 OBRAS</text>`;}
+  sv+=`<text x="180" y="246" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">${c.std}</text></svg>`;
+  return sv;
+}
 function stdView(v,c){
-  const o=S.obras;
-  v.innerHTML=`<div class="row"><div class="col"><div class="card" style="text-align:center"><strong class="c">🏟️ ${c.std}</strong>
-   <svg viewBox="0 0 300 170" style="width:100%;max-width:300px;background:#060c1a;border-radius:8px;margin-top:6px">
-    <rect x="20" y="15" width="260" height="140" rx="25" fill="#0f172a" stroke="${o.Gradas>1?"#00f3ff":"#334155"}" stroke-width="${1+o.Gradas}"/>
-    <rect x="50" y="38" width="200" height="94" fill="${o.Cesped>1?"#059669":"#047857"}" stroke="#34d399"/>
-    <line x1="150" y1="38" x2="150" y2="132" stroke="#fff"/><circle cx="150" cy="85" r="15" fill="none" stroke="#fff"/>
-    ${o.VIP>1?'<rect x="95" y="18" width="110" height="9" fill="#facc15"/>':""}
-    ${o.Luces>1?'<circle cx="32" cy="27" r="5" fill="#fef08a"/><circle cx="268" cy="27" r="5" fill="#fef08a"/><circle cx="32" cy="143" r="5" fill="#fef08a"/><circle cx="268" cy="143" r="5" fill="#fef08a"/>':""}
-    ${S.obraAct?'<rect x="75" y="70" width="150" height="26" rx="5" fill="#dc2626"/><text x="150" y="87" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">🚧 EN OBRAS</text>':""}
-   </svg>${S.obraAct?`<div style="font-size:11px;margin-top:6px" class="y">${S.obraAct.k}: faltan ${S.obraAct.left} jornada(s)</div>`:""}</div></div>
-   <div class="col"><div class="card">${Object.entries(o).map(([k,lv])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;font-size:12px"><span><strong>${k}</strong> Nv.${lv}/4<br><span class="m" style="font-size:10px">${OBRAS[k]}</span></span>${lv<4?`<button type="button" data-a="bld" data-k="${k}" ${S.obraAct||c.cash<lv*5?"disabled":""}>Ampliar (€${lv*5}M)</button>`:"<span class='g'>MÁX</span>"}</div>`).join("")}
-   <div style="font-size:10px;margin-top:8px" class="m">Cada obra tarda 3 jornadas y solo puede haber una a la vez.</div></div></div></div>`;
+  const o=S.obras,tot=Object.values(o).reduce((a,b)=>a+b,0);
+  const tier=tot<=9?"Campo de barrio":tot<=16?"Estadio modesto":tot<=24?"Estadio consolidado":tot<=32?"Gran estadio":"Coliseo";
+  v.innerHTML=`<div class="row"><div class="col"><div class="card" style="text-align:center"><strong class="c">🏟️ ${c.std}</strong> <span class="y" style="font-size:11px">· ${tier}</span>
+   ${stadiumSVG(c)}${S.obraAct?`<div style="font-size:11px;margin-top:6px" class="y">${S.obraAct.k}: faltan ${S.obraAct.left} jornada(s)</div>`:""}</div></div>
+   <div class="col"><div class="card">${Object.entries(o).map(([k,lv])=>{const cost=obCost(k,lv);return`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #1e293b;font-size:12px"><span><strong>${k==="Cantera"?"Campo auxiliar":k==="Aparca"?"Aparcamientos":k==="PMR"?"Accesos PMR":k}</strong> Nv.${lv}/4<br><span class="m" style="font-size:10px">${OBRAS[k]}</span></span>${lv<4?`<button type="button" data-a="bld" data-k="${k}" ${S.obraAct||c.cash<cost?"disabled":""}>${lv?"Ampliar":"Construir"} €${cost}M</button>`:'<span class="g">MÁX</span>'}</div>`;}).join("")}
+   <div style="font-size:10px;margin-top:8px" class="m">Cada obra tarda 3 jornadas y solo puede haber una a la vez. Gimnasio y campo auxiliar mejoran la evolución de jugadores y canteranos al acabar la temporada.</div></div></div></div>`;
 }
 function ligView(v){
   const d=LGV||me().div,ord=tableOrder(d),n=ord.length;
@@ -1019,6 +1094,15 @@ function tacCard(){
    <div style="font-size:11px;margin:8px 0 4px" class="m">Presión (más energía gastada)</div><div style="display:flex;gap:4px;flex-wrap:wrap">${PRESSN.map((p,i)=>sbtn("press",i,p,y.press===i)).join("")}</div>
    <div style="font-size:11px;margin-top:8px">${info}</div></div>`;
 }
+function tvCard(c){
+  if(S.tv)return `<div class="card"><strong class="c">📺 Derechos de TV</strong><div style="font-size:12px;margin-top:6px">${S.tv.n} · ingresos semanales ×${S.tv.mult} · quedan ${S.tv.left} temporada(s)${S.tv.bon?` · prima de €${S.tv.bon}M si cumples el objetivo`:""}</div></div>`;
+  if(!S.tvo.length)genTv();
+  return `<div class="card" style="border-color:#facc15"><strong class="y">📺 Elige patrocinador de TV</strong><div class="m" style="font-size:11px;margin:4px 0">Si juegas sin elegir se firma el equilibrado.</div>${S.tvo.map((o,i)=>`<div style="padding:7px 0;border-top:1px solid #1e293b;font-size:12px"><b>${o.n}</b><br><span class="m">${o.d}</span><br>Adelanto <b class="g">€${o.up}M</b> · semanal ×${o.mult}${o.bon?` · prima €${o.bon}M`:""}<div style="margin-top:5px"><button type="button" class="p" data-a="tvp" data-i="${i}">Firmar</button></div></div>`).join("")}</div>`;
+}
+function offCard(c){
+  if(!S.offers||!S.offers.length||S.md!==1)return"";
+  return `<div class="card" style="border-color:#00ff87"><strong class="g">🧳 Mercado de entrenadores</strong><div class="m" style="font-size:11px;margin:4px 0">Ofertas de clubes de tu liga. Solo puedes aceptar antes de jugar la J1.</div>${S.offers.map(o=>{const k=S.clubs[o.i];return`<div style="padding:7px 0;border-top:1px solid #1e293b;font-size:12px"><b>${k.n}</b> · presupuesto €${k.cash.toFixed(0)}M · estadio ${k.std}<br>Objetivo: ${o.obj}º<div style="margin-top:5px"><button type="button" data-a="acc" data-i="${o.i}">Aceptar</button> <button type="button" data-a="rej" data-i="${o.i}">Rechazar</button></div></div>`;}).join("")}</div>`;
+}
 function bizView(v,c){
   const nx=nextOpp(),home=nx&&nx.home,x=S.tix,ref=ticketRef(c),mdx=S.tixm[S.md];
   const base=.30*ECSC*(c.div===1?1:.75)*c.pres*(1+.28*(S.obras.Gradas-1))*(1+.05*(S.obras.Luces-1));
@@ -1026,6 +1110,7 @@ function bizView(v,c){
   const sb=(a,d,l)=>`<button type="button" data-a="${a}" data-d="${d}">${l}</button>`;
   const stf=S.staff.reduce((a,q)=>a+(q.w||.003),0),mw=merchWeek(c);
   v.innerHTML=`<div class="row"><div class="col">
+  ${tvCard(c)}${offCard(c)}
   <div class="card"><strong class="y">🎟️ Entradas</strong>
    <div style="margin:8px 0;font-size:13px">Precio general: <b class="c">€${Math.round(x*ref)}</b> <span class="m">(×${x.toFixed(1)})</span> · ocupación ~${att(x)}%</div>
    <div style="display:flex;gap:6px">${sb("tp",-1,"➖ Bajar")}${sb("tp",1,"➕ Subir")}</div>
@@ -1056,6 +1141,9 @@ function awdView(v,c){
 }
 const ACT={
  sel:d=>start(+d.i),
+ tvp:d=>{pickTv(+d.i);render();},
+ acc:d=>{if(S.md!==1||S.over)return;switchClub(+d.i);},
+ rej:d=>{S.offers=S.offers.filter(o=>o.i!==+d.i);save();render();},
  sty:d=>{S.sty[d.k]=+d.v;save();const p=$("msp");if(M&&!M.done&&p&&p.dataset&&p.dataset.k==="t")p.innerHTML=tacCard();else render();},
  mtac:()=>{const p=$("msp");if(!M||M.done)return;if(!p.classList.contains("hide")&&p.dataset.k==="t"){p.classList.add("hide");return;}p.dataset.k="t";p.classList.remove("hide");p.innerHTML=tacCard();},
  tp:d=>{S.tix=clamp(+(S.tix+(+d.d)*.1).toFixed(1),.5,2);save();render();},
@@ -1115,7 +1203,7 @@ const ACT={
    c.ros.push(p);S.youths=S.youths.filter(x=>x.id!==y.id);log(`🌱 ${p.n} (${p.a}) asciende al primer equipo.`);save();render();
  },
  bld:d=>{
-   const c=me(),lv=S.obras[d.k],cost=lv*5;if(S.obraAct)return toast("Ya hay una obra en curso");if(c.cash<cost)return toast("Falta presupuesto");
+   const c=me(),lv=S.obras[d.k],cost=obCost(d.k,lv);if(S.obraAct)return toast("Ya hay una obra en curso");if(c.cash<cost)return toast("Falta presupuesto");
    c.cash=+(c.cash-cost).toFixed(2);S.obraAct={k:d.k,left:3};log(`🚧 Empiezan las obras de ${d.k}.`);save();render();
  },
  saveb:()=>{save();toast("Partida guardada");},
