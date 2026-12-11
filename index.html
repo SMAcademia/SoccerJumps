@@ -45,7 +45,7 @@ ul{padding-left:18px;margin:6px 0 0}
     <div style="font-size:12px;color:#94a3b8">Elige club real · 10 temporadas · Pizarra y roles · Entrenos · Mercado y técnicos · Cantera · Obras</div>
     <div id="cont" style="margin-top:10px"></div>
   </div>
-  <div id="tgrid" class="grid"></div>
+  <div id="tsel"></div><div id="tgrid" class="grid"></div>
 </div>
 
 <div id="app" class="hide">
@@ -74,17 +74,17 @@ ul{padding-left:18px;margin:6px 0 0}
 "use strict";
 /* ============ DATOS ============ */
 /* Plantillas 2026-27 (nombres, posiciones y nacionalidades de Wikipedia y prensa; medias y edades estimadas) */
-const DB=[
+const DB1=[
 ["Real Madrid","RMA","#ffffff",95,"Bernabéu","José Mourinho",["Courtois|POR|89|34|BEL","Lunin|POR|80|27|UKR","Asencio|DEF|77|23|ESP","Militão|DEF|84|28|BRA","Huijsen|DEF|82|21|ESP","Alexander-Arnold|DEF|85|28|ENG","Konaté|DEF|84|27|FRA","Cucurella|DEF|83|28|ESP","Carreras|DEF|79|23|ESP","Rüdiger|DEF|85|33|GER","Mendy|DEF|80|31|FRA","Dumfries|DEF|82|30|NED","Bellingham|MED|91|23|ENG","Camavinga|MED|84|24|FRA","Valverde|MED|89|28|URU","Tchouaméni|MED|85|26|FRA","Arda Güler|MED|83|21|TUR","Bernardo Silva|MED|87|32|POR","Thiago Pitarch|MED|66|19|ESP","Vinícius Jr.|DEL|90|26|BRA","Endrick|DEL|80|20|BRA","Mbappé|DEL|93|27|FRA","Rodrygo|DEL|85|25|BRA","Carlos Espí|DEL|70|20|ESP","Brahim Díaz|DEL|80|27|MAR","Yan Diomande|DEL|82|20|CIV"]],
 ["FC Barcelona","FCB","#1d4ed8",85,"Spotify Camp Nou","Hansi Flick",["Joan Garcia|POR|85|25|ESP","Szczęsny|POR|80|36|POL","Livaković|POR|77|31|CRO","Cancelo|DEF|82|32|POR","Balde|DEF|82|23|ESP","Cubarsí|DEF|84|19|ESP","Xavi Espart|DEF|62|19|ESP","Christensen|DEF|80|30|DEN","Gerard Martín|DEF|78|24|ESP","Koundé|DEF|86|28|FRA","Eric García|DEF|78|25|ESP","Jordi Pesquer|DEF|60|19|ESP","Fariñas|MED|62|20|ESP","Gavi|MED|83|22|ESP","Fermín López|MED|83|23|ESP","Pedri|MED|89|23|ESP","Rodri|MED|90|30|ESP","Dani Olmo|MED|85|28|ESP","De Jong|MED|85|29|NED","Marc Bernal|MED|79|19|ESP","Pedro Villar|MED|61|18|ESP","Gabriel Jesus|DEL|78|29|BRA","Lamine Yamal|DEL|91|19|ESP","Raphinha|DEL|88|29|BRA","Adeyemi|DEL|80|24|GER","Anthony Gordon|DEL|83|25|ENG","Bardghji|DEL|76|21|SWE","Òscar Gistau|DEL|62|18|ESP","Shane Kluivert|DEL|61|19|NED","Landry Farré|DEF|58|19|ESP"]],
 ["Atlético Madrid","ATM","#dc2626",70,"Riyadh Air Metropolitano","Diego Simeone",["Oblak|POR|88|33|SVN","Musso|POR|80|32|ARG","Giménez|DEF|82|31|URU","Hancko|DEF|82|29|SVK","Pubill|DEF|76|23|ESP","Romero|DEF|86|28|ARG","Grimaldo|DEF|84|31|ESP","Le Normand|DEF|82|30|ESP","Obed Vargas|MED|74|21|MEX","Rodri Mendoza|MED|78|22|ESP","Johnny Cardoso|MED|80|25|USA","Koke|MED|80|34|ESP","Lee Kang-in|MED|80|25|KOR","Álex Baena|MED|85|25|ESP","Pablo Barrios|MED|82|23|ESP","Llorente|MED|84|31|ESP","Lemar|MED|77|30|FRA","Arnau Ortiz|MED|68|20|ESP","Giuliano Simeone|MED|79|24|ARG","Hjulmand|MED|80|27|DEN","Sørloth|DEL|82|30|NOR","Lookman|DEL|85|29|NGA","Carlos Martín|DEL|72|24|ESP","Julián Álvarez|DEL|88|26|ARG"]],
 ["Athletic Club","ATH","#ef4444",52,"San Mamés","Edin Terzić",["Unai Simón|POR|85|29|ESP","Padilla|POR|75|27|MEX","Mikel Santos|POR|58|20|ESP","Vivian|DEF|84|27|ESP","Paredes|DEF|80|26|ESP","Yeray|DEF|79|31|ESP","Areso|DEF|77|27|ESP","Laporte|DEF|83|32|ESP","Hugo Rincón|DEF|70|22|ESP","Yuri|DEF|78|36|ESP","Unai Egiluz|DEF|62|20|ESP","Iker Monreal|DEF|62|20|ESP","Louis-Jean|DEF|62|20|FRA","Prados|MED|79|25|ESP","Sancet|MED|83|26|ESP","Galarreta|MED|77|33|ESP","Jauregizar|MED|79|23|ESP","Rego|MED|74|22|ESP","Gerenabarrena|MED|66|20|ESP","Peio Canales|MED|62|19|ESP","Selton Sánchez|MED|60|19|ESP","Berenguer|DEL|78|31|ESP","Iñaki Williams|DEL|81|32|GHA","Nico Williams|DEL|87|24|ESP","Guruzeta|DEL|79|30|ESP","Sannadi|DEL|72|22|MAR","Nico Serrano|DEL|72|22|ESP","Robert Navarro|DEL|75|24|ESP","Djaló|DEL|76|27|GBS","Asier Hierro|DEL|62|19|ESP"]],
-["Real Sociedad","RSO","#2563eb",48,"Reale Arena","Pellegrino Matarazzo",["Remiro|POR|82|31|ESP","Unai Marrero|POR|74|25|ESP","Aitor Fraga|POR|58|20|ESP","Theo Folgado|POR|58|19|FRA","Aramburu|DEF|77|24|VEN","Aihen|DEF|77|29|ESP","Zubeldia|DEF|81|29|ESP","Jon Martín|DEF|76|22|ESP","Pacheco|DEF|77|25|ESP","Mamadou Sarr|DEF|74|20|SEN","Odriozola|DEF|74|30|ESP","Héctor Fort|DEF|72|20|ESP","Ibai Aguirre|DEF|62|20|ESP","Alex Marchal|DEF|60|19|ESP","Iñaki Rupérez|DEF|60|19|ESP","Gorrotxategi|MED|74|23|ESP","Turrientes|MED|78|24|ESP","Pablo Marín|MED|72|20|ESP","Kubo|MED|84|25|JPN","Sergio Gómez|MED|79|26|ESP","Carlos Soler|MED|78|29|ESP","Yangel Herrera|MED|79|28|VEN","Zakharyan|MED|78|23|RUS","Sučić|MED|77|23|CRO","Barrenetxea|DEL|79|25|ESP","Óskarsson|DEL|77|22|ISL","Oyarzabal|DEL|85|29|ESP","Guedes|DEL|77|30|POR","Job Ochieng|DEL|66|20|KEN","Gorka Carrera|DEL|60|19|ESP"]],
+["Real Sociedad","RSO","#2563eb",48,"Reale Arena","Pellegrino Matarazzo",["Remiro|POR|82|31|ESP","Unai Marrero|POR|74|25|ESP","Aramburu|DEF|77|24|VEN","Aihen|DEF|77|29|ESP","Zubeldia|DEF|81|29|ESP","Jon Martín|DEF|76|22|ESP","Pacheco|DEF|77|25|ESP","Mamadou Sarr|DEF|74|20|SEN","Odriozola|DEF|74|30|ESP","Héctor Fort|DEF|72|20|ESP","Gorrotxategi|MED|74|23|ESP","Turrientes|MED|78|24|ESP","Pablo Marín|MED|72|20|ESP","Kubo|MED|84|25|JPN","Sergio Gómez|MED|79|26|ESP","Carlos Soler|MED|78|29|ESP","Yangel Herrera|MED|79|28|VEN","Zakharyan|MED|78|23|RUS","Sučić|MED|77|23|CRO","Barrenetxea|DEL|79|25|ESP","Óskarsson|DEL|77|22|ISL","Oyarzabal|DEL|85|29|ESP","Guedes|DEL|77|30|POR","Job Ochieng|DEL|66|20|KEN"]],
 ["Real Betis","BET","#16a34a",44,"La Cartuja","Manuel Pellegrini",["Valles|POR|80|28|ESP","Diego Conde|POR|77|28|ESP","Bellerín|DEF|76|31|ESP","Llorente|DEF|77|33|ESP","Natan|DEF|79|25|BRA","Bartra|DEF|76|35|ESP","Fran García|DEF|79|27|ESP","Ángel Ortiz|DEF|73|22|ESP","Valentín Gómez|DEF|78|22|ARG","Junior Firpo|DEF|75|30|DOM","Facundo Bernal|MED|74|21|URU","Fornals|MED|79|30|ESP","Fidalgo|MED|80|29|MEX","Riquelme|MED|77|26|ESP","Deossa|MED|77|26|COL","Lo Celso|MED|82|30|ARG","Marc Roca|MED|79|30|ESP","Isco|MED|82|34|ESP","Ceballos|MED|78|30|ESP","Antony|DEL|82|26|BRA","Cucho Hernández|DEL|80|27|COL","Abde|DEL|80|24|MAR","Iker Losada|DEL|72|25|ESP","Parrott|DEL|76|24|IRL","Ruibal|DEL|76|30|ESP"]],
 ["Villarreal CF","VIL","#eab308",46,"La Cerámica","Iñigo Pérez",["Luiz Júnior|POR|79|25|BRA","Gulácsi|POR|76|36|HUN","Rubén Gómez|POR|66|22|ESP","Logan Costa|DEF|79|25|CPV","Alex Freeman|DEF|76|22|USA","Pau Navarro|DEF|72|22|ESP","Foyth|DEF|80|28|ARG","Renato Veiga|DEF|78|23|POR","Mouriño|DEF|74|23|URU","Carlos Romero|DEF|75|25|ESP","Cardona|DEF|78|29|ESP","Diatta|MED|74|22|SEN","Moleiro|MED|83|23|ESP","Comesaña|MED|78|30|ESP","Maciá|MED|68|22|ESP","Buchanan|MED|77|27|CAN","Pape Gueye|MED|79|27|SEN","Saliba|MED|72|22|CAN","Cheikh Thiam|MED|66|20|SEN","Gerard Moreno|DEL|82|34|ESP","Mikautadze|DEL|82|26|GEO","Akhomach|DEL|76|22|MAR","Pépé|DEL|77|31|CIV","Oluwaseyi|DEL|74|23|CAN","Ayoze|DEL|79|33|ESP"]],
 ["Sevilla FC","SEV","#f8fafc",42,"Sánchez-Pizjuán","Luis García Plaza",["Vlachodimos|POR|78|32|GRE","Fran González|POR|66|22|ESP","Rafa Romero|POR|60|19|ESP","Juan Iglesias|DEF|72|26|ESP","Julio Díaz|DEF|70|23|ESP","Kike Salas|DEF|76|24|ESP","Castrín|DEF|72|21|ESP","Sangante|DEF|74|24|SEN","Fábio Cardoso|DEF|74|32|POR","Suazo|DEF|78|29|CHI","Carmona|DEF|76|24|ESP","Marcão|DEF|76|30|BRA","Iker Muñoz|DEF|62|19|ESP","Agoumé|MED|76|24|FRA","Kochorashvili|MED|76|27|GEO","Peque Fernández|MED|76|22|ESP","Manu Bueno|MED|70|22|ESP","Guridi|MED|74|25|ESP","Fofana|MED|80|27|FRA","Nico Guillén|MED|64|20|ESP","Edu Altozano|MED|62|19|ESP","Alfon González|DEL|72|22|ESP","Robbie Ure|DEL|70|20|SCO","Rubén Vargas|DEL|78|28|SUI","Isaac Romero|DEL|78|26|ESP","Stassin|DEL|77|21|BEL","Félix Correia|DEL|76|22|POR","Ejuke|DEL|78|28|NGA","Manuel Ángel|DEL|64|19|ESP","Miguel Sierra|DEL|64|19|ESP"]],
 ["Valencia CF","VAL","#e2e8f0",36,"Mestalla","Javier Aguirre",["Dimitrievski|POR|78|32|MKD","Cristian Rivero|POR|64|22|ESP","Van Oevelen|POR|62|20|NED","Copete|DEF|68|23|ESP","Diakhaby|DEF|74|30|GUI","Tárrega|DEF|76|25|ESP","De Haas|DEF|72|24|NED","Gayà|DEF|82|31|ESP","Foulquier|DEF|74|33|GLP","Jesús Vázquez|DEF|72|23|ESP","Arnau Martínez|DEF|76|23|ESP","Maffeo|DEF|76|29|ARG","Guido Rodríguez|MED|77|32|ARG","Javi Guerra|MED|80|23|ESP","Dieng|MED|74|29|MLI","Pepelu|MED|79|28|ESP","Ugrinić|MED|75|27|SUI","Ryūnosuke Satō|MED|66|20|JPN","Sadiq|DEL|74|29|NGA","Danjuma|DEL|76|29|NED","Hugo Duro|DEL|80|27|ESP","Harvey Elliott|DEL|78|23|ENG","Rioja|DEL|76|33|ESP","Diego López|DEL|77|24|ESP","Dani Raba|DEL|74|30|ESP"]],
-["RC Celta","CEL","#38bdf8",35,"Balaídos","Claudio Giráldez",["Bayındır|POR|78|27|TUR","Radu|POR|74|29|ROU","Iván Villar|POR|72|29|ESP","Coke Carrillo|POR|58|19|ESP","Starfelt|DEF|77|31|SWE","Marcos Alonso|DEF|76|35|ESP","Faye|DEF|74|24|SEN","Sergio Carreira|DEF|74|25|ESP","Álvaro Núñez|DEF|74|22|ESP","Javi Rueda|DEF|74|26|ESP","Yoel Lago|DEF|70|22|ESP","Javi Rodríguez|DEF|74|23|ESP","Cáceres|DEF|76|27|URU","Javi Galán|DEF|76|32|ESP","Quique Ribes|DEF|62|19|ESP","Ilaix Moriba|MED|77|23|GUI","Miguel Román|MED|72|21|ESP","Febas|MED|74|31|ESP","Antañón|MED|62|19|ESP","Hugo Burcio|MED|62|19|ESP","Borja Iglesias|DEL|79|33|ESP","Jutglà|DEL|74|26|ESP","Aspas|DEL|82|39|ESP","Pablo Durán|DEL|77|22|ESP","Hugo González|DEL|70|21|ESP","Swedberg|DEL|77|22|SWE","Hugo Álvarez|DEL|76|23|ESP","Driouech|DEL|77|25|MAR","El-Abdellaoui|DEL|66|19|MAR"]],
+["RC Celta","CEL","#38bdf8",35,"Balaídos","Claudio Giráldez",["Bayındır|POR|78|27|TUR","Radu|POR|74|29|ROU","Iván Villar|POR|72|29|ESP","Starfelt|DEF|77|31|SWE","Marcos Alonso|DEF|76|35|ESP","Faye|DEF|74|24|SEN","Sergio Carreira|DEF|74|25|ESP","Álvaro Núñez|DEF|74|22|ESP","Javi Rueda|DEF|74|26|ESP","Yoel Lago|DEF|70|22|ESP","Javi Rodríguez|DEF|74|23|ESP","Cáceres|DEF|76|27|URU","Javi Galán|DEF|76|32|ESP","Ilaix Moriba|MED|77|23|GUI","Miguel Román|MED|72|21|ESP","Febas|MED|74|31|ESP","Borja Iglesias|DEL|79|33|ESP","Jutglà|DEL|74|26|ESP","Aspas|DEL|82|39|ESP","Pablo Durán|DEL|77|22|ESP","Hugo González|DEL|70|21|ESP","Swedberg|DEL|77|22|SWE","Hugo Álvarez|DEL|76|23|ESP","Driouech|DEL|77|25|MAR"]],
 ["CA Osasuna","OSA","#b91c1c",33,"El Sadar","Jagoba Arrasate",["Herrera|POR|80|33|ESP","Aitor Fernández|POR|76|35|ESP","Herrando|DEF|74|25|ESP","Diego Rico|DEF|76|33|ESP","Rosier|DEF|74|30|FRA","Boyomo|DEF|78|25|CMR","Bretones|DEF|76|26|ESP","Catena|DEF|77|32|ESP","Arguibide|DEF|62|20|ESP","Yeboah|DEF|62|19|GHA","Torró|MED|79|32|ESP","Moncayola|MED|79|28|ESP","Iker Muñoz|MED|70|23|ESP","Aimar Oroz|MED|82|24|ESP","Rubén García|MED|77|33|ESP","Moi Gómez|MED|77|32|ESP","Dubasin|MED|72|25|BEL","Echegoyen|MED|66|21|ESP","Osambela|MED|62|19|ESP","Raúl García|DEL|72|25|ESP","Kike Barja|DEL|72|28|ESP","Budimir|DEL|81|35|CRO","Raúl Moro|DEL|74|23|ESP","Del Castillo|DEL|72|30|FRA"]],
 ["Getafe CF","GET","#1d4ed8",29,"Coliseum","José Bordalás",["Letáček|POR|77|35|CZE","David Soria|POR|79|33|ESP","Djené|DEF|79|34|TOG","Davinchi|DEF|66|22|ESP","Sazonov|DEF|76|23|GEO","Abqar|DEF|76|27|MAR","Boselli|DEF|76|23|URU","Kiko Femenía|DEF|74|35|ESP","Andrés García|DEF|74|22|ESP","Mojica|DEF|77|34|COL","Zaid Romero|DEF|77|27|ARG","Valou|DEF|66|21|CIV","Mario Martín|MED|66|21|ESP","Gudelj|MED|77|35|SRB","Terrats|MED|76|26|ESP","Francho Serrano|MED|70|22|ESP","Mangala|MED|77|27|BEL","Juanmi|DEL|75|33|ESP","Mayoral|DEL|81|29|ESP","Satriano|DEL|76|25|URU","Enes Ünal|DEL|79|29|TUR","Iván Azón|DEL|70|23|ESP"]],
 ["Rayo Vallecano","RAY","#f1f5f9",30,"Butarque","Beñat San José",["Batalla|POR|77|30|ARG","Dani Cárdenas|POR|75|29|ESP","Audero|POR|72|29|IDN","Rațiu|DEF|77|28|ROU","Kumbulla|DEF|76|26|ALB","Luiz Felipe|DEF|76|29|ITA","Sadick|DEF|68|21|ESP","Adrià Pedrosa|DEF|77|28|ESP","Balliu|DEF|74|34|ALB","Pelayo Fernández|DEF|68|21|ESP","Lejeune|DEF|76|35|FRA","Vertrouwd|DEF|66|20|NED","Pedro Díaz|MED|74|24|ESP","Pathé Ciss|MED|78|32|SEN","Unai López|MED|77|31|ESP","Tsitaishvili|MED|77|25|GEO","Álvaro García|MED|78|34|ESP","Óscar Valentín|MED|76|32|ESP","Bouare|MED|64|20|ESP","Rayane Belaid|MED|64|19|ESP","Isi Palazón|DEL|81|31|ESP","Alemão|DEL|76|27|BRA","Camello|DEL|76|25|ESP","Nteka|DEL|72|27|ANG","De Frutos|DEL|77|29|ESP","Fran Pérez|DEL|72|24|ESP","Raúl de Tomás|DEL|74|32|ESP"]],
@@ -96,6 +96,32 @@ const DB=[
 ["Deportivo La Coruña","DEP","#1e3a8a",28,"Riazor","Antonio Hidalgo",["Álvaro Ferllo|POR|76|28|ESP","Germán Parreño|POR|72|33|ESP","Leo Román|POR|76|26|ESP","Altimira|DEF|74|25|ESP","Angeliño|DEF|79|29|ESP","Arnau Comas|DEF|72|26|ESP","Ede|DEF|66|19|POL","Dani Barcia|DEF|72|23|ESP","Quagliata|DEF|74|26|ITA","Giménez|DEF|74|31|URU","Noubi|DEF|74|21|BEL","Loureiro|DEF|73|30|ESP","Ximo Navarro|DEF|72|36|ESP","Diego Villares|MED|76|30|ESP","Jensen|MED|70|20|DEN","Amatucci|MED|74|22|ITA","Marc Casadó|MED|79|23|ESP","Mario Soriano|MED|77|24|ESP","Riki Rodríguez|MED|74|29|ESP","Rubén López|MED|72|22|ESP","Yayo González|MED|70|22|ESP","Adama Traoré|DEL|76|30|ESP","Nsongo|DEL|76|22|CMR","David Mella|DEL|72|21|ESP","Kevin Sánchez|DEL|68|21|ESP","Luismi Cruz|DEL|72|25|ESP","Martín Ochoa|DEL|70|21|ESP","Aubameyang|DEL|76|37|GAB","Yeremay|DEL|80|23|ESP","Eddahchouri|DEL|76|26|NED"]],
 ["Málaga CF","MAL","#38bdf8",20,"La Rosaleda","Juan Funes",["Herrero|POR|70|27|ESP","Carlos López|POR|62|21|ESP","Cajuste|MED|77|30|SWE","Puga|DEF|66|21|ESP","Galilea|DEF|74|31|ESP","Álex Pastor|DEF|66|22|ESP","Ramón|MED|66|22|ESP","Haitam|MED|72|27|MAR","Carlos Dotor|MED|72|25|ESP","Chupete|DEL|72|28|ESP","Larrubia|MED|74|25|ESP","Joaquín Muñoz|MED|72|23|ESP","Salinas|DEF|70|24|ESP","Rafa|MED|66|21|ESP","Ángel Recio|DEF|66|22|ESP","Diego Murillo|DEF|68|23|ESP","Eneko Jauregi|DEL|66|21|ESP","Pablo Martínez|MED|66|22|ESP","Juan Cruz|MED|70|22|ESP","Calero|DEF|70|31|ESP","Adrián Niño|DEL|70|27|ESP","Dani Lorenzo|MED|70|24|ESP","Izan Merino|MED|64|20|ESP","Julen Lobete|MED|68|24|ESP","Berrocal|DEF|66|23|ESP","Rafita|DEF|66|22|ESP","Aarón Ochoa|MED|62|19|IRL","Adam Aznou|DEF|72|20|MAR"]]
 ];
+const DB2=[
+["UD Almería", "ALM", "#dc2626", 13, "Power Horse Stadium", "García Pimienta", ["Andrés Fernández|POR|67|26|ESP", "Jorge Pulido|DEF|75|23|ESP", "Álex Muñoz|DEF|70|26|ESP", "Rodrigo Ely|DEF|70|32|BRA", "Jon Morcillo|DEL|75|33|ESP", "Gui Guedes|MED|71|25|POR", "Thalys|DEL|71|25|BRA", "Nico Melamed|MED|72|25|ESP", "Sergio Arribas|MED|74|25|ESP", "Léo Baptistão|DEL|73|34|BRA", "Fernando Martínez|POR|76|32|ESP", "Javi Muñoz|MED|75|22|ESP", "Lelo|DEF|73|24|POR", "Marcos Luna|DEF|66|22|ESP", "Brian Cipenga|DEL|69|25|COD", "Federico Bonini|DEF|74|28|ITA", "Mikel Vesga|MED|72|33|ESP", "Álex Sola|DEL|65|28|ESP", "Chumi|DEF|71|27|ESP", "Daijiro Chirino|DEF|70|23|CUW", "Adrián Embarba|DEL|73|34|ESP", "Miguel de la Fuente|DEL|71|27|ESP", "Stefan Džodić|MED|66|26|SRB", "Quim Junyent|MED|75|21|ESP", "Andrej Popović|DEF|67|22|SRB", "Ibrahima Koné|DEL|71|22|MLI"]],
+["CD Castellón", "CAS", "#111827", 10, "SkyFi Castàlia", "Pablo Hernández", ["Amir Saipi|POR|70|31|KOS", "Juanjo Nieto|DEF|63|19|ESP", "Fabrizio Brignani|DEF|70|26|ITA", "Agustín Sienra|DEF|62|21|ARG", "Alberto Jiménez|DEF|68|33|ESP", "Matías Orozco|MED|64|23|COL", "Raúl Sánchez|DEL|61|19|ESP", "Diego Barri|MED|67|23|ESP", "Ousmane Camara|DEL|70|26|GUI", "Israel Suero|MED|63|27|ESP", "Federico Ceccherini|DEF|70|33|ITA", "Lucas Alcázar|DEF|65|22|ESP", "Romain Matthys|POR|70|31|BEL", "Iñigo Córdoba|DEL|68|23|ESP", "Ilias Kostis|DEF|71|32|GRE", "Adam Jakobsen|DEL|70|23|DEN", "Fran Castillo|MED|72|23|ESP", "Pablo Santiago|DEL|70|25|ESP", "Hamza Bellari|DEL|72|27|MAR", "Tincho Conde|DEF|64|28|ESP", "Álvaro Martín|MED|67|27|ESP", "Jérémy Mellot|DEF|64|32|FRA", "Álvaro García|DEL|66|27|ESP", "David Nzanza|DEL|64|23|ANG", "Jari Vlak|MED|65|19|NED", "Rodrigo Rêgo|DEL|64|28|POR", "Antonio Gala|MED|69|21|ITA", "Michał Willmann|DEF|64|22|POL", "Sergi Torner|POR|66|24|ESP"]],
+["Burgos CF", "BUR", "#e5e7eb", 9, "El Plantío", "Sergio Francisco", ["Jesús Ruiz|POR|63|25|ESP", "Álex Lizancos|DEF|71|29|ESP", "Pablo Galdames|MED|70|29|CHI", "Sergio González|DEF|63|26|ESP", "Mateo Mejía|DEL|68|23|COL", "Grego Sierra|DEF|70|28|ESP", "Kévin Appin|MED|65|22|MTQ", "Víctor Mollejo|DEL|68|25|ESP", "Florian Miguel|DEF|63|25|FRA", "Ander Cantero|POR|61|32|ESP", "David González|MED|63|29|ESP", "Aitor Buñuel|DEF|64|31|ESP", "Curro Sánchez|MED|65|27|ESP", "Mario Cantero|MED|66|31|ESP", "Brais Martínez|DEF|66|29|ESP", "Iván Morante|MED|63|32|ESP", "Saúl del Cerro|DEF|66|25|ESP", "Marcelo Expósito|MED|61|31|ESP", "Hugo Pascual|DEF|58|19|ESP", "Fermín García|MED|63|22|ESP", "Ethan Ventosa|DEL|64|29|ESP", "Diego González|POR|64|28|ESP", "Iván Martínez|DEF|69|30|ESP", "Luka Lečić|MED|72|23|MNE"]],
+["SD Eibar", "EIB", "#1d4ed8", 11, "Ipurua", "Jokin Aranbarri", ["Luis López|POR|73|30|ESP", "Sergio Cubero|DEF|66|27|ESP", "Imanol García de Albéniz|DEF|67|32|ESP", "Unai Elgezabal|DEF|70|33|ESP", "Peru Nolaskoain|DEF|66|22|ESP", "Sergio Álvarez|MED|68|28|ESP", "Adu Ares|DEL|62|24|ESP", "Ander Madariaga|MED|64|27|ESP", "Jon Bautista|DEL|71|31|ESP", "Jon Guruzeta|DEL|71|31|ESP", "Jon Magunazelaia|DEL|67|19|ESP", "Jonmi Magunagoitia|POR|70|27|ESP", "Lander Olaetxea|MED|70|26|ESP", "Jair Amador|DEF|73|30|POR", "Pejiño|DEL|62|27|ESP", "Markel Arana|DEF|65|28|ESP", "Eric Pérez|DEL|70|25|ESP", "Javi Martón|DEL|63|20|ESP", "Iván Gil|MED|69|22|ESP", "Álvaro Rodríguez|DEF|72|24|ESP", "Anaitz Arbilla|DEF|63|26|ESP", "Juan Bernat|DEF|73|33|ESP", "Lucas Núñez|MED|66|28|ESP", "Aleix Garrido|MED|69|33|ESP", "Carlos Lumbreras|DEL|69|31|ESP", "Lucas Sarasketa|DEF|64|20|ESP"]],
+["Granada CF", "GRA", "#b91c1c", 14, "Nuevo Los Cármenes", "Pacheta", ["Alberto Flores|POR|70|30|ESP", "Pau Casadesús|DEF|70|27|ESP", "Diego Hormigo|DEF|67|30|ESP", "Rubén Alcaraz|MED|70|27|ESP", "Manu Lama|DEF|70|29|ESP", "Gerard Gumbau|MED|71|32|ESP", "Sergio Rodelas|MED|65|28|ESP", "Pedro Alemañ|MED|65|33|ESP", "Alejandro Marqués|DEL|70|28|VEN", "Jorge Pascual|DEL|73|28|ESP", "José Arnáiz|DEL|72|31|ESP", "Raúl Lizoain|POR|68|36|ESP", "Diego Pampín|DEF|65|31|ESP", "Kader Bamba|MED|66|24|FRA", "Sergio López|DEF|64|19|ESP", "Chinaza Okonyia|DEL|64|29|NGA", "Baïla Diallo|DEF|64|25|SEN", "Benedikt Gimber|DEF|64|28|GER", "Mario Gambín|MED|71|26|ESP", "Juanjo Flores|DEF|67|31|ESP", "Dylan Rodríguez|MED|66|21|ESP", "Angelo García|DEF|73|23|ESP", "Bourama Dembelé|DEF|66|28|MLI", "Owen Emeka|DEL|67|29|ESP", "Manu Maza|MED|70|27|ESP", "Íker García|POR|73|30|ESP"]],
+["RCD Mallorca", "MLL", "#b91c1c", 20, "Son Moix", "Luis García", ["Arnau Tenas|POR|72|25|ESP", "Lucas Bergström|POR|68|24|FIN", "Iván Cuéllar|POR|71|32|ESP", "Toni Dols|POR|70|30|ESP", "Guille Fernández|MED|77|23|ESP", "Toni Lato|DEF|72|28|ESP", "David López|DEF|72|36|ESP", "Alberto Moreno|DEF|72|34|ESP", "Antonio Sánchez|MED|68|23|ESP", "Álex Sala|MED|72|27|ESP", "Manu Morlanes|MED|72|28|ESP", "Abdón Prats|DEL|72|34|ESP", "Sergi Darder|MED|77|33|ESP", "Zito Luvumbo|DEL|75|24|ANG", "Daniel Luna|DEL|67|21|COL", "John Chetauya|DEF|73|19|ESP", "Adam Buksa|DEL|75|30|POL", "Arnau Puigmal|MED|70|32|ESP", "Adrián Fuentes|DEL|74|28|ESP", "Josep Cerdà|DEL|75|30|ESP", "Pablo Torre|MED|75|23|ESP", "Antonio Raíllo|DEF|73|35|ESP", "Aboubaka Soumahoro|DEF|71|24|FRA", "Antoniu Roca|DEL|67|26|ESP", "Martin Valjent|DEF|76|30|SVK", "Jan Salas|MED|74|31|ESP", "Justin Kalumba|DEL|74|24|FRA", "Adrián Liso|DEL|76|22|ESP", "Luis Orejuela|DEF|75|23|ESP", "Abdourahamane Diallo|MED|67|28|GUI", "Miguel Calatayud|DEF|76|26|ESP", "Iago Mendes|DEF|67|24|GBS"]],
+["Sporting de Gijón", "SPO", "#dc2626", 12, "El Molinón", "Nicolás Larcamón", ["Rubén Yáñez|POR|72|32|ESP", "Egoitz Arana|POR|64|24|ESP", "Guille Rosas|DEF|64|21|ESP", "Pablo García|DEF|74|29|ESP", "Emanuel Gularte|DEF|63|23|URU", "Diego Sánchez|DEF|72|24|ESP", "Pablo Vázquez|DEF|69|31|ESP", "Jorge Sáenz|DEF|71|25|ESP", "Aimar Duñabeitia|DEF|71|31|ESP", "Iker Martínez|DEF|73|23|ESP", "Andrés Cuenca|DEF|67|31|ESP", "Alex Diego|DEF|70|25|ESP", "Nacho Martín|MED|65|30|ESP", "Gaspar Campos|MED|61|20|ESP", "Manu Rodríguez|MED|66|27|ESP", "César Gelabert|MED|75|26|ESP", "Álex Corredera|MED|72|31|ESP", "Nikita Iosifov|MED|70|30|RUS", "Mamadou Loum|MED|71|29|SEN", "Hugo Guillamón|MED|73|26|ESP", "Diego Matabuena|MED|71|29|ESP", "Chris Ferreres|MED|73|24|ESP", "Bruno Rubio|MED|70|28|ESP", "Andrés Ferrari|DEL|65|28|URU", "Konrad de la Fuente|DEL|72|25|USA", "Alejo Sarco|DEL|73|31|ARG", "Antonio Casas|DEL|68|24|ESP", "Juan Otero|DEL|72|26|COL", "Enol Prendes|DEL|61|20|ESP", "Miguel Conde|DEL|65|23|ESP"]],
+["Girona FC", "GIR", "#dc2626", 22, "Montilivi", "Quique Álvarez", ["Sergi Puig|POR|70|27|ESP", "Abdul Mumin|DEF|73|28|GHA", "Mateu Morey|DEF|72|26|ESP", "Javier Boñar|DEF|76|28|ESP", "David López|DEF|72|36|ESP", "Donny van de Beek|MED|77|29|NED", "Cristhian Stuani|DEL|72|39|URU", "Fran Beltrán|MED|73|27|ESP", "Abel Ruiz|DEL|72|26|ESP", "Portu|DEL|72|34|ESP", "Àlex Moreno|DEF|75|33|ESP", "Paulo Gazzaniga|POR|73|34|ARG", "Oleksandr Pyshchur|DEL|67|30|UKR", "Alejandro Francés|DEF|76|24|ESP", "Bryan Gil|DEL|75|25|ESP", "Vladyslav Vanat|DEL|75|24|UKR", "Jastin García|DEL|66|19|POR", "Yáser Asprilla|DEL|75|23|COL", "Carles Pérez|DEL|72|28|ESP", "Izan González|MED|74|23|ESP", "Vladyslav Krapyvtsov|POR|67|34|UKR", "Unai Hernández|MED|77|24|ESP", "Mauro Furtado|DEF|74|32|POR", "Holmes Junior|DEF|69|31|ESP", "Gibi Jordana|DEF|69|29|ESP", "Lass Kourouma|MED|78|24|GUI", "Juan Arango|DEL|70|22|VEN", "Mohamed Hamony|DEL|70|28|MAR", "Javi Sarasa|MED|70|31|ESP", "Guillem Badia|DEF|68|23|ESP", "Jordi Danso|POR|70|31|ESP"]],
+["Real Oviedo", "OVI", "#1d4ed8", 15, "Carlos Tartiere", "Julián Calero", ["Miguel Narváez|POR|67|29|ESP", "Aisar Ahmed|DEF|63|26|ESP", "Juan Cruz|DEF|65|24|ESP", "David Costas|DEF|69|23|ESP", "Youness Lachhab|MED|74|30|MAR", "Dani Villahermosa|MED|74|23|ESP", "Ilyas Chaira|MED|72|25|MAR", "Mikel Goti|MED|70|25|ESP", "Chris Ramos|DEL|72|29|ESP", "Alberto Reina|MED|71|31|ESP", "Jacobo González|MED|66|24|ESP", "Dani Calvo|DEF|70|37|ESP", "Aarón Escandell|POR|63|31|ESP", "Carlos Fernández|DEL|74|30|ESP", "Samu Rodríguez|DEF|68|27|ESP", "Aritz Aldasoro|MED|70|32|ESP", "Estanis Pedrola|DEL|71|28|ESP", "Víctor Mingo|DEL|66|20|ESP", "Brandon Domingues|MED|70|26|FRA", "Pablo Sáenz|MED|72|27|ESP", "David Jiménez|DEF|66|30|ESP", "Nacho Vidal|DEF|67|26|ESP", "Carlos Domínguez|DEF|67|20|ESP", "Alexandru Ișfan|DEL|63|25|ROU", "José Luis Morales|DEL|70|39|ESP", "Dieguito Menéndez|MED|61|20|ESP", "Marco Esteban|DEF|72|32|ESP", "Samu Franganillo|POR|72|32|ESP", "Enzo Pérez|MED|72|27|ESP", "Óscar de la Hera|DEL|70|27|ESP", "Enzo Cazorla|MED|68|28|ESP", "Xavi Vicente|DEF|64|26|ESP"]],
+["Córdoba CF", "COR", "#16a34a", 9, "Nuevo Arcángel", "Iván Ania", ["Iker Álvarez|POR|66|26|AND", "Dani Tasende|DEF|57|20|ESP", "Álex Martín|DEF|67|22|ESP", "Juan Gutiérrez|DEF|68|25|ESP", "Damián Cáceres|MED|69|32|ESP", "Théo Zidane|MED|67|24|FRA", "Isma Ruiz|MED|68|28|ESP", "Diego Percan|DEL|60|27|ESP", "Kevin Medina|DEL|68|26|ESP", "Diego Bri|DEL|61|28|ESP", "Franck Fomeyem|DEF|68|26|CMR", "Guilherme Fernandes|POR|68|36|POR", "Adnane Ghailan|MED|61|27|MAR", "Víctor Sánchez|DEL|63|28|ESP", "Rubén Alves|DEF|66|22|ESP", "Adilson|DEL|68|30|POR", "Enol Rodríguez|DEL|68|24|ESP", "Ibai Sanz|DEL|68|30|ESP", "Nélson Monte|DEF|67|32|POR", "Carlos Albarrán|DEF|68|33|ESP", "Yussi Diarra|MED|70|28|MLI", "Cristian Carracedo|DEL|70|27|ESP", "Salim El Jebari|DEL|66|28|MAR", "Egoitz Muñoz|DEF|65|23|ESP", "Eder García|MED|60|24|ESP", "Jacobo Martí|DEF|63|29|ESP", "Dani Budesca|DEF|60|33|ESP", "Álex López|DEF|66|23|ESP"]],
+["Real Valladolid", "VLL", "#7e22ce", 12, "José Zorrilla", "Fran Escribá", ["Álvaro Aceves|POR|66|22|ESP", "Trilli|DEF|65|23|ESP", "Homam Ahmed|DEF|65|24|QAT", "David Torres|DEF|70|33|ESP", "Ramón Martínez|DEF|68|31|ESP", "Mathis Lachuer|MED|64|29|FRA", "Luis Chacón|MED|62|23|ESP", "Thiago Ojeda|MED|68|26|ARG", "Juanmi Latasa|DEL|71|29|ESP", "Ryōtarō Itō|MED|68|24|JPN", "Yeray Cabanzón|MED|68|26|ESP", "Miguel Rubio|DEF|72|26|ESP", "Dani Martín|POR|71|22|ESP", "Iván Alejo|DEF|68|31|ESP", "Pablo Tomeo|DEF|65|22|ESP", "Álex Balboa|MED|67|28|GEQ", "Víctor Barberá|DEL|65|21|ESP", "Carlos Clerc|DEF|70|35|ESP", "Adrián Arnu|DEL|71|29|ESP", "Robin van Duiven|DEL|64|23|NED", "Julien Ponceau|MED|68|24|FRA", "Kaj de Rooij|MED|70|21|NED", "Tay Abed|MED|63|23|ISR", "Stanko Jurić|MED|72|22|CRO", "Lucas Lavagnino|POR|63|26|ARG", "Iván Garriel|DEF|70|26|ESP", "Dani Pérez|MED|70|26|ESP", "Víctor Fernández|MED|72|32|ESP", "Guille Bueno|DEF|73|29|ESP", "Hugo Wauthier|POR|65|31|ESP", "Brain Chinedu|DEL|63|23|NGA", "Alejandro Galdeano|DEF|69|21|ESP"]],
+["CE Sabadell", "SAB", "#2563eb", 6, "Nova Creu Alta", "Ferran Costa", ["Diego Fuoli|POR|67|35|ESP", "Pipa|DEF|64|19|ESP", "Genar Fornés|DEF|57|23|ESP", "Miki Codina|DEF|63|31|ESP", "Arthur Bonaldo|MED|61|30|BRA", "Edgar González|DEF|55|19|ESP", "Ton Ripoll|DEL|65|30|ESP", "Pere Pons|MED|68|37|ESP", "Nikolay Obolskiy|DEL|64|22|RUS", "Ángel Baena|DEL|61|28|ESP", "Javi López-Pinto|DEL|60|24|ESP", "Gastón Valles|DEL|61|32|URU", "José Ortega|POR|68|35|ESP", "Óscar Sanz|MED|62|27|ESP", "Kaiser|DEF|68|33|ESP", "Nicholas Gioacchini|DEL|59|24|USA", "Yussif Owusu|MED|66|29|GHA", "Yanis Rahmani|DEL|65|19|FRA", "Urri|MED|67|23|ESP", "Alain Ribeiro|MED|59|23|ESP", "Quadri Liameed|MED|61|24|NGA", "Joel Priego|MED|62|28|ESP", "Eneko Aguilar|MED|58|23|ESP", "Marc Vidal|POR|64|23|ESP", "José Luis Catalá|DEF|57|25|ESP", "Patrick Nuamah|MED|60|20|ITA", "Xavi Moreno|MED|63|25|ESP", "Manel Estévez|POR|60|27|ESP", "Quim Utgés|DEL|63|23|ESP"]],
+["UD Las Palmas", "LPA", "#facc15", 16, "Gran Canaria", "Albert Sánchez", ["José Antonio Caro|POR|70|31|ESP", "Adri Suárez|POR|64|25|ESP", "Aimar Domínguez|POR|75|29|ESP", "Marvin Park|DEF|64|24|ESP", "Nicholas Opoku|DEF|64|20|GHA", "Álex Suárez|DEF|73|31|ESP", "Enrique Clemente|DEF|65|31|ESP", "Juanma Herzog|DEF|75|26|ESP", "Giovanni Bonfanti|DEF|75|29|ITA", "Andrés Rodríguez|DEF|71|29|ESP", "Valentín Pezzolesi|DEF|71|25|ESP", "Iñaki González|MED|68|24|ESP", "Sergio Ruiz|MED|65|25|ESP", "Jeremía Recoba|MED|65|25|URU", "Enzo Loiodice|MED|73|28|FRA", "Manu Fuster|MED|74|31|ESP", "Mateo Aćimović|MED|69|24|SVN", "Viti Rozada|MED|68|26|ESP", "Edward Cedeño|MED|65|25|PAN", "Kirian Rodríguez|MED|73|36|ESP", "Iván Jaime|MED|67|33|ESP", "Aboubacar Bassinga|MED|72|30|BFA", "Iván Medina|MED|69|23|ESP", "Rafa Cruz|MED|66|31|ESP", "Jefté Betancor|DEL|71|27|ESP", "Jesé|DEL|69|33|ESP", "Taisei Miyashiro|DEL|72|24|JPN", "Sandro Ramírez|DEL|73|31|ESP", "Ale García|DEL|63|20|ESP", "Elías Romero|DEL|74|29|ESP", "Adam Arvelo|DEL|67|23|ESP"]],
+["CD Tenerife", "TEN", "#1d4ed8", 9, "Heliodoro Rodríguez López", "Álvaro Cervera", ["Dani Martín|POR|61|22|ESP", "David Rodríguez|DEF|66|23|ESP", "Roko Jureškin|DEF|67|32|CRO", "José León|DEF|62|31|ESP", "Jorge Moreno|DEF|68|20|ESP", "Juanjo Sánchez|MED|71|33|ESP", "Martin Pečar|MED|68|30|SVN", "Víctor Moreno|DEL|61|31|ESP", "Nacho Gil|MED|70|27|ESP", "Noel López|DEL|63|19|ESP", "Anthony Landázuri|DEF|69|24|ECU", "Gerard Valentín|DEF|69|31|ESP", "Fabricio|MED|69|23|BRA", "Jesús Álvarez|MED|67|28|ESP", "Christian Gomis|DEL|69|31|SEN", "Enric Gallego|DEL|70|34|ESP", "César Álvarez|DEF|69|27|ESP", "Mauro Pittón|MED|69|25|ARG", "Marc Mateu|DEF|68|24|ESP", "Grant-Leon Ranos|DEL|63|30|ARM", "Anes Krdžalić|MED|63|28|BIH", "Iván Chapela|DEL|67|27|ESP", "Baba Diocou|DEL|69|31|ESP", "Neal Viereck|DEF|66|28|NED", "Dani Fernández|MED|60|23|ESP", "Gabri De Vuyst|POR|71|28|ESP", "Pau Fernández|DEF|60|25|ESP", "Sergio Aragoneses|POR|65|27|ESP", "Joel Pérez|MED|63|29|ESP", "Alassan Manjam|MED|61|24|GBS", "Salifo Caropitche|DEL|71|32|GBS"]],
+["CD Eldense", "ELD", "#2563eb", 6, "Pepico Amat", "Javier Calleja", ["Ramon Vila|POR|68|27|ESP", "Iker Recio|DEF|60|24|ESP", "Juan Larios|DEF|64|30|ESP", "Floris Smand|DEF|63|33|NED", "Álex Serra|DEF|59|22|ESP", "Borja Calvo|MED|56|19|ESP", "Jorge Rastrojo|DEL|67|22|ESP", "Marcos Bustillo|MED|69|22|ESP", "Mariano Carmona|DEL|66|29|ESP", "Fidel Chaves|DEL|65|26|ESP", "Manu Nieto|DEL|59|26|ESP", "Roberto López|MED|67|30|ESP", "Juan Palomares|POR|64|24|ESP", "Justin Smith|MED|55|19|CAN", "Carlos Guirao|MED|57|20|ESP", "Pau Cabanes|DEL|63|20|ESP", "Jesús Clemente|DEF|60|24|ESP", "Guille Macho|MED|67|24|ESP", "Alejandro Ibarrondo|DEL|69|28|ESP", "Waldo Rubio|DEL|62|24|ESP", "David Ruiz|DEF|62|23|ESP", "Julien Yanda|DEF|68|29|GER", "Jordi Martín|MED|66|32|ESP", "Javi Martínez|DEL|59|27|ESP", "Dinis Rodrigues|DEL|58|30|POR", "Aingeru Olabarrieta|DEL|65|33|ESP", "Javier Olaizola|DEF|68|30|ESP", "Iker Carbonell|DEL|62|20|ESP", "Cristian Amarillo|MED|58|19|ESP", "David Rodríguez|MED|67|23|ESP", "Antonio David|DEF|58|21|ESP", "David Bernabéu|POR|66|27|ESP"]],
+["Celta Fortuna", "CEF", "#38bdf8", 4, "Barreiro", "Fredi Álvarez", ["Pablo Gavián|DEF|59|24|ESP", "Seyni Mbaye Ndiaye|DEF|58|31|SEN", "Pablo Meixús|DEF|60|19|ESP", "Bernard Somuah|DEL|60|29|GHA", "Álvaro Marín|DEL|57|21|ESP", "Óscar Marcos|DEL|63|28|ESP", "Ángel Arcos|DEL|57|23|ESP", "Caio Barone|POR|59|25|BRA", "Jan Oliveras|DEF|58|25|ESP", "Aldrine Kibet|DEL|64|31|KEN", "Adrià Capdevila|MED|61|28|ESP", "Hugo Cuenca|MED|67|27|PAR", "Joel López|DEF|58|32|ESP", "Ángel Davila|DEL|59|32|ESP", "Anxo Rodríguez|DEF|56|20|ESP", "Alexis Olmedo|DEF|60|27|ESP", "Stefan Bajcetic|MED|75|22|ESP", "Germain Milla|DEF|66|24|CMR", "Marcos González|POR|57|33|ESP", "Anthony Khayat|DEF|66|21|UAE", "Vlad|DEL|62|33|POR", "Mateo Sobral|MED|63|32|ESP", "Hugo López|MED|54|20|ESP"]],
+["CD Leganés", "LEG", "#1d4ed8", 13, "Butarque", "Luis Carrión", ["Raúl Fernández|POR|75|29|ESP", "Marvel|DEF|71|27|ESP", "Javi Montero|DEF|67|30|ESP", "Rubén Pulido|DEF|72|23|ESP", "Ignasi Miquel|DEF|73|26|ESP", "Lalo Aguilar|DEF|63|24|ESP", "Rubén Peña|DEF|71|33|ESP", "Yassine Kechta|MED|69|23|MAR", "Álex Millán|DEL|64|21|ESP", "Zico Buurmeester|MED|74|30|NED", "Naim García|DEF|70|26|ESP", "Luca Zidane|POR|71|28|ALG", "Dani Rodríguez|MED|72|38|ESP", "Enric Franquesa|DEF|70|23|ESP", "Unax del Cura|DEL|70|32|ESP", "Ismaël Gharbi|MED|71|22|TUN", "Andrés Campos|MED|66|22|ESP", "Patrick Soko|DEL|74|30|CMR", "Miguel Atienza|MED|70|24|ESP", "Álvaro Morata|DEL|80|33|ESP", "Álex Sancris|MED|72|28|ESP", "Álvaro Tejero|DEF|67|31|ESP", "Amadou Diawara|MED|73|29|GUI", "Suleiman El Haddadi|DEL|67|27|MAR", "Nico Lozano|POR|71|31|ESP"]],
+["FC Andorra", "AND", "#1d4ed8", 10, "Nou Estadi Encamp", "Carles Manso", ["Ratti|POR|60|28|ARG", "Pau López|POR|73|32|ESP", "Jesús Owono|POR|66|36|GEQ", "Juan Sebastián|DEF|70|24|ESP", "Lautaro Spatz|DEF|62|32|ARG", "Gael Alonso|DEF|61|28|ESP", "Marc Bombardó|DEF|64|33|ESP", "Andoni López|DEF|61|27|ESP", "Martí Vilà|DEF|66|28|ESP", "Diego Alende|DEF|66|32|ESP", "Thomas Carrique|DEF|64|27|FRA", "Tiago Olmedo|DEF|67|20|ESP", "Hugo Solozábal|MED|63|32|ESP", "Efe Akman|MED|68|28|TUR", "Marc Domènech|MED|66|26|ESP", "Sergio Molina|MED|63|33|ESP", "Nacho Quintana|MED|66|33|ESP", "Randy Schneider|MED|66|29|PHI", "Théo Le Normand|MED|71|27|FRA", "Álex Calvo|DEL|61|29|ESP", "Julian Rijkhoff|DEL|70|22|NED", "Lautaro de León|DEL|67|24|URU", "Enes Sali|DEL|68|26|ROU", "Jordi Cano|DEL|64|23|ESP", "Moró Sidibe|DEL|61|24|ESP", "Diego Díaz|DEL|68|26|ESP", "Stefan Golubović|DEL|66|26|SRB", "Hugo López|DEL|66|20|ESP"]],
+["Real Sociedad B", "RSB", "#2563eb", 5, "Zubieta", "Ion Ansotegi", ["Aitor Fraga|POR|65|26|ESP", "Jon Garro|DEF|60|21|ESP", "Jon Balda|DEF|58|33|ESP", "Luken Beitia|DEF|64|23|ESP", "Kazunari Kita|DEF|57|29|JPN", "Alex Lebarbier|MED|63|28|FRA", "Dani Díaz|DEL|59|20|ESP", "Ibai Aguirre|MED|57|33|ESP", "Ekain Orobengoa|DEL|60|22|ESP", "Arkaitz Mariezkurrena|DEL|63|27|ESP", "Alex Marchal|DEL|64|29|ESP", "Joan Oleaga|MED|62|33|ESP", "Theo Folgado|POR|57|35|FRA", "Tomy Carbonell|MED|59|23|ESP", "Iker Calderón|DEF|67|29|ESP", "Gorka Gorosabel|MED|65|22|ESP", "Lander Astiazaran|MED|56|19|ESP", "Gorka Carrera|DEL|60|22|ESP", "Javier Soroeta|DEL|64|20|ESP", "Sydney Osazuwa|DEL|56|19|ESP", "Jon Eceizabarrena|MED|64|33|ESP", "Iñaki Rupérez|DEF|57|23|ESP", "Unax Agote|DEF|61|28|ESP", "Unax Ayo|DEF|61|24|ESP", "Iker Ropero|DEF|54|20|ESP", "Lander Olasagasti|POR|63|30|ESP", "Andrews Adjabeng|DEL|57|24|GHA", "Beñat Isasa|DEF|56|26|ESP", "Peru Larrañaga|DEF|61|33|ESP", "Oihan Telletxea|MED|60|19|ESP", "Eloy Nebreda|DEL|64|29|CUB", "Daniel Galilea|POR|64|30|ESP"]],
+["Cádiz CF", "CAD", "#facc15", 10, "Nuevo Mirandilla", "Borja Jiménez", ["David Gil|POR|70|28|ESP", "Beñat de Jesús|DEF|62|29|ESP", "Sergio Arribas|DEF|74|25|ESP", "Javi Castro|DEF|66|24|ESP", "Marc-Olivier Doué|MED|68|24|FRA", "Manu Fernández|DEF|68|26|ESP", "Iuri Tabatadze|DEL|68|27|GEO", "Efe Aghama|DEL|64|30|NGA", "Álvaro García Pascual|DEL|61|28|ESP", "Javi Ontiveros|DEL|70|29|ESP", "José Antonio de la Rosa|MED|64|20|ESP", "Giorgi Gocholeishvili|DEF|66|33|GEO", "Jokin Ezkieta|POR|71|31|ESP", "Bojan Kovačević|DEF|64|22|SRB", "Kenan Toibibou|DEF|68|29|COM", "Antonio Cordero|MED|63|22|ESP", "Aïmen Moueffek|MED|62|19|MAR", "Jandro Orellana|MED|66|31|ESP", "Urko Izeta|DEL|69|29|ESP", "Borja Vázquez|DEL|61|21|ESP", "Vladys Kopotun|DEL|70|21|UKR", "Cristian Gutiérrez|DEF|64|23|ESP", "Damián Rodríguez|MED|69|27|ESP", "Ibon Sánchez|MED|69|26|ESP", "Gonzalo Petit|DEL|67|19|URU", "Rubén Domínguez|POR|67|27|ESP", "Juan Díaz|DEF|66|28|ESP", "Dilan Zárate|MED|69|33|ESP", "César Díaz|DEF|62|30|ESP", "Noah Ukwuije|DEF|63|29|FRA"]],
+["Albacete Balompié", "ALB", "#e5e7eb", 7, "Carlos Belmonte", "Joseba Etxeberria", ["Carlos Marín|POR|66|28|ESP", "Lorenzo Aguado|DEF|70|23|ESP", "Agus Medina|MED|62|26|ESP", "Javi Moreno|DEF|59|25|ESP", "Antonio Pacheco|MED|65|24|ESP", "Antonio Puertas|DEL|73|34|ESP", "Javi Villar|MED|66|24|ESP", "Mario Soberón|DEL|69|29|ESP", "Rober González|MED|62|25|ESP", "Víctor Valverde|DEL|61|20|ESP", "Higinio Marín|DEL|70|27|ESP", "Diego Mariño|POR|68|35|ESP", "Víctor San Bartolomé|MED|66|25|ESP", "Fran Gámez|DEF|67|30|ESP", "Munir El Haddadi|DEL|73|31|MAR", "José Corpas|MED|62|22|ESP", "Sergio Ortuño|MED|63|26|ESP", "Álex Rubio|DEL|69|31|ESP", "Samuel Obeng|DEL|60|31|GHA", "Carlos Neva|DEF|60|19|ESP", "Lluís López|DEF|70|29|ESP", "Pepe Sánchez|DEF|63|21|ESP", "Jesús Vallejo|DEF|68|29|ESP", "Dani Bernabéu|DEF|64|32|ESP", "Agustín Albarracín|DEL|68|30|URU"]],
+["AD Ceuta", "CEU", "#e5e7eb", 6, "Alfonso Murube", "Sergio Lobera", ["Pedro López|POR|65|25|ESP", "Guillermo Vallejo|POR|68|32|ESP", "Toni Abad|DEF|59|28|ESP", "José Matos|DEF|61|33|ESP", "Albert Caparrós|DEF|69|27|ESP", "Adrián Lapeña|DEF|64|22|ESP", "Carlos Hernández|DEF|68|24|ESP", "Redru|DEF|63|32|ESP", "Álex Petxarroman|DEF|63|23|ESP", "Daniel Mas|DEF|70|24|ESP", "Josemi|DEF|59|29|ESP", "Álex Camacho|MED|69|28|ESP", "Kuki Zalazar|MED|70|29|ESP", "Marino Illescas|MED|69|31|ESP", "Cedric Teguia|MED|63|30|ESP", "Yann Bodiger|MED|70|31|FRA", "Joaquín González|MED|66|22|ESP", "Mawuli Mensah|MED|67|33|GHA", "Edgar Sevikyan|MED|64|33|ARM", "Ale Meléndez|MED|63|23|ESP", "Kialy Abdoul Kone|MED|66|30|CIV", "Anuar Tuhami|MED|70|27|MAR", "Arick Betancourt|MED|61|24|VEN", "Josema|MED|68|30|ESP", "Gabriel Okoro|MED|70|24|NGA", "Abraham Bueno|MED|65|21|ESP", "Adrián Romero|MED|59|28|ESP", "Jordi Escobar|DEL|67|27|ESP", "Kenneth Mamah|DEL|66|29|NGA", "Umaru Konare|DEL|65|29|ESP", "Omar Sadik|DEL|67|19|MAR"]],
+];
+const FED=[["Real Murcia","MUR","#be123c","Estadio Nueva Condomina"],["Racing de Ferrol","FER","#16a34a","A Malata"],["Gimnàstic de Tarragona","NAS","#b91c1c","Nou Estadi Costa Daurada"],["Cultural Leonesa","CUL","#e5e7eb","Reino de León"],["SD Huesca","HUE","#1d4ed8","El Alcoraz"],["Real Unión","RUN","#1d4ed8","Gal"],["Deportivo Fabril","FAB","#1e40af","Abegondo"],["Barça Atlètic","BAA","#1d4ed8","Johan Cruyff"],["UD Ibiza","IBI","#38bdf8","Can Misses"],["Real Madrid Castilla","RMC","#e5e7eb","Di Stéfano"]];
+const DB=DB1.map(c=>[...c,1]).concat(DB2.map(c=>[...c,2]));
 /* Rol: grupo natural y peso en ataque (a), medio (m) y defensa (d) */
 const ROLES=[
  {n:"Portero Líbero",g:"POR",a:0,m:.05,d:1},
@@ -130,7 +156,7 @@ const STAFF=[["Preparador Físico","-20% Fatiga"],["Entr. Porteros","+3 Porterí
 const OBRAS={Gradas:"+28% taquilla por nivel",Luces:"+ventaja de local y taquilla",VIP:"+30% patrocinio por nivel",Cesped:"+técnica y menos lesiones"};
 const NOM=["Hugo","Martín","Lucas","Leo","Pablo","Álvaro","Adrián","Enzo","Diego","Iker","Yeray","Ayoze","Dani","Marc","Nacho","Rubén","Aitor","Jonay","Samu","Borja"];
 const APE=["García","Rodríguez","López","Martínez","Sánchez","Pérez","Gómez","Ruiz","Díaz","Moreno","Torres","Santana","Hernández","Navarro","Cabrera","Suárez","Medina","Ortega","Vega","Castro"];
-const LS="scs_save_v3",MAXS=30,MINS=16;
+const LS="scs_save_v4",MAXS=30,MINS=16;
 const BREAKS=[5,10,15,29];
 const PRIZE20=[14,10,8,6,4.5,4,3,2.6,2.2,2,1.6,1.4,1.2,1,.8,.7,.6,.5,.4,.3];
 const NATA=new Set(["ESP","FRA","ARG","BRA","ENG","POR","GER","NED"]),NATB=new Set(["BEL","ITA","URU","CRO","COL","MAR","USA","MEX","JPN","KOR","SEN","NGA","TUR","SUI","DEN","NOR","SWE","AUT","CIV","CMR","GHA","SRB","POL","UKR"]);
@@ -144,6 +170,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),$=i=>document.getElementById(i);
 const has=r=>S.staff.some(x=>x.r===r);
 const bad=p=>p.inj>0||p.sus>0||p.sel>0;
 const NR=()=>S.fix.length;
+let SELD=2,LGV=0;
+const PRZ2=[4,3,2.5,2,1.8,1.6,1.4,1.2,1,.9,.8,.7,.6,.5,.5,.4,.4,.3,.3,.2,.2,.2];
+const clean=t=>String(t).replace(/[<>&"'`]/g,"").trim();
 const me=()=>S.clubs[S.me];
 function wpick(arr,w){let t=0;const ws=arr.map(w);ws.forEach(x=>t+=x);let r=Math.random()*t;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
 function toast(t){const e=$("toast");if(!e)return;e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200);}
@@ -152,7 +181,7 @@ function calcVal(p){const f=p.a<=21?1.25:p.a<=24?1.1:p.a<=29?1:p.a<=32?.8:.55;re
 function mkP(str){const[n,p,o,a,nat]=str.split("|");const q={id:id(),n,p,o:+o,a:+a,nat:nat||"ESP",e:rnd(88,100),g:0,inj:0,sus:0,sel:0,yc:0};q.val=calcVal(q);return q;}
 function genP(pos,olo,ohi,alo,ahi){return mkP(`${pick(NOM)} ${pick(APE)}|${pos}|${rnd(olo,ohi)}|${rnd(alo,ahi)}|${pick(NATS)}`);}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");return s&&s.v===3?s:null;}catch(e){return null;}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");return s&&s.v===4?s:null;}catch(e){return null;}}
 
 /* ============ ALINEACIONES ============ */
 function autoSlots(c,form,skipBad){
@@ -208,7 +237,23 @@ const strengthOf=(c,slots)=>{const r=calc(c,slots,{min:0});return(r.A+r.M+r.D)/3
 function init(){
   const sv=load();
   $("cont").innerHTML=sv?`<button type="button" class="p" data-a="cont">▶ Continuar: ${sv.clubs[sv.me].n} · T${sv.sea}/10 · J${Math.min(sv.fix.length,sv.md)}</button>`:"";
-  $("tgrid").innerHTML=DB.map((c,i)=>{
+  paintSel();
+}
+function paintSel(){
+  const t=d=>`<button type="button" class="${SELD===d?"p":""}" data-a="dv" data-d="${d}">${d===1?"1ª División":d===2?"2ª División":"➕ Crear club"}</button>`;
+  $("tsel").innerHTML=`<div style="display:flex;gap:6px;margin:8px 0">${t(2)}${t(1)}${t("c")}</div>`+(SELD===2?'<div class="m" style="font-size:11px;margin-bottom:6px">Empieza desde abajo: los 2 primeros suben directos y del 3º al 6º juegan el play-off. Bajan los 4 últimos a Primera Federación y ahí termina tu carrera.</div>':SELD===1?'<div class="m" style="font-size:11px;margin-bottom:6px">Bajan los 3 últimos de Primera.</div>':"");
+  if(SELD==="c"){
+    const opt=d=>DB.map((c,i)=>[c,i]).filter(([c])=>c[7]===d).map(([c,i])=>`<option value="${i}">${c[0]}</option>`).join("");
+    $("tgrid").innerHTML=`<div class="card" style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px"><strong class="c">➕ Crea tu club</strong>
+     <label style="font-size:12px">Nombre<input id="cn" maxlength="24" value="SM Academia FC" style="width:100%;margin-top:3px"></label>
+     <label style="font-size:12px">Siglas (3 letras)<input id="cs" maxlength="3" value="SMA" style="width:100%;margin-top:3px"></label>
+     <label style="font-size:12px">Color<input id="cc" type="color" value="#00f3ff" style="width:100%;height:36px;margin-top:3px"></label>
+     <label style="font-size:12px">Sustituye a<select id="cr" style="width:100%;margin-top:3px;background:#090d16;color:#00f3ff;padding:6px"><optgroup label="2ª División">${opt(2)}</optgroup><optgroup label="1ª División">${opt(1)}</optgroup></select></label>
+     <div class="m" style="font-size:11px">Heredas el nivel, el presupuesto y el estadio del club al que sustituyes. La plantilla se genera nueva con jugadores de ese nivel.</div>
+     <button type="button" class="p" data-a="mkc">Crear y empezar</button></div>`;
+    return;
+  }
+  $("tgrid").innerHTML=DB.map((c,i)=>[c,i]).filter(([c])=>c[7]===SELD).map(([c,i])=>{
     const o=c[6].map(x=>+x.split("|")[2]).sort((a,b)=>b-a).slice(0,11);
     return`<button type="button" class="tbtn" data-a="sel" data-i="${i}"><strong class="c">${c[0]}</strong><span style="font-size:11px">⭐ ${(o.reduce((a,b)=>a+b,0)/11).toFixed(1)} · Caja €${c[3]}M</span><span style="font-size:10px;color:#94a3b8">${c[4]} · ${c[5]}</span></button>`;}).join("");
 }
@@ -221,18 +266,34 @@ function mkFix(n){
   }
   return R.concat(R.map(rd=>rd.map(([a,b])=>[b,a])));
 }
-function start(idx){
-  const clubs=DB.map((c,i)=>({i,n:c[0],s:c[1],col:c[2],cash:c[3],pres:+(.7+c[3]/100).toFixed(2),std:c[4],coach:c[5],pts:0,pj:0,gf:0,gc:0,ros:c[6].map(mkP)}));
-  S={v:3,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
+const shuf=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+function setFix(){
+  const d=me().div,mine=shuf(S.clubs.filter(c=>c.div===d).map(c=>c.i)),oth=shuf(S.clubs.filter(c=>c.div!==d).map(c=>c.i));
+  const mp=ids=>mkFix(ids.length).map(rd=>rd.map(([a,b])=>[ids[a],ids[b]]));
+  S.fix=mp(mine);S.ofix=mp(oth);S.oi=0;
+}
+function mkSquad(base,age){
+  const spec=[["POR",2],["DEF",7],["MED",7],["DEL",6]],out=[];
+  spec.forEach(([p,n])=>{for(let k=0;k<n;k++)out.push(genP(p,clamp(base-7,54,80),clamp(base+4,56,82),age?19:19,age?31:32));});
+  return out;
+}
+function start(idx,cust){
+  const clubs=DB.map((c,i)=>({i,n:c[0],s:c[1],col:c[2],cash:c[3],pres:+(.7+c[3]/100).toFixed(2),std:c[4],coach:c[5],div:c[7],pts:0,pj:0,gf:0,gc:0,ros:c[6].map(mkP)}));
+  if(cust){
+    const k=clubs[idx],o=k.ros.map(p=>p.o).sort((a,b)=>b-a).slice(0,11),base=Math.round(o.reduce((a,b)=>a+b,0)/11);
+    k.n=cust.n;k.s=cust.s;k.col=cust.col;k.coach="Tú";k.ros=mkSquad(base);k.cash=Math.max(6,k.cash);k.custom=true;
+  }
+  S={v:4,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
      staff:[{id:id(),r:"2º Entrenador",n:"Carlos Mendoza",b:"+3% Táctica"}],mktP:[],mktS:[],canLvl:1,youths:[],
-     obras:{Gradas:1,Luces:1,VIP:1,Cesped:1},obraAct:null,logs:["Bienvenido al club. Tienes 10 temporadas por delante."],hof:[],
-     fix:mkFix(DB.length),obj:1,fin:0,over:false,last:null};
+     obras:{Gradas:1,Luces:1,VIP:1,Cesped:1},obraAct:null,logs:[cust?`Nace ${cust.n}. Tienes 10 temporadas para llegar a lo más alto.`:"Bienvenido al club. Tienes 10 temporadas por delante."],hof:[],
+     fix:[],ofix:[],oi:0,fed:FED.map(f=>({n:f[0],s:f[1],col:f[2],std:f[3]})),obj:1,fin:0,over:false,last:null};
+  setFix();
   S.obj=calcObj();genMkt();addYouth(1);addYouth(1);save();
-  $("sel").classList.add("hide");$("app").classList.remove("hide");TAB="off";SEL=0;render();
+  $("sel").classList.add("hide");$("app").classList.remove("hide");TAB="off";SEL=0;LGV=0;render();
 }
 function calcObj(){
-  const st=S.clubs.map(c=>({i:c.i,v:strengthOf(c,autoSlots(c,"4-3-3",true))})).sort((a,b)=>b.v-a.v);
-  const r=st.findIndex(x=>x.i===S.me)+1;return clamp(Math.round(r*.75),1,16);
+  const d=me().div,st=S.clubs.filter(c=>c.div===d).map(c=>({i:c.i,v:strengthOf(c,autoSlots(c,"4-3-3",true))})).sort((a,b)=>b.v-a.v);
+  const r=st.findIndex(x=>x.i===S.me)+1;return clamp(Math.round(r*.75),1,d===1?16:18);
 }
 
 /* ============ MERCADO Y CANTERA ============ */
@@ -309,7 +370,7 @@ function chance(m,sd,t,ot,T,O,ev){
   const sh=wpick(att,s=>ROLES[s.r].a*t.c.ros.find(x=>x.id===s.pid).o+.01);
   const shP=t.c.ros.find(x=>x.id===sh.pid);
   m.ball.tx=sd==="h"?.93:.07;m.ball.ty=.5+(Math.random()-.5)*.2;
-  const pg=clamp(.2*Math.exp((T.A-O.D)/KSC-(O.G-82)/60),.02,.7);
+  const pg=clamp(.2*Math.exp((T.A-O.D)/KSC-(O.G-(ot.c.div===1?82:73))/60),.02,.7);
   const gkN=nm(ot,ot.slots.find(s=>ROLES[s.r].g==="POR"&&!s.out)?.pid||ot.slots[0].pid);
   if(Math.random()<pg){
     t.gl++;shP.g++;
@@ -341,9 +402,9 @@ function simOthers(round){
 let ECSC=.3,WGF=.0013;
 function econ(home){
   const c=me(),o=S.obras,pres=c.pres;
-  const SC=ECSC;
-  const gate=home?.30*SC*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1)):0;
-  const spon=.22*SC*pres*(1+.30*(o.VIP-1)),tv=.18*SC*pres;
+  const SC=ECSC,dv=c.div===1?1:.55;
+  const gate=home?.30*SC*(c.div===1?1:.75)*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1)):0;
+  const spon=.22*SC*dv*pres*(1+.30*(o.VIP-1)),tv=.18*SC*dv*pres;
   const wage=c.ros.reduce((a,p)=>a+p.val,0)*WGF*SC;
   return{gate,spon,tv,wage,net:gate+spon+tv-wage};
 }
@@ -390,7 +451,10 @@ function doIntl(){
     const hurt=S.intl.list.filter(x=>x.inj);if(hurt.length)log(`🚑 Vuelve lesionado de su selección: ${hurt.map(x=>x.n).join(", ")}.`);
   }else log("🌍 Parón de selecciones: ninguno de tus jugadores es convocado.");
 }
-function tableOrder(){return[...S.clubs].sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc))||(b.gf-a.gf));}
+function simOtherDiv(){
+  if(S.oi<S.ofix.length){S.ofix[S.oi].forEach(([hi,ai])=>{const m=newMatch(hi,ai);while(!m.done)step(m);applyResult(hi,ai,m.h.gl,m.a.gl);});S.oi++;}
+}
+function tableOrder(d){d=d||me().div;return[...S.clubs.filter(c=>c.div===d)].sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc))||(b.gf-a.gf));}
 function play(){
   if(M)return;
   if(S.over)return toast("La carrera ha terminado. Empieza un juego nuevo.");
@@ -409,7 +473,7 @@ function finishMatch(){
   /* los que acabaron de titular o entraron */
   const my=m.h.isMe?[m.h.gl,m.a.gl]:[m.a.gl,m.h.gl],opp=m.h.isMe?m.a.c.n:m.h.c.n;
   log(`${my[0]>my[1]?"✅ Victoria":my[0]<my[1]?"❌ Derrota":"➖ Empate"} ${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s} (J${S.md}).`);
-  simOthers(rd);
+  simOthers(rd);simOtherDiv();
   weekEnd(m);
   M=null;cancelAnimationFrame(RAF);RAF=0;
   $("mod").classList.add("hide");
@@ -417,13 +481,45 @@ function finishMatch(){
 }
 
 /* ============ FIN DE TEMPORADA ============ */
+function poMatch(a,b){
+  const m=newMatch(a.i,b.i);while(!m.done)step(m);
+  let w=m.h.gl>m.a.gl?a:m.h.gl<m.a.gl?b:(Math.random()<.52?a:b);
+  return{w,txt:`${a.s} ${m.h.gl}-${m.a.gl} ${b.s}${m.h.gl===m.a.gl?" (pen.)":""}`};
+}
+function mkFedClub(i,f,base){
+  return{i,n:f.n,s:f.s,col:f.col,cash:5,pres:.75,std:f.std,coach:"—",div:2,pts:0,pj:0,gf:0,gc:0,ros:mkSquad(base)};
+}
 function endSeason(){
-  const ord=tableOrder(),c=me(),pos=ord.findIndex(x=>x.i===S.me)+1,champ=ord[0];
-  const objOk=pos<=S.obj,prize=PRIZE20[pos-1]+(objOk?2:0);
+  while(S.oi<S.ofix.length){S.ofix[S.oi].forEach(([hi,ai])=>{const m=newMatch(hi,ai);while(!m.done)step(m);applyResult(hi,ai,m.h.gl,m.a.gl);});S.oi++;}
+  const c=me(),d=c.div,ord=tableOrder(d),pos=ord.findIndex(x=>x.i===S.me)+1,champ=ord[0];
+  const objOk=pos<=S.obj,prize=+((d===1?PRIZE20[pos-1]:PRZ2[pos-1])+(objOk?(d===1?2:1):0)).toFixed(2);
   c.cash=+(c.cash+prize).toFixed(2);
-  S.hof.push({s:S.sea,c:champ.n,p:pos,me:champ.i===S.me});
-  const top=S.clubs.flatMap(k=>k.ros.map(p=>({...p,cs:k.s}))).sort((a,b)=>b.g-a.g)[0];
+  S.hof.push({s:S.sea,c:champ.n,p:pos,me:champ.i===S.me,d});
+  const top=S.clubs.filter(k=>k.div===d).flatMap(k=>k.ros.map(p=>({...p,cs:k.s}))).sort((a,b)=>b.g-a.g)[0];
   const notes=[];
+  /* ascensos y descensos */
+  const t1=tableOrder(1),t2=tableOrder(2);
+  const up=t2.slice(0,2),po=t2.slice(2,6),down1=t1.slice(-3),down2=t2.slice(-4);
+  const s1=poMatch(po[0],po[3]),s2=poMatch(po[1],po[2]),fin=poMatch(s1.w,s2.w);
+  const promo=[...up,fin.w];
+  notes.push(`🔼 Suben a Primera: ${promo.map(x=>x.n).join(", ")}.`);
+  notes.push(`🎟️ Play-off: ${s1.txt} · ${s2.txt} · final ${fin.txt}.`);
+  notes.push(`🔽 Bajan de Primera: ${down1.map(x=>x.n).join(", ")}.`);
+  let mv="stay",fired=false;
+  if(promo.some(x=>x.i===S.me)){mv="up";c.cash=+(c.cash+4).toFixed(2);notes.push("🎉 ¡ASCENSO! Premio extra de €4M.");}
+  else if(down1.some(x=>x.i===S.me))mv="down";
+  else if(down2.some(x=>x.i===S.me)){fired=true;mv="out";}
+  promo.forEach(x=>x.div=1);down1.forEach(x=>x.div=2);
+  if(mv==="up")log("🔼 ¡Ascenso a Primera!");if(mv==="down")log("🔽 Descenso a Segunda.");
+  /* los 4 últimos de Segunda salen (se reponen con clubes de Primera Federación) */
+  if(!fired){
+    down2.forEach(x=>{
+      const f=S.fed.shift();S.fed.push({n:x.n,s:x.s,col:x.col,std:x.std});
+      const prev=x.ros.map(p=>p.o).sort((a,b)=>b-a).slice(0,11);
+      S.clubs[x.i]=mkFedClub(x.i,f,62+rnd(0,6));
+    });
+    notes.push(`⬇️ Bajan a Primera Federación: ${down2.map(x=>x.n).join(", ")}. Entran ${S.clubs.filter(k=>down2.some(x=>x.i===k.i)).map(k=>k.n).join(", ")}.`);
+  }else notes.push(`⬇️ Tu club desciende a Primera Federación.`);
   /* desarrollo y retiradas */
   S.clubs.forEach(k=>{
     const keep=[];
@@ -449,19 +545,19 @@ function endSeason(){
   /* huecos de la plantilla: se rehace el XI */
   S.slots=autoSlots(c,S.form,true);
   S.tr={tac:0,tec:0,fis:0,por:0};
-  const done=S.sea>=10;
-  S.fin={sea:S.sea,pos,champ:champ.n,objOk,obj:S.obj,prize,top:top&&top.g>0?`${top.n} (${top.cs}) ${top.g} goles`:"—",notes,last:done};
+  const done=S.sea>=10||fired;
+  S.fin={sea:S.sea,pos,champ:champ.n,objOk,obj:S.obj,prize,div:d,mv,top:top&&top.g>0?`${top.n} (${top.cs}) ${top.g} goles`:"—",notes,last:done||fired};
   log(`🏁 T${S.sea} terminada: ${pos}º (${objOk?"objetivo cumplido":"objetivo fallado"}). Premio €${prize}M.`);
   S.sea++;S.md=1;
-  if(done){S.over=true;S.sea=10;S.md=NR()+1;}else{S.fix=mkFix(DB.length);S.obj=calcObj();genMkt();}
+  if(done){S.over=true;if(!fired)S.sea=10;S.md=NR()+1;S.fired=fired;}else{setFix();S.obj=calcObj();genMkt();}
   save();render();openSeasonModal();
 }
 function openSeasonModal(){
   const f=S.fin;if(!f)return;
   const wins=S.hof.filter(h=>h.me).length;
-  const final=f.last?`<div class="card" style="margin-top:10px"><strong class="g">🏁 Fin de la carrera</strong><div style="font-size:13px;margin-top:6px">Títulos de liga: <b class="y">${wins}</b><br>Mejor puesto: <b>${Math.min(...S.hof.map(h=>h.p))}º</b> · Media: <b>${(S.hof.reduce((a,h)=>a+h.p,0)/S.hof.length).toFixed(1)}º</b></div></div>`:"";
+  const final=f.last?`<div class="card" style="margin-top:10px"><strong class="g">🏁 ${S.fired?"Fin de la carrera: descenso a Primera Federación":"Fin de la carrera"}</strong><div style="font-size:13px;margin-top:6px">Títulos de liga: <b class="y">${wins}</b><br>Mejor puesto: <b>${Math.min(...S.hof.map(h=>h.p))}º</b> · Media: <b>${(S.hof.reduce((a,h)=>a+h.p,0)/S.hof.length).toFixed(1)}º</b></div></div>`:"";
   $("mod").innerHTML=`<div class="mcard"><h3 style="margin:0 0 8px" class="c">Temporada ${f.sea} · Resumen</h3>
-  <div style="font-size:13px;line-height:1.6">🏆 Campeón: <b class="y">${f.champ}</b><br>Tu puesto: <b class="${f.objOk?"g":"k"}">${f.pos}º</b> (objetivo: ${f.obj}º ${f.objOk?"✔":"✘"})<br>💰 Premios: <b class="g">€${f.prize}M</b><br>👟 Pichichi: ${f.top}</div>
+  <div style="font-size:13px;line-height:1.6">🏆 Campeón: <b class="y">${f.champ}</b><br>${f.div===1?"1ª":"2ª"} División<br>Tu puesto: <b class="${f.objOk?"g":"k"}">${f.pos}º</b> (objetivo: ${f.obj}º ${f.objOk?"✔":"✘"})<br>💰 Premios: <b class="g">€${f.prize}M</b><br>👟 Pichichi: ${f.top}</div>
   ${f.notes.length?`<ul style="font-size:12px">${f.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`:""}${final}
   <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="p" data-a="close">${f.last?"Ver palmarés":"Siguiente temporada"}</button>${f.last?'<button type="button" data-a="new">🔄 Nuevo juego</button>':""}</div></div>`;
   $("mod").classList.remove("hide");
@@ -555,12 +651,12 @@ function nextOpp(){
 }
 function render(){
   const c=me(),ord=tableOrder();
-  $("hcl").textContent=c.n;$("hse").textContent=`T${Math.min(10,S.sea)}/10 · J${Math.min(NR(),S.md)}/${NR()}`;
+  $("hcl").textContent=c.n;$("hse").textContent=`${c.div===1?"1ª":"2ª"} · T${Math.min(10,S.sea)}/10 · J${Math.min(NR(),S.md)}/${NR()}`;
   $("hca").textContent=`€${c.cash.toFixed(1)}M`;$("hpo").textContent=`${ord.findIndex(x=>x.i===S.me)+1}º`;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
   if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);
-  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="std")stdView(v,c);else ligView(v,ord);
+  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="std")stdView(v,c);else ligView(v);
 }
 function offView(v,c){
   const tips=[],st=S.slots.map(s=>c.ros.find(p=>p.id===s.pid));
@@ -653,17 +749,26 @@ function stdView(v,c){
    <div class="col"><div class="card">${Object.entries(o).map(([k,lv])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;font-size:12px"><span><strong>${k}</strong> Nv.${lv}/4<br><span class="m" style="font-size:10px">${OBRAS[k]}</span></span>${lv<4?`<button type="button" data-a="bld" data-k="${k}" ${S.obraAct||c.cash<lv*5?"disabled":""}>Ampliar (€${lv*5}M)</button>`:"<span class='g'>MÁX</span>"}</div>`).join("")}
    <div style="font-size:10px;margin-top:8px" class="m">Cada obra tarda 3 jornadas y solo puede haber una a la vez.</div></div></div></div>`;
 }
-function ligView(v,ord){
-  const sc=S.clubs.flatMap(k=>k.ros.filter(p=>p.g>0).map(p=>({n:p.n,s:k.s,g:p.g}))).sort((a,b)=>b.g-a.g).slice(0,6);
-  v.innerHTML=`<div class="row"><div class="col"><div class="card"><strong class="c">🏆 Clasificación T${Math.min(10,S.sea)}</strong><table><tr><th>#</th><th>Club</th><th>PJ</th><th>DG</th><th>PTS</th></tr>
-   ${ord.map((c,i)=>`<tr style="${c.i===S.me?"background:rgba(0,243,255,.12)":""}"><td>${i+1}</td><td>${c.n}</td><td>${c.pj}</td><td>${c.gf-c.gc}</td><td class="g">${c.pts}</td></tr>`).join("")}</table></div></div>
-   <div class="col"><div class="card"><strong class="y">🏛️ Palmarés (10 Temp)</strong>${S.hof.length?S.hof.map(h=>`<div style="font-size:12px;padding:4px 0">T${h.s}: 🏆 ${h.c} (Tú: ${h.p}º)</div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Aún no hay temporadas completadas.</div>'}</div>
+function ligView(v){
+  const d=LGV||me().div,ord=tableOrder(d),n=ord.length;
+  const zone=pos=>d===1?(pos>n-3?"#ef4444":""):(pos<=2?"#00ff87":pos<=6?"#facc15":pos>n-4?"#ef4444":"");
+  const sc=S.clubs.filter(k=>k.div===d).flatMap(k=>k.ros.filter(p=>p.g>0).map(p=>({n:p.n,s:k.s,g:p.g}))).sort((a,b)=>b.g-a.g).slice(0,6);
+  v.innerHTML=`<div class="row"><div class="col"><div class="card"><div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="${d===1?"p":""}" data-a="lg" data-d="1">1ª</button><button type="button" class="${d===2?"p":""}" data-a="lg" data-d="2">2ª</button></div><strong class="c">🏆 Clasificación T${Math.min(10,S.sea)}</strong><table><tr><th>#</th><th>Club</th><th>PJ</th><th>DG</th><th>PTS</th></tr>
+   ${ord.map((c,i)=>`<tr style="${c.i===S.me?"background:rgba(0,243,255,.12);":""}"><td style="border-left:3px solid ${zone(i+1)||"transparent"}">${i+1}</td><td>${c.n}</td><td>${c.pj}</td><td>${c.gf-c.gc}</td><td class="g">${c.pts}</td></tr>`).join("")}</table>
+   <div class="m" style="font-size:10px;margin-top:6px">${d===1?"🔴 descenso":"🟢 ascenso directo · 🟡 play-off · 🔴 descenso"}</div></div></div>
+   <div class="col"><div class="card"><strong class="y">🏛️ Palmarés (10 Temp)</strong>${S.hof.length?S.hof.map(h=>`<div style="font-size:12px;padding:4px 0">T${h.s} (${h.d===1?"1ª":"2ª"}): 🏆 ${h.c} (Tú: ${h.p}º)</div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Aún no hay temporadas completas.</div>'}</div>
    <div class="card"><strong class="k">👟 Goleadores</strong>${sc.length?sc.map((p,i)=>`<div style="font-size:12px;padding:3px 0">${i+1}. ${p.n} <span class="m">(${p.s})</span> <b class="g">${p.g}</b></div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Sin goles todavía.</div>'}</div></div></div>`;
 }
 
 /* ============ ACCIONES ============ */
 const ACT={
  sel:d=>start(+d.i),
+ dv:d=>{SELD=d.d==="c"?"c":+d.d;paintSel();},
+ lg:d=>{LGV=+d.d;render();},
+ mkc:()=>{
+   const n=clean($("cn").value)||"Mi Club",sg=(clean($("cs").value)||n.slice(0,3)).toUpperCase().slice(0,3),col=$("cc").value||"#00f3ff";
+   start(+$("cr").value,{n,s:sg,col});
+ },
  cont:()=>{S=load();$("sel").classList.add("hide");$("app").classList.remove("hide");TAB="off";SEL=0;render();if(S.over)openSeasonModal();},
  play,
  sl:d=>{const pid=S.slots[+d.i].pid;if(SW.on)swPick(pid);else{SEL=+d.i;render();}},

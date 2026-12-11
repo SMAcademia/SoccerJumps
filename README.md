@@ -26,3 +26,12 @@ Sin dependencias ni build: abre `index.html` o publícalo en GitHub Pages.
 - Plantilla máxima 30, mínima 16.
 
 Próximas fases: Segunda División y club propio; Copa del Rey y Champions.
+
+## Fase 2 (dic 2026)
+- 2ª División con los 22 equipos reales 2026-27 (plantillas de Wikipedia; medias y edades estimadas).
+- Dos divisiones simuladas a la vez. Arrancas desde abajo.
+- Ascensos: 2 directos y play-off (3º-6º). Descensos: 3 de Primera; 4 de Segunda a Primera Federación (fin de carrera).
+- Los clubes que bajan a Federación se reponen con clubes con plantilla generada.
+- Crear club propio: sustituye a cualquier equipo y hereda su nivel, presupuesto y estadio.
+
+Próxima fase: Copa del Rey y Champions League.
