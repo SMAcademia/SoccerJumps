@@ -41,3 +41,13 @@ Próxima fase: Copa del Rey y Champions League.
 - Champions League: 4 españoles (los 4 primeros de Primera) y 28 clubes europeos con plantillas genéricas; 8 grupos y eliminatorias.
 - Partidos extra intercalados con la liga, con cansancio, lesiones, taquilla y primas.
 - Nueva pestaña 🥇 Copas.
+
+## Fase 4 – Tácticas, premios, tienda, entradas y personal
+
+- **Tácticas con peso real**: plan de juego (Posesión, Presión alta, Contraataque, Bloque bajo) con ciclo piedra-papel-tijera frente al estilo del rival (contraestilo +3.5 %, estilo perdedor −2.5 %), mentalidad (defensiva/equilibrada/ofensiva) y presión (más presión = más cansancio). Se cambia en la Pizarra y también en directo durante el partido (🎯 Táctica). Con un Analista de Vídeo ves el estilo rival.
+- **Que no ganen siempre los grandes**: más variación de forma por partido y por temporada, rotaciones de los clubes de Champions, y compresión del nivel de los rivales. Los títulos se reparten más entre Madrid, Barça, Atlético, Athletic, Villarreal, Betis, etc.
+- **Premios con prima para el club**: Balón de Oro, Bota de Oro, Golden Boy, Guante de Oro, Pichichi, Zamora, Entrenador del Mes (cada 4 jornadas), Entrenador del Año y Equipo Revelación. Pestaña 🏅 Premios con las carreras en curso y tu historial.
+- **Tienda del club** (💼 Club): camiseta, bufanda, taza, póster y gorra. Cada artículo tiene nivel (1–3) y política de precio (Popular / Normal / Premium). Depende del ánimo de la afición, de tus estrellas y de la Navidad.
+- **Entradas**: precio general y precio propio para el próximo partido en casa. La ocupación influye en la taquilla y en la ventaja de local.
+- **Personal** con niveles (★) y sueldo semanal: 2º entrenador, entrenador de porteros, preparador físico, psicólogo, médico, fisioterapeuta, analista de vídeo y ojeador de cantera, cada uno con funciones propias. Puedes despedir y fichar.
+- Guardado `scs_save_v5` (las partidas de fases anteriores no son compatibles).
