@@ -35,3 +35,9 @@ Próximas fases: Segunda División y club propio; Copa del Rey y Champions.
 - Crear club propio: sustituye a cualquier equipo y hereda su nivel, presupuesto y estadio.
 
 Próxima fase: Copa del Rey y Champions League.
+
+## Fase 3 (dic 2026)
+- Copa del Rey: 32 equipos (20 de Primera + 12 de Segunda), eliminatoria a partido único con penaltis.
+- Champions League: 4 españoles (los 4 primeros de Primera) y 28 clubes europeos con plantillas genéricas; 8 grupos y eliminatorias.
+- Partidos extra intercalados con la liga, con cansancio, lesiones, taquilla y primas.
+- Nueva pestaña 🥇 Copas.
