@@ -16,3 +16,13 @@ Juego de entrenador de fútbol para móvil y navegador. Eliges uno de 16 clubes 
 `index.html` (todo el juego), `manifest.webmanifest`, `sw.js`, `icon.svg`.
 
 Sin dependencias ni build: abre `index.html` o publícalo en GitHub Pages.
+
+
+## Fase 1 (dic 2026)
+- 20 equipos reales de Primera 2026-27 con plantillas de hasta 31 jugadores (nombres, posiciones y nacionalidades de Wikipedia y prensa; medias y edades estimadas).
+- Liga de 38 jornadas.
+- Parones de selecciones: los internacionales pueden perderse una jornada y volver cansados o lesionados.
+- Nuevo modo 🔁 Cambios en la Pizarra: elige dos jugadores y confirma.
+- Plantilla máxima 30, mínima 16.
+
+Próximas fases: Segunda División y club propio; Copa del Rey y Champions.

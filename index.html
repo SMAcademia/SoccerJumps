@@ -24,7 +24,8 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px 4px;b
 .pitch{position:relative;width:100%;max-width:360px;aspect-ratio:3/4;margin:0 auto;background:#062115;border:2px solid #00ff87;border-radius:8px;background-image:linear-gradient(#0000 49.5%,rgba(0,255,135,.25) 49.5% 50.5%,#0000 50.5%)}
 .node{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:pointer;width:46px}
 .dot{width:26px;height:26px;margin:0 auto;border-radius:50%;background:#0f172a;border:2px solid #00f3ff;font-size:10px;line-height:22px;font-weight:900}
-.node.on .dot{border-color:#facc15;background:#422006}.node.bad .dot{border-color:#ff007f}
+.node.on .dot{border-color:#facc15;background:#422006}.node.bad .dot{border-color:#ff007f}.node.swa .dot{border-color:#facc15;background:#713f12;box-shadow:0 0 0 3px rgba(250,204,21,.35)}.node.swb .dot{border-color:#00ff87;background:#064e3b;box-shadow:0 0 0 3px rgba(0,255,135,.35)}
+.swbar{position:sticky;bottom:8px;background:#0b1120;border:1px solid #facc15;border-radius:10px;padding:10px;margin-top:8px;font-size:13px;z-index:30}
 .lbl{font-size:9px;background:rgba(0,0,0,.8);padding:1px 3px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modal{position:fixed;inset:0;background:#020617;z-index:99;overflow-y:auto;padding:12px}
 .mcard{max-width:560px;margin:0 auto;background:#0b1120;border:1px solid #00f3ff;border-radius:10px;padding:14px}
@@ -72,23 +73,28 @@ ul{padding-left:18px;margin:6px 0 0}
 <script>
 "use strict";
 /* ============ DATOS ============ */
+/* Plantillas 2026-27 (nombres, posiciones y nacionalidades de Wikipedia y prensa; medias y edades estimadas) */
 const DB=[
-["Real Madrid","RMA","#ffffff",95,"Bernabéu",["Courtois|POR|90|34","Carvajal|DEF|85|34","Militão|DEF|86|28","Rüdiger|DEF|87|33","Mendy|DEF|82|31","Valverde|MED|89|28","Tchouaméni|MED|85|26","Camavinga|MED|85|24","Bellingham|MED|91|23","Vinícius Jr.|DEL|92|26","Mbappé|DEL|93|27","Rodrygo|DEL|86|25","Lunin|POR|82|27","Arda Güler|MED|81|21"]],
-["FC Barcelona","FCB","#1d4ed8",78,"Camp Nou",["Ter Stegen|POR|87|34","Koundé|DEF|86|27","Cubarsí|DEF|83|19","Araújo|DEF|85|27","Balde|DEF|83|23","Pedri|MED|88|23","Gavi|MED|84|22","De Jong|MED|86|29","Dani Olmo|MED|86|28","Lamine Yamal|DEL|89|19","Raphinha|DEL|87|29","Lewandowski|DEL|88|38","Iñaki Peña|POR|78|27","Fermín|MED|80|23"]],
-["Atlético Madrid","ATM","#dc2626",68,"Metropolitano",["Oblak|POR|88|33","Giménez|DEF|83|31","Le Normand|DEF|84|29","Reinildo|DEF|80|32","Molina|DEF|81|28","De Paul|MED|84|32","Koke|MED|82|34","Barrios|MED|82|23","Llorente|MED|84|31","Griezmann|DEL|88|35","Julián Álvarez|DEL|87|26","Sørloth|DEL|83|30","Musso|POR|80|32","Correa|DEL|81|31"]],
-["Athletic Club","ATH","#ef4444",52,"San Mamés",["Unai Simón|POR|86|29","Vivian|DEF|84|27","Paredes|DEF|81|26","Yuri|DEF|80|36","De Marcos|DEF|79|37","Sancet|MED|84|26","Galarreta|MED|81|33","Prados|MED|80|25","Jauregizar|MED|79|22","Nico Williams|DEL|87|24","Iñaki Williams|DEL|84|32","Guruzeta|DEL|81|30","Agirrezabala|POR|80|25","Berenguer|DEL|80|31"]],
-["Real Sociedad","RSO","#2563eb",48,"Reale Arena",["Remiro|POR|84|31","Zubeldia|DEF|81|29","Aguerd|DEF|82|30","Aramburu|DEF|79|24","Aihen|DEF|78|29","Zubimendi|MED|86|27","Brais Méndez|MED|83|29","Sucic|MED|81|24","Sergio Gómez|MED|80|26","Take Kubo|DEL|85|25","Oyarzabal|DEL|84|29","Oskarsson|DEL|79|22","Marrero|POR|75|24","Barrenetxea|DEL|80|24"]],
-["Real Betis","BET","#16a34a",44,"Villamarín",["Rui Silva|POR|81|32","Bartra|DEF|80|35","Llorente|DEF|81|33","Sabaly|DEF|79|33","Perraud|DEF|78|29","Isco|MED|86|34","Lo Celso|MED|85|30","Cardoso|MED|81|25","Fornals|MED|81|30","Abde|DEL|80|24","Vitor Roque|DEL|80|21","Chimy Ávila|DEL|79|32","Adrián|POR|76|39","Marc Roca|MED|80|29"]],
-["Villarreal CF","VIL","#eab308",46,"La Cerámica",["Diego Conde|POR|80|27","Foyth|DEF|81|28","Logan Costa|DEF|80|25","Albiol|DEF|79|41","Cardona|DEF|80|27","Álex Baena|MED|85|25","Parejo|MED|82|37","Comesaña|MED|80|30","Pape Gueye|MED|80|27","Gerard Moreno|DEL|84|34","Ayoze|DEL|83|33","Yéremy Pino|DEL|81|24","Luiz Júnior|POR|78|25","Barry|DEL|79|24"]],
-["UD Las Palmas","LPA","#facc15",32,"Gran Canaria",["Cillessen|POR|81|37","Mármol|DEF|80|25","McKenna|DEF|79|30","Álex Suárez|DEF|78|33","Viti|DEF|77|29","Kirian|MED|83|30","Moleiro|MED|83|23","Javi Muñoz|MED|79|31","Essugo|MED|79|21","Sandro|DEL|80|31","Fábio Silva|DEL|80|24","McBurnie|DEL|78|30","Horkas|POR|76|27","Campaña|MED|78|33"]],
-["Sevilla FC","SEV","#f8fafc",42,"Pizjuán",["Nyland|POR|79|36","Badé|DEF|82|26","Marcão|DEF|77|30","Carmona|DEF|78|24","Pedrosa|DEF|78|28","Lokonga|MED|79|27","Sow|MED|79|29","Gudelj|MED|78|35","Saúl|MED|79|31","Lukebakio|DEL|82|29","Isaac Romero|DEL|79|26","Ejuke|DEL|79|28","Á. Fernández|POR|77|28","Agoumé|MED|77|24"]],
-["Valencia CF","VAL","#e2e8f0",38,"Mestalla",["Mamardashvili|POR|85|26","Mosquera|DEF|81|22","Tárrega|DEF|78|24","Gayà|DEF|82|31","Foulquier|DEF|77|33","Pepelu|MED|82|28","Javi Guerra|MED|81|23","Barrenechea|MED|78|25","Almeida|MED|79|26","Hugo Duro|DEL|81|27","Diego López|DEL|79|24","Luis Rioja|DEL|79|33","Dimitrievski|POR|79|32","Rafa Mir|DEL|77|29"]],
-["Girona FC","GIR","#ef4444",43,"Montilivi",["Gazzaniga|POR|81|34","David López|DEF|80|37","Blind|DEF|80|36","M. Gutiérrez|DEF|82|25","Arnau|DEF|79|23","Yangel|MED|82|28","Oriol Romeu|MED|79|35","Iván Martín|MED|81|27","Van de Beek|MED|79|29","Tsygankov|DEL|83|28","Bryan Gil|DEL|81|25","Abel Ruiz|DEL|79|26","Pau López|POR|79|31","Stuani|DEL|78|40"]],
-["RC Celta","CEL","#38bdf8",35,"Balaídos",["Guaita|POR|79|39","Starfelt|DEF|79|31","Mingueza|DEF|81|27","Marcos Alonso|DEF|79|35","J. Rodríguez|DEF|77|23","Fran Beltrán|MED|80|27","Ilaix Moriba|MED|78|23","Swedberg|MED|78|22","Sotelo|MED|76|22","Iago Aspas|DEL|84|39","B. Iglesias|DEL|80|33","Douvikas|DEL|79|27","Iván Villar|POR|75|29","Bamba|DEL|79|30"]],
-["CA Osasuna","OSA","#dc2626",33,"El Sadar",["S. Herrera|POR|81|33","Boyomo|DEF|80|25","Catena|DEF|79|32","Areso|DEF|80|27","Bretones|DEF|78|26","Torró|MED|80|32","Moncayola|MED|80|28","Aimar Oroz|MED|82|24","Moi Gómez|MED|79|32","Budimir|DEL|83|35","B. Zaragoza|DEL|82|25","Rubén García|DEL|79|33","Aitor Fdez.|POR|77|35","Raúl García|DEL|77|26"]],
-["RCD Mallorca","MAL","#b91c1c",31,"Son Moix",["Greif|POR|79|29","Raíllo|DEF|81|35","Valjent|DEF|79|30","Maffeo|DEF|80|29","Mojica|DEF|79|34","Samú Costa|MED|81|25","Darder|MED|81|32","D. Rodríguez|MED|80|38","Morlanes|MED|78|27","Muriqi|DEL|82|32","Larin|DEL|79|31","R. Navarro|DEL|79|24","Leo Román|POR|78|26","Asano|DEL|78|31"]],
-["Rayo Vallecano","RAY","#f1f5f9",30,"Vallecas",["Batalla|POR|79|30","Lejeune|DEF|80|35","Mumin|DEF|79|28","Ratiu|DEF|80|28","Chavarría|DEF|77|28","Ó. Valentín|MED|79|32","Unai López|MED|79|31","Isi Palazón|MED|82|31","James|MED|81|35","Álvaro García|DEL|81|34","De Frutos|DEL|79|29","Camello|DEL|78|25","Cárdenas|POR|77|29","Embarba|DEL|78|34"]],
-["Getafe CF","GET","#1d4ed8",29,"Coliseum",["David Soria|POR|81|33","Djené|DEF|80|34","Alderete|DEF|80|29","Diego Rico|DEF|78|33","Iglesias|DEF|77|28","Luis Milla|MED|81|32","Arambarri|MED|80|31","Uche|MED|79|23","Aleñá|MED|78|28","B. Mayoral|DEL|82|29","Carles Pérez|DEL|78|28","Álex Sola|DEL|77|27","Letacek|POR|75|27","Bertug|DEL|76|24"]]
+["Real Madrid","RMA","#ffffff",95,"Bernabéu","José Mourinho",["Courtois|POR|89|34|BEL","Lunin|POR|80|27|UKR","Asencio|DEF|77|23|ESP","Militão|DEF|84|28|BRA","Huijsen|DEF|82|21|ESP","Alexander-Arnold|DEF|85|28|ENG","Konaté|DEF|84|27|FRA","Cucurella|DEF|83|28|ESP","Carreras|DEF|79|23|ESP","Rüdiger|DEF|85|33|GER","Mendy|DEF|80|31|FRA","Dumfries|DEF|82|30|NED","Bellingham|MED|91|23|ENG","Camavinga|MED|84|24|FRA","Valverde|MED|89|28|URU","Tchouaméni|MED|85|26|FRA","Arda Güler|MED|83|21|TUR","Bernardo Silva|MED|87|32|POR","Thiago Pitarch|MED|66|19|ESP","Vinícius Jr.|DEL|90|26|BRA","Endrick|DEL|80|20|BRA","Mbappé|DEL|93|27|FRA","Rodrygo|DEL|85|25|BRA","Carlos Espí|DEL|70|20|ESP","Brahim Díaz|DEL|80|27|MAR","Yan Diomande|DEL|82|20|CIV"]],
+["FC Barcelona","FCB","#1d4ed8",85,"Spotify Camp Nou","Hansi Flick",["Joan Garcia|POR|85|25|ESP","Szczęsny|POR|80|36|POL","Livaković|POR|77|31|CRO","Cancelo|DEF|82|32|POR","Balde|DEF|82|23|ESP","Cubarsí|DEF|84|19|ESP","Xavi Espart|DEF|62|19|ESP","Christensen|DEF|80|30|DEN","Gerard Martín|DEF|78|24|ESP","Koundé|DEF|86|28|FRA","Eric García|DEF|78|25|ESP","Jordi Pesquer|DEF|60|19|ESP","Fariñas|MED|62|20|ESP","Gavi|MED|83|22|ESP","Fermín López|MED|83|23|ESP","Pedri|MED|89|23|ESP","Rodri|MED|90|30|ESP","Dani Olmo|MED|85|28|ESP","De Jong|MED|85|29|NED","Marc Bernal|MED|79|19|ESP","Pedro Villar|MED|61|18|ESP","Gabriel Jesus|DEL|78|29|BRA","Lamine Yamal|DEL|91|19|ESP","Raphinha|DEL|88|29|BRA","Adeyemi|DEL|80|24|GER","Anthony Gordon|DEL|83|25|ENG","Bardghji|DEL|76|21|SWE","Òscar Gistau|DEL|62|18|ESP","Shane Kluivert|DEL|61|19|NED","Landry Farré|DEF|58|19|ESP"]],
+["Atlético Madrid","ATM","#dc2626",70,"Riyadh Air Metropolitano","Diego Simeone",["Oblak|POR|88|33|SVN","Musso|POR|80|32|ARG","Giménez|DEF|82|31|URU","Hancko|DEF|82|29|SVK","Pubill|DEF|76|23|ESP","Romero|DEF|86|28|ARG","Grimaldo|DEF|84|31|ESP","Le Normand|DEF|82|30|ESP","Obed Vargas|MED|74|21|MEX","Rodri Mendoza|MED|78|22|ESP","Johnny Cardoso|MED|80|25|USA","Koke|MED|80|34|ESP","Lee Kang-in|MED|80|25|KOR","Álex Baena|MED|85|25|ESP","Pablo Barrios|MED|82|23|ESP","Llorente|MED|84|31|ESP","Lemar|MED|77|30|FRA","Arnau Ortiz|MED|68|20|ESP","Giuliano Simeone|MED|79|24|ARG","Hjulmand|MED|80|27|DEN","Sørloth|DEL|82|30|NOR","Lookman|DEL|85|29|NGA","Carlos Martín|DEL|72|24|ESP","Julián Álvarez|DEL|88|26|ARG"]],
+["Athletic Club","ATH","#ef4444",52,"San Mamés","Edin Terzić",["Unai Simón|POR|85|29|ESP","Padilla|POR|75|27|MEX","Mikel Santos|POR|58|20|ESP","Vivian|DEF|84|27|ESP","Paredes|DEF|80|26|ESP","Yeray|DEF|79|31|ESP","Areso|DEF|77|27|ESP","Laporte|DEF|83|32|ESP","Hugo Rincón|DEF|70|22|ESP","Yuri|DEF|78|36|ESP","Unai Egiluz|DEF|62|20|ESP","Iker Monreal|DEF|62|20|ESP","Louis-Jean|DEF|62|20|FRA","Prados|MED|79|25|ESP","Sancet|MED|83|26|ESP","Galarreta|MED|77|33|ESP","Jauregizar|MED|79|23|ESP","Rego|MED|74|22|ESP","Gerenabarrena|MED|66|20|ESP","Peio Canales|MED|62|19|ESP","Selton Sánchez|MED|60|19|ESP","Berenguer|DEL|78|31|ESP","Iñaki Williams|DEL|81|32|GHA","Nico Williams|DEL|87|24|ESP","Guruzeta|DEL|79|30|ESP","Sannadi|DEL|72|22|MAR","Nico Serrano|DEL|72|22|ESP","Robert Navarro|DEL|75|24|ESP","Djaló|DEL|76|27|GBS","Asier Hierro|DEL|62|19|ESP"]],
+["Real Sociedad","RSO","#2563eb",48,"Reale Arena","Pellegrino Matarazzo",["Remiro|POR|82|31|ESP","Unai Marrero|POR|74|25|ESP","Aitor Fraga|POR|58|20|ESP","Theo Folgado|POR|58|19|FRA","Aramburu|DEF|77|24|VEN","Aihen|DEF|77|29|ESP","Zubeldia|DEF|81|29|ESP","Jon Martín|DEF|76|22|ESP","Pacheco|DEF|77|25|ESP","Mamadou Sarr|DEF|74|20|SEN","Odriozola|DEF|74|30|ESP","Héctor Fort|DEF|72|20|ESP","Ibai Aguirre|DEF|62|20|ESP","Alex Marchal|DEF|60|19|ESP","Iñaki Rupérez|DEF|60|19|ESP","Gorrotxategi|MED|74|23|ESP","Turrientes|MED|78|24|ESP","Pablo Marín|MED|72|20|ESP","Kubo|MED|84|25|JPN","Sergio Gómez|MED|79|26|ESP","Carlos Soler|MED|78|29|ESP","Yangel Herrera|MED|79|28|VEN","Zakharyan|MED|78|23|RUS","Sučić|MED|77|23|CRO","Barrenetxea|DEL|79|25|ESP","Óskarsson|DEL|77|22|ISL","Oyarzabal|DEL|85|29|ESP","Guedes|DEL|77|30|POR","Job Ochieng|DEL|66|20|KEN","Gorka Carrera|DEL|60|19|ESP"]],
+["Real Betis","BET","#16a34a",44,"La Cartuja","Manuel Pellegrini",["Valles|POR|80|28|ESP","Diego Conde|POR|77|28|ESP","Bellerín|DEF|76|31|ESP","Llorente|DEF|77|33|ESP","Natan|DEF|79|25|BRA","Bartra|DEF|76|35|ESP","Fran García|DEF|79|27|ESP","Ángel Ortiz|DEF|73|22|ESP","Valentín Gómez|DEF|78|22|ARG","Junior Firpo|DEF|75|30|DOM","Facundo Bernal|MED|74|21|URU","Fornals|MED|79|30|ESP","Fidalgo|MED|80|29|MEX","Riquelme|MED|77|26|ESP","Deossa|MED|77|26|COL","Lo Celso|MED|82|30|ARG","Marc Roca|MED|79|30|ESP","Isco|MED|82|34|ESP","Ceballos|MED|78|30|ESP","Antony|DEL|82|26|BRA","Cucho Hernández|DEL|80|27|COL","Abde|DEL|80|24|MAR","Iker Losada|DEL|72|25|ESP","Parrott|DEL|76|24|IRL","Ruibal|DEL|76|30|ESP"]],
+["Villarreal CF","VIL","#eab308",46,"La Cerámica","Iñigo Pérez",["Luiz Júnior|POR|79|25|BRA","Gulácsi|POR|76|36|HUN","Rubén Gómez|POR|66|22|ESP","Logan Costa|DEF|79|25|CPV","Alex Freeman|DEF|76|22|USA","Pau Navarro|DEF|72|22|ESP","Foyth|DEF|80|28|ARG","Renato Veiga|DEF|78|23|POR","Mouriño|DEF|74|23|URU","Carlos Romero|DEF|75|25|ESP","Cardona|DEF|78|29|ESP","Diatta|MED|74|22|SEN","Moleiro|MED|83|23|ESP","Comesaña|MED|78|30|ESP","Maciá|MED|68|22|ESP","Buchanan|MED|77|27|CAN","Pape Gueye|MED|79|27|SEN","Saliba|MED|72|22|CAN","Cheikh Thiam|MED|66|20|SEN","Gerard Moreno|DEL|82|34|ESP","Mikautadze|DEL|82|26|GEO","Akhomach|DEL|76|22|MAR","Pépé|DEL|77|31|CIV","Oluwaseyi|DEL|74|23|CAN","Ayoze|DEL|79|33|ESP"]],
+["Sevilla FC","SEV","#f8fafc",42,"Sánchez-Pizjuán","Luis García Plaza",["Vlachodimos|POR|78|32|GRE","Fran González|POR|66|22|ESP","Rafa Romero|POR|60|19|ESP","Juan Iglesias|DEF|72|26|ESP","Julio Díaz|DEF|70|23|ESP","Kike Salas|DEF|76|24|ESP","Castrín|DEF|72|21|ESP","Sangante|DEF|74|24|SEN","Fábio Cardoso|DEF|74|32|POR","Suazo|DEF|78|29|CHI","Carmona|DEF|76|24|ESP","Marcão|DEF|76|30|BRA","Iker Muñoz|DEF|62|19|ESP","Agoumé|MED|76|24|FRA","Kochorashvili|MED|76|27|GEO","Peque Fernández|MED|76|22|ESP","Manu Bueno|MED|70|22|ESP","Guridi|MED|74|25|ESP","Fofana|MED|80|27|FRA","Nico Guillén|MED|64|20|ESP","Edu Altozano|MED|62|19|ESP","Alfon González|DEL|72|22|ESP","Robbie Ure|DEL|70|20|SCO","Rubén Vargas|DEL|78|28|SUI","Isaac Romero|DEL|78|26|ESP","Stassin|DEL|77|21|BEL","Félix Correia|DEL|76|22|POR","Ejuke|DEL|78|28|NGA","Manuel Ángel|DEL|64|19|ESP","Miguel Sierra|DEL|64|19|ESP"]],
+["Valencia CF","VAL","#e2e8f0",36,"Mestalla","Javier Aguirre",["Dimitrievski|POR|78|32|MKD","Cristian Rivero|POR|64|22|ESP","Van Oevelen|POR|62|20|NED","Copete|DEF|68|23|ESP","Diakhaby|DEF|74|30|GUI","Tárrega|DEF|76|25|ESP","De Haas|DEF|72|24|NED","Gayà|DEF|82|31|ESP","Foulquier|DEF|74|33|GLP","Jesús Vázquez|DEF|72|23|ESP","Arnau Martínez|DEF|76|23|ESP","Maffeo|DEF|76|29|ARG","Guido Rodríguez|MED|77|32|ARG","Javi Guerra|MED|80|23|ESP","Dieng|MED|74|29|MLI","Pepelu|MED|79|28|ESP","Ugrinić|MED|75|27|SUI","Ryūnosuke Satō|MED|66|20|JPN","Sadiq|DEL|74|29|NGA","Danjuma|DEL|76|29|NED","Hugo Duro|DEL|80|27|ESP","Harvey Elliott|DEL|78|23|ENG","Rioja|DEL|76|33|ESP","Diego López|DEL|77|24|ESP","Dani Raba|DEL|74|30|ESP"]],
+["RC Celta","CEL","#38bdf8",35,"Balaídos","Claudio Giráldez",["Bayındır|POR|78|27|TUR","Radu|POR|74|29|ROU","Iván Villar|POR|72|29|ESP","Coke Carrillo|POR|58|19|ESP","Starfelt|DEF|77|31|SWE","Marcos Alonso|DEF|76|35|ESP","Faye|DEF|74|24|SEN","Sergio Carreira|DEF|74|25|ESP","Álvaro Núñez|DEF|74|22|ESP","Javi Rueda|DEF|74|26|ESP","Yoel Lago|DEF|70|22|ESP","Javi Rodríguez|DEF|74|23|ESP","Cáceres|DEF|76|27|URU","Javi Galán|DEF|76|32|ESP","Quique Ribes|DEF|62|19|ESP","Ilaix Moriba|MED|77|23|GUI","Miguel Román|MED|72|21|ESP","Febas|MED|74|31|ESP","Antañón|MED|62|19|ESP","Hugo Burcio|MED|62|19|ESP","Borja Iglesias|DEL|79|33|ESP","Jutglà|DEL|74|26|ESP","Aspas|DEL|82|39|ESP","Pablo Durán|DEL|77|22|ESP","Hugo González|DEL|70|21|ESP","Swedberg|DEL|77|22|SWE","Hugo Álvarez|DEL|76|23|ESP","Driouech|DEL|77|25|MAR","El-Abdellaoui|DEL|66|19|MAR"]],
+["CA Osasuna","OSA","#b91c1c",33,"El Sadar","Jagoba Arrasate",["Herrera|POR|80|33|ESP","Aitor Fernández|POR|76|35|ESP","Herrando|DEF|74|25|ESP","Diego Rico|DEF|76|33|ESP","Rosier|DEF|74|30|FRA","Boyomo|DEF|78|25|CMR","Bretones|DEF|76|26|ESP","Catena|DEF|77|32|ESP","Arguibide|DEF|62|20|ESP","Yeboah|DEF|62|19|GHA","Torró|MED|79|32|ESP","Moncayola|MED|79|28|ESP","Iker Muñoz|MED|70|23|ESP","Aimar Oroz|MED|82|24|ESP","Rubén García|MED|77|33|ESP","Moi Gómez|MED|77|32|ESP","Dubasin|MED|72|25|BEL","Echegoyen|MED|66|21|ESP","Osambela|MED|62|19|ESP","Raúl García|DEL|72|25|ESP","Kike Barja|DEL|72|28|ESP","Budimir|DEL|81|35|CRO","Raúl Moro|DEL|74|23|ESP","Del Castillo|DEL|72|30|FRA"]],
+["Getafe CF","GET","#1d4ed8",29,"Coliseum","José Bordalás",["Letáček|POR|77|35|CZE","David Soria|POR|79|33|ESP","Djené|DEF|79|34|TOG","Davinchi|DEF|66|22|ESP","Sazonov|DEF|76|23|GEO","Abqar|DEF|76|27|MAR","Boselli|DEF|76|23|URU","Kiko Femenía|DEF|74|35|ESP","Andrés García|DEF|74|22|ESP","Mojica|DEF|77|34|COL","Zaid Romero|DEF|77|27|ARG","Valou|DEF|66|21|CIV","Mario Martín|MED|66|21|ESP","Gudelj|MED|77|35|SRB","Terrats|MED|76|26|ESP","Francho Serrano|MED|70|22|ESP","Mangala|MED|77|27|BEL","Juanmi|DEL|75|33|ESP","Mayoral|DEL|81|29|ESP","Satriano|DEL|76|25|URU","Enes Ünal|DEL|79|29|TUR","Iván Azón|DEL|70|23|ESP"]],
+["Rayo Vallecano","RAY","#f1f5f9",30,"Butarque","Beñat San José",["Batalla|POR|77|30|ARG","Dani Cárdenas|POR|75|29|ESP","Audero|POR|72|29|IDN","Rațiu|DEF|77|28|ROU","Kumbulla|DEF|76|26|ALB","Luiz Felipe|DEF|76|29|ITA","Sadick|DEF|68|21|ESP","Adrià Pedrosa|DEF|77|28|ESP","Balliu|DEF|74|34|ALB","Pelayo Fernández|DEF|68|21|ESP","Lejeune|DEF|76|35|FRA","Vertrouwd|DEF|66|20|NED","Pedro Díaz|MED|74|24|ESP","Pathé Ciss|MED|78|32|SEN","Unai López|MED|77|31|ESP","Tsitaishvili|MED|77|25|GEO","Álvaro García|MED|78|34|ESP","Óscar Valentín|MED|76|32|ESP","Bouare|MED|64|20|ESP","Rayane Belaid|MED|64|19|ESP","Isi Palazón|DEL|81|31|ESP","Alemão|DEL|76|27|BRA","Camello|DEL|76|25|ESP","Nteka|DEL|72|27|ANG","De Frutos|DEL|77|29|ESP","Fran Pérez|DEL|72|24|ESP","Raúl de Tomás|DEL|74|32|ESP"]],
+["Deportivo Alavés","ALA","#1e40af",28,"Mendizorrotza","Quique Sánchez Flores",["Sivera|POR|78|29|ESP","Adrián Rodríguez|POR|66|25|ARG","Świderski|POR|58|20|CAN","Valentini|DEF|77|25|ARG","Youssef Enríquez|DEF|72|25|MAR","Garcés|DEF|76|26|ARG","Novoa|DEF|70|22|ESP","Tenaglia|DEF|77|30|ARG","Koski|DEF|74|26|FIN","Jonny Otto|DEF|76|32|ESP","Xanet Olaiz|DEF|62|20|ESP","Denis Suárez|MED|76|32|ESP","Guevara|MED|76|29|ESP","Ángel Pérez|MED|72|22|ESP","Blanco|MED|76|26|ESP","Aleñá|MED|78|28|ESP","Mikel Rodríguez|MED|70|22|ESP","Pablo Ibáñez|MED|72|22|ESP","Rebbach|MED|72|24|ALG","Miguel Rodríguez|MED|70|23|ESP","Protesoni|MED|70|23|URU","Selu Diallo|MED|70|22|GUI","Izei Hernández|MED|62|19|ESP","Mariano Díaz|DEL|74|33|DOM","Toni Martínez|DEL|77|29|ESP","Boyé|DEL|76|30|ARG","Aitor Mañas|DEL|68|21|ESP"]],
+["RCD Espanyol","ESP","#3b82f6",30,"RCDE Stadium","Manolo González",["Dmitrović|POR|78|34|SRB","Fortuño|POR|66|25|ESP","Gorosabel|DEF|74|29|ESP","Hartman|DEF|77|24|NED","Riedel|DEF|74|26|GER","Cabrera|DEF|77|35|URU","Unai Núñez|DEF|76|29|ESP","Drkušić|DEF|72|26|SVN","Roger Hinojo|DEF|70|22|ESP","El Hilali|DEF|74|23|MAR","Urko González|MED|74|26|ESP","Edu Expósito|MED|78|30|ESP","Pol Lozano|MED|74|27|ESP","Moscardo|MED|77|21|BRA","Calatrava|MED|72|23|ESP","Rafel Bauzà|MED|66|21|ESP","Puado|DEL|78|28|ESP","Roberto Fernández|DEL|72|23|ESP","Pere Milla|DEL|74|34|ESP","Bryan Zaragoza|DEL|77|25|ESP","Jofre Carreras|DEL|72|22|ESP","Marcos Fernández|DEL|68|20|ESP","Kike García|DEL|72|36|ESP","Tyrhys Dolan|DEL|72|25|ENG","Javi Hernández|DEL|64|20|ESP"]],
+["Racing Santander","RAC","#15803d",22,"El Sardinero","José Alberto López",["Agirrezabala|POR|79|25|ESP","Eriksson|POR|64|20|SWE","Laro Gómez|POR|58|19|ESP","Aarón Martín|DEF|76|29|ESP","Mantilla|DEF|74|26|ESP","Carlos Sánchez|DEF|64|21|ESP","Facu González|DEF|74|23|URU","Belocian|DEF|72|21|FRA","Jorge Salinas|DEF|60|19|ESP","Manu Hernando|DEF|74|28|ESP","Pablo Ramón|DEF|74|25|ESP","Pedro Felipe|DEF|70|22|BRA","André Almeida|MED|74|26|POR","Vallecillo|MED|66|20|ESP","Sainz-Maza|MED|74|28|ESP","Iván Martín|MED|77|27|ESP","Castellanos|MED|66|21|ESP","Maguette Gueye|MED|72|23|SEN","Prati|MED|72|22|ITA","Canales|MED|78|35|ESP","Gustavo Puerta|MED|76|23|COL","Andrés Martín|DEL|77|27|ESP","Villalibre|DEL|74|29|ESP","Guliashvili|DEL|74|25|GEO","Hugo Pérez|DEL|62|19|ESP","Iker Luque|DEL|66|21|ESP","Iñigo Vicente|DEL|77|28|ESP","Arana|DEL|72|26|ESP","Pablo García|DEL|62|20|ESP","Zabiri|DEL|76|21|MAR"]],
+["Levante UD","LEV","#be123c",24,"Ciutat de València","Luís Castro",["Pablo Campos|POR|70|24|ESP","Mathew Ryan|POR|77|34|AUS","Álex Primo|POR|58|20|ESP","Igor Galdin|POR|58|19|UKR","Mandi|DEF|77|35|ALG","Ndukwe|DEF|72|23|AUT","Adrián Dela|DEF|68|23|ESP","Jorge Cabello|DEF|66|21|ESP","Víctor García|DEF|66|22|ESP","Toljan|DEF|74|32|GER","Manu Sánchez|DEF|72|26|ESP","Nacho Pérez|DEF|62|20|ESP","Marc Santos|DEF|60|19|ESP","Nakoha|DEF|62|19|GHA","Alejandro Moya|DEF|60|19|ESP","Hugo Sotelo|MED|70|21|ESP","Dani Requena|MED|74|26|ESP","Olasagasti|MED|72|26|ESP","Axel Tape|MED|70|23|FRA","Bardeli|MED|72|24|FRA","Oriol Rey|MED|70|23|ESP","Thiago Fernández|MED|68|21|ARG","Paco Cortés|MED|64|19|ESP","Manel Usedo|MED|60|19|ESP","Roger Brugué|DEL|76|30|ESP","Iván Romero|DEL|77|26|ESP","Ratkov|DEL|74|22|SRB","Musuayi|DEL|70|22|BEL","Etta Eyong|DEL|72|22|CMR","Luismi Pérez|DEL|64|20|ESP"]],
+["Elche CF","ELC","#15803d",24,"Martínez Valero","Martín Anselmi",["Dituro|POR|72|36|ARG","Iturbe|POR|66|24|ESP","Sangaré|DEF|70|26|ESP","Revivo|DEF|70|22|ISR","Diaby|DEF|72|31|SEN","Bigas|DEF|74|32|ESP","Lomónaco|DEF|72|26|ARG","Rubén Sánchez|DEF|70|24|ESP","Chust|DEF|74|26|ESP","Barzic|DEF|70|25|CRO","Redondo|MED|74|23|ARG","Yago Santiago|MED|70|23|ESP","Aguado|MED|74|24|ESP","Valera|MED|74|25|ESP","Gonzalo Villar|MED|74|28|ESP","Martim Neto|MED|74|25|POR","Josan|MED|72|34|ESP","Diangana|MED|74|28|COD","Houary|MED|66|20|MAR","Boayar|MED|62|19|MAR","Javi Morcillo|MED|62|19|ESP","Ponce|DEL|74|29|ARG","Buonanotte|DEL|76|22|ARG","Fer Niño|DEL|72|25|ESP","Tete Morente|DEL|72|30|ESP","Cepeda|DEL|74|23|CHI","Osorio|DEL|66|21|ARG"]],
+["Deportivo La Coruña","DEP","#1e3a8a",28,"Riazor","Antonio Hidalgo",["Álvaro Ferllo|POR|76|28|ESP","Germán Parreño|POR|72|33|ESP","Leo Román|POR|76|26|ESP","Altimira|DEF|74|25|ESP","Angeliño|DEF|79|29|ESP","Arnau Comas|DEF|72|26|ESP","Ede|DEF|66|19|POL","Dani Barcia|DEF|72|23|ESP","Quagliata|DEF|74|26|ITA","Giménez|DEF|74|31|URU","Noubi|DEF|74|21|BEL","Loureiro|DEF|73|30|ESP","Ximo Navarro|DEF|72|36|ESP","Diego Villares|MED|76|30|ESP","Jensen|MED|70|20|DEN","Amatucci|MED|74|22|ITA","Marc Casadó|MED|79|23|ESP","Mario Soriano|MED|77|24|ESP","Riki Rodríguez|MED|74|29|ESP","Rubén López|MED|72|22|ESP","Yayo González|MED|70|22|ESP","Adama Traoré|DEL|76|30|ESP","Nsongo|DEL|76|22|CMR","David Mella|DEL|72|21|ESP","Kevin Sánchez|DEL|68|21|ESP","Luismi Cruz|DEL|72|25|ESP","Martín Ochoa|DEL|70|21|ESP","Aubameyang|DEL|76|37|GAB","Yeremay|DEL|80|23|ESP","Eddahchouri|DEL|76|26|NED"]],
+["Málaga CF","MAL","#38bdf8",20,"La Rosaleda","Juan Funes",["Herrero|POR|70|27|ESP","Carlos López|POR|62|21|ESP","Cajuste|MED|77|30|SWE","Puga|DEF|66|21|ESP","Galilea|DEF|74|31|ESP","Álex Pastor|DEF|66|22|ESP","Ramón|MED|66|22|ESP","Haitam|MED|72|27|MAR","Carlos Dotor|MED|72|25|ESP","Chupete|DEL|72|28|ESP","Larrubia|MED|74|25|ESP","Joaquín Muñoz|MED|72|23|ESP","Salinas|DEF|70|24|ESP","Rafa|MED|66|21|ESP","Ángel Recio|DEF|66|22|ESP","Diego Murillo|DEF|68|23|ESP","Eneko Jauregi|DEL|66|21|ESP","Pablo Martínez|MED|66|22|ESP","Juan Cruz|MED|70|22|ESP","Calero|DEF|70|31|ESP","Adrián Niño|DEL|70|27|ESP","Dani Lorenzo|MED|70|24|ESP","Izan Merino|MED|64|20|ESP","Julen Lobete|MED|68|24|ESP","Berrocal|DEF|66|23|ESP","Rafita|DEF|66|22|ESP","Aarón Ochoa|MED|62|19|IRL","Adam Aznou|DEF|72|20|MAR"]]
 ];
 /* Rol: grupo natural y peso en ataque (a), medio (m) y defensa (d) */
 const ROLES=[
@@ -122,25 +128,31 @@ const TASKS=[
 const CATN={tac:"Táctica (+defensa, medio y ataque)",tec:"Técnica (+ataque)",fis:"Físico (menos lesiones)",por:"Portería (+parada)",rec:"Recuperación"};
 const STAFF=[["Preparador Físico","-20% Fatiga"],["Entr. Porteros","+3 Portería"],["Ojeador Cantera","+4 Potencial"],["Fisioterapeuta","-30% Lesiones"],["Analista de Vídeo","+3% Ataque"],["2º Entrenador","+3% Táctica"]];
 const OBRAS={Gradas:"+28% taquilla por nivel",Luces:"+ventaja de local y taquilla",VIP:"+30% patrocinio por nivel",Cesped:"+técnica y menos lesiones"};
-const PRIZE=[14,10,8,6,4.5,4,3,2.6,2.2,2,1.6,1.4,1.2,1,.7,.5];
 const NOM=["Hugo","Martín","Lucas","Leo","Pablo","Álvaro","Adrián","Enzo","Diego","Iker","Yeray","Ayoze","Dani","Marc","Nacho","Rubén","Aitor","Jonay","Samu","Borja"];
 const APE=["García","Rodríguez","López","Martínez","Sánchez","Pérez","Gómez","Ruiz","Díaz","Moreno","Torres","Santana","Hernández","Navarro","Cabrera","Suárez","Medina","Ortega","Vega","Castro"];
-const LS="scs_save_v2",MAXS=24,MINS=14;
+const LS="scs_save_v3",MAXS=30,MINS=16;
+const BREAKS=[5,10,15,29];
+const PRIZE20=[14,10,8,6,4.5,4,3,2.6,2.2,2,1.6,1.4,1.2,1,.8,.7,.6,.5,.4,.3];
+const NATA=new Set(["ESP","FRA","ARG","BRA","ENG","POR","GER","NED"]),NATB=new Set(["BEL","ITA","URU","CRO","COL","MAR","USA","MEX","JPN","KOR","SEN","NGA","TUR","SUI","DEN","NOR","SWE","AUT","CIV","CMR","GHA","SRB","POL","UKR"]);
+const NATS=["ESP","ESP","ESP","ESP","FRA","ARG","BRA","POR","COL","URU","MAR","NGA","ENG","GER"];
+let SW={on:false,a:null,b:null};
 let S=null,TAB="off",SEL=0,M=null,TMR=null,RAF=0,SPD=1;
 
 /* ============ UTILIDADES ============ */
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[rnd(0,a.length-1)],id=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),$=i=>document.getElementById(i);
 const has=r=>S.staff.some(x=>x.r===r);
+const bad=p=>p.inj>0||p.sus>0||p.sel>0;
+const NR=()=>S.fix.length;
 const me=()=>S.clubs[S.me];
 function wpick(arr,w){let t=0;const ws=arr.map(w);ws.forEach(x=>t+=x);let r=Math.random()*t;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
 function toast(t){const e=$("toast");if(!e)return;e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200);}
 function log(t){S.logs.unshift(t);if(S.logs.length>40)S.logs.length=40;}
 function calcVal(p){const f=p.a<=21?1.25:p.a<=24?1.1:p.a<=29?1:p.a<=32?.8:.55;return +Math.max(1.5,(p.o-66)*1.3*f).toFixed(1);}
-function mkP(str){const[n,p,o,a]=str.split("|");const q={id:id(),n,p,o:+o,a:+a,e:rnd(88,100),g:0,inj:0,sus:0,yc:0};q.val=calcVal(q);return q;}
-function genP(pos,olo,ohi,alo,ahi){return mkP(`${pick(NOM)} ${pick(APE)}|${pos}|${rnd(olo,ohi)}|${rnd(alo,ahi)}`);}
+function mkP(str){const[n,p,o,a,nat]=str.split("|");const q={id:id(),n,p,o:+o,a:+a,nat:nat||"ESP",e:rnd(88,100),g:0,inj:0,sus:0,sel:0,yc:0};q.val=calcVal(q);return q;}
+function genP(pos,olo,ohi,alo,ahi){return mkP(`${pick(NOM)} ${pick(APE)}|${pos}|${rnd(olo,ohi)}|${rnd(alo,ahi)}|${pick(NATS)}`);}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");return s&&s.v===2?s:null;}catch(e){return null;}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");return s&&s.v===3?s:null;}catch(e){return null;}}
 
 /* ============ ALINEACIONES ============ */
 function autoSlots(c,form,skipBad){
@@ -150,7 +162,7 @@ function autoSlots(c,form,skipBad){
   for(const i of order){
     const[x,y,r]=lay[i],g=ROLES[r].g;let best=null,bs=-1;
     for(const pass of skipBad?[1,0]:[0]){
-      for(const p of c.ros){if(used.has(p.id)||(pass&&(p.inj>0||p.sus>0)))continue;const s=p.o*FIT[p.p][g];if(s>bs){bs=s;best=p;}}
+      for(const p of c.ros){if(used.has(p.id)||(pass&&bad(p)))continue;const s=p.o*FIT[p.p][g];if(s>bs){bs=s;best=p;}}
       if(best)break;
     }
     used.add(best.id);out[i]={x,y,r,pid:best.id};
@@ -161,10 +173,10 @@ function autoSlots(c,form,skipBad){
 function fixXI(){
   const c=me();const xi=new Set(S.slots.map(s=>s.pid));let n=0;
   S.slots.forEach(s=>{
-    const p=c.ros.find(x=>x.id===s.pid);if(!(p.inj>0||p.sus>0))return;
+    const p=c.ros.find(x=>x.id===s.pid);if(!bad(p))return;
     const g=ROLES[s.r].g;let best=null,bs=-1;
-    for(const q of c.ros){if(xi.has(q.id)||q.inj>0||q.sus>0)continue;const v=q.o*FIT[q.p][g];if(v>bs){bs=v;best=q;}}
-    if(best){xi.delete(p.id);xi.add(best.id);s.pid=best.id;n++;log(`🔁 ${best.n} entra por ${p.n} (${p.inj>0?"lesión":"sanción"}).`);}
+    for(const q of c.ros){if(xi.has(q.id)||bad(q))continue;const v=q.o*FIT[q.p][g];if(v>bs){bs=v;best=q;}}
+    if(best){xi.delete(p.id);xi.add(best.id);s.pid=best.id;n++;log(`🔁 ${best.n} entra por ${p.n} (${p.inj>0?"lesión":p.sus>0?"sanción":"selección"}).`);}
   });
   return n;
 }
@@ -195,10 +207,10 @@ const strengthOf=(c,slots)=>{const r=calc(c,slots,{min:0});return(r.A+r.M+r.D)/3
 /* ============ ARRANQUE ============ */
 function init(){
   const sv=load();
-  $("cont").innerHTML=sv?`<button type="button" class="p" data-a="cont">▶ Continuar: ${sv.clubs[sv.me].n} · T${sv.sea}/10 · J${Math.min(30,sv.md)}</button>`:"";
+  $("cont").innerHTML=sv?`<button type="button" class="p" data-a="cont">▶ Continuar: ${sv.clubs[sv.me].n} · T${sv.sea}/10 · J${Math.min(sv.fix.length,sv.md)}</button>`:"";
   $("tgrid").innerHTML=DB.map((c,i)=>{
-    const o=c[5].map(x=>+x.split("|")[2]).sort((a,b)=>b-a).slice(0,11);
-    return`<button type="button" class="tbtn" data-a="sel" data-i="${i}"><strong class="c">${c[0]}</strong><span style="font-size:11px">⭐ ${(o.reduce((a,b)=>a+b,0)/11).toFixed(1)} · Caja €${c[3]}M</span><span style="font-size:10px;color:#94a3b8">${c[4]}</span></button>`;}).join("");
+    const o=c[6].map(x=>+x.split("|")[2]).sort((a,b)=>b-a).slice(0,11);
+    return`<button type="button" class="tbtn" data-a="sel" data-i="${i}"><strong class="c">${c[0]}</strong><span style="font-size:11px">⭐ ${(o.reduce((a,b)=>a+b,0)/11).toFixed(1)} · Caja €${c[3]}M</span><span style="font-size:10px;color:#94a3b8">${c[4]} · ${c[5]}</span></button>`;}).join("");
 }
 function mkFix(n){
   const t=[...Array(n).keys()],R=[];
@@ -210,17 +222,17 @@ function mkFix(n){
   return R.concat(R.map(rd=>rd.map(([a,b])=>[b,a])));
 }
 function start(idx){
-  const clubs=DB.map((c,i)=>({i,n:c[0],s:c[1],col:c[2],cash:c[3],pres:+(.7+c[3]/100).toFixed(2),std:c[4],pts:0,pj:0,gf:0,gc:0,ros:c[5].map(mkP)}));
-  S={v:2,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
+  const clubs=DB.map((c,i)=>({i,n:c[0],s:c[1],col:c[2],cash:c[3],pres:+(.7+c[3]/100).toFixed(2),std:c[4],coach:c[5],pts:0,pj:0,gf:0,gc:0,ros:c[6].map(mkP)}));
+  S={v:3,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
      staff:[{id:id(),r:"2º Entrenador",n:"Carlos Mendoza",b:"+3% Táctica"}],mktP:[],mktS:[],canLvl:1,youths:[],
      obras:{Gradas:1,Luces:1,VIP:1,Cesped:1},obraAct:null,logs:["Bienvenido al club. Tienes 10 temporadas por delante."],hof:[],
-     fix:mkFix(16),obj:1,fin:0,over:false,last:null};
+     fix:mkFix(DB.length),obj:1,fin:0,over:false,last:null};
   S.obj=calcObj();genMkt();addYouth(1);addYouth(1);save();
   $("sel").classList.add("hide");$("app").classList.remove("hide");TAB="off";SEL=0;render();
 }
 function calcObj(){
-  const st=S.clubs.map(c=>({i:c.i,v:strengthOf(c,autoSlots(c,"4-3-3"))})).sort((a,b)=>b.v-a.v);
-  const r=st.findIndex(x=>x.i===S.me)+1;return clamp(Math.round(r*.75),1,12);
+  const st=S.clubs.map(c=>({i:c.i,v:strengthOf(c,autoSlots(c,"4-3-3",true))})).sort((a,b)=>b.v-a.v);
+  const r=st.findIndex(x=>x.i===S.me)+1;return clamp(Math.round(r*.75),1,16);
 }
 
 /* ============ MERCADO Y CANTERA ============ */
@@ -237,18 +249,18 @@ function addYouth(free){
   if(S.youths.length>=5){if(!free)toast("Cantera llena (5)");return;}
   if(!free){if(c.cash<.6)return toast("Falta presupuesto");c.cash=+(c.cash-.6).toFixed(2);}
   const o=rnd(58+S.canLvl*2,66+S.canLvl*2),bonus=has("Ojeador Cantera")?4:0;
-  S.youths.push({id:id(),n:`${pick(NOM)} ${pick(APE)}`,p:pick(["POR","DEF","MED","DEL"]),a:rnd(15,17),o,pot:Math.min(94,rnd(o+10,82+S.canLvl*3)+bonus)});
+  S.youths.push({id:id(),nat:pick(NATS),n:`${pick(NOM)} ${pick(APE)}`,p:pick(["POR","DEF","MED","DEL"]),a:rnd(15,17),o,pot:Math.min(94,rnd(o+10,82+S.canLvl*3)+bonus)});
   if(!free)render();
 }
 function fixAI(c){
-  const need={POR:2,DEF:4,MED:4,DEL:3};
+  const need={POR:2,DEF:5,MED:5,DEL:3};
   for(const k in need)while(c.ros.filter(p=>p.p===k).length<need[k])c.ros.push(genP(k,70,77,19,27));
 }
 
 /* ============ MOTOR DE PARTIDO ============ */
 function newMatch(hi,ai){
   const mk=ci=>{const c=S.clubs[ci],isMe=ci===S.me;
-    return{c,isMe,eo:isMe?0:rnd(84,98),slots:(isMe?S.slots:autoSlots(c,"4-3-3")).map(s=>({...s})),form:1+(Math.random()-.5)*.04,gl:0,subs:3,played:new Set((isMe?S.slots:[]).map(s=>s.pid)),yc:{}};};
+    return{c,isMe,eo:isMe?0:rnd(84,98),slots:(isMe?S.slots:autoSlots(c,"4-3-3",true)).map(s=>({...s})),form:1+(Math.random()-.5)*.04,gl:0,subs:3,played:new Set((isMe?S.slots:[]).map(s=>s.pid)),yc:{}};};
   const h=mk(hi),a=mk(ai);
   return{min:0,end:90+rnd(1,4),h,a,ev:[],goals:[],done:false,ball:{x:.5,y:.5,tx:.5,ty:.5},flash:0,half:false,paused:false};
 }
@@ -288,7 +300,7 @@ function step(m){
 }
 function bestSub(t,slot){
   const g=ROLES[slot.r].g,xi=new Set(t.slots.map(s=>s.pid));let best=null,bs=-1;
-  for(const q of t.c.ros){if(xi.has(q.id)||q.inj>0||q.sus>0||t.played.has(q.id))continue;const v=q.o*FIT[q.p][g];if(v>bs){bs=v;best=q;}}
+  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id))continue;const v=q.o*FIT[q.p][g];if(v>bs){bs=v;best=q;}}
   return best;
 }
 function doSub(m,sd,slot,q){const t=m[sd];slot.pid=q.id;t.subs--;t.played.add(q.id);}
@@ -326,11 +338,13 @@ function simOthers(round){
     applyResult(hi,ai,m.h.gl,m.a.gl);
   });
 }
+let ECSC=.3,WGF=.0013;
 function econ(home){
   const c=me(),o=S.obras,pres=c.pres;
-  const gate=home?.30*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1)):0;
-  const spon=.22*pres*(1+.30*(o.VIP-1)),tv=.18*pres;
-  const wage=c.ros.reduce((a,p)=>a+p.val,0)*.0022;
+  const SC=ECSC;
+  const gate=home?.30*SC*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1)):0;
+  const spon=.22*SC*pres*(1+.30*(o.VIP-1)),tv=.18*SC*pres;
+  const wage=c.ros.reduce((a,p)=>a+p.val,0)*WGF*SC;
   return{gate,spon,tv,wage,net:gate+spon+tv-wage};
 }
 function weekEnd(m){
@@ -351,8 +365,30 @@ function weekEnd(m){
   const home=m?m.h.isMe:false,e=econ(home);c.cash=+(c.cash+e.net).toFixed(2);S.last={...e,home};
   /* obras */
   if(S.obraAct){S.obraAct.left--;if(S.obraAct.left<=0){S.obras[S.obraAct.k]++;log(`🏗️ Obra terminada: ${S.obraAct.k} Nv.${S.obras[S.obraAct.k]}.`);toast(`Obra terminada: ${S.obraAct.k}`);S.obraAct=null;}}
+  S.clubs.forEach(k=>k.ros.forEach(p=>{if(p.sel>0)p.sel--;}));
   S.md++;
-  if(S.md>1&&(S.md-1)%6===0&&S.md<=30)genMkt();
+  if(S.md>1&&(S.md-1)%7===0&&S.md<=NR())genMkt();
+  if(BREAKS.includes(S.md))doIntl();
+}
+function callP(p){
+  const nf=NATA.has(p.nat)?1:NATB.has(p.nat)?.8:.5;
+  const b=p.o>=85?.6:p.o>=80?.35:p.o>=75?.15:p.o>=70?.05:.01;
+  return b*nf*(p.a<19?.3:1);
+}
+function doIntl(){
+  const mine=[];
+  S.clubs.forEach(c=>c.ros.forEach(p=>{
+    if(Math.random()<callP(p)){
+      p.sel=1;
+      if(c.i===S.me){p.e=Math.max(25,p.e-6);if(Math.random()<.05){p.inj=rnd(1,3);p.injIntl=1;}mine.push(p);}
+    }
+  }));
+  S.intl={md:S.md,list:mine.map(p=>({n:p.n,nat:p.nat,inj:p.injIntl?p.inj:0}))};
+  mine.forEach(p=>{delete p.injIntl;});
+  if(mine.length){
+    log(`🌍 Parón de selecciones: se van ${mine.length} jugador(es) (${mine.slice(0,4).map(p=>p.n).join(", ")}${mine.length>4?"…":""}).`);
+    const hurt=S.intl.list.filter(x=>x.inj);if(hurt.length)log(`🚑 Vuelve lesionado de su selección: ${hurt.map(x=>x.n).join(", ")}.`);
+  }else log("🌍 Parón de selecciones: ninguno de tus jugadores es convocado.");
 }
 function tableOrder(){return[...S.clubs].sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc))||(b.gf-a.gf));}
 function play(){
@@ -377,13 +413,13 @@ function finishMatch(){
   weekEnd(m);
   M=null;cancelAnimationFrame(RAF);RAF=0;
   $("mod").classList.add("hide");
-  if(S.md>30)endSeason();else{save();render();}
+  if(S.md>NR())endSeason();else{save();render();}
 }
 
 /* ============ FIN DE TEMPORADA ============ */
 function endSeason(){
   const ord=tableOrder(),c=me(),pos=ord.findIndex(x=>x.i===S.me)+1,champ=ord[0];
-  const objOk=pos<=S.obj,prize=PRIZE[pos-1]+(objOk?2:0);
+  const objOk=pos<=S.obj,prize=PRIZE20[pos-1]+(objOk?2:0);
   c.cash=+(c.cash+prize).toFixed(2);
   S.hof.push({s:S.sea,c:champ.n,p:pos,me:champ.i===S.me});
   const top=S.clubs.flatMap(k=>k.ros.map(p=>({...p,cs:k.s}))).sort((a,b)=>b.g-a.g)[0];
@@ -417,7 +453,7 @@ function endSeason(){
   S.fin={sea:S.sea,pos,champ:champ.n,objOk,obj:S.obj,prize,top:top&&top.g>0?`${top.n} (${top.cs}) ${top.g} goles`:"—",notes,last:done};
   log(`🏁 T${S.sea} terminada: ${pos}º (${objOk?"objetivo cumplido":"objetivo fallado"}). Premio €${prize}M.`);
   S.sea++;S.md=1;
-  if(done){S.over=true;S.sea=10;S.md=31;}else{S.fix=mkFix(16);S.obj=calcObj();genMkt();}
+  if(done){S.over=true;S.sea=10;S.md=NR()+1;}else{S.fix=mkFix(DB.length);S.obj=calcObj();genMkt();}
   save();render();openSeasonModal();
 }
 function openSeasonModal(){
@@ -494,7 +530,7 @@ function subPanel(){
   if(M.done)return;
   if(t.subs<=0)return toast("Ya has hecho los 3 cambios");
   const xi=new Set(t.slots.map(s=>s.pid));
-  const bench=t.c.ros.filter(q=>!xi.has(q.id)&&!q.inj&&!q.sus&&!t.played.has(q.id));
+  const bench=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id));
   if(!bench.length)return toast("No quedan suplentes disponibles");
   M.paused=true;$("bpp").textContent="▶ Reanudar";
   p.innerHTML=`<div style="font-size:12px" class="y">Cambio (${t.subs} restantes)</div>
@@ -512,14 +548,14 @@ function doUserSub(){
 
 /* ============ VISTAS ============ */
 function nextOpp(){
-  if(S.over||S.md>30)return null;
+  if(S.over||S.md>NR())return null;
   const fx=S.fix[S.md-1].find(([h,a])=>h===S.me||a===S.me),home=fx[0]===S.me,o=S.clubs[home?fx[1]:fx[0]];
-  const f=c=>c.i===S.me?strengthOf(c,S.slots):strengthOf(c,autoSlots(c,"4-3-3"));
+  const f=c=>c.i===S.me?strengthOf(c,S.slots):strengthOf(c,autoSlots(c,"4-3-3",true));
   return{o,home,mine:f(me()),his:f(o)};
 }
 function render(){
   const c=me(),ord=tableOrder();
-  $("hcl").textContent=c.n;$("hse").textContent=`T${Math.min(10,S.sea)}/10 · J${Math.min(30,S.md)}/30`;
+  $("hcl").textContent=c.n;$("hse").textContent=`T${Math.min(10,S.sea)}/10 · J${Math.min(NR(),S.md)}/${NR()}`;
   $("hca").textContent=`€${c.cash.toFixed(1)}M`;$("hpo").textContent=`${ord.findIndex(x=>x.i===S.me)+1}º`;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
@@ -528,16 +564,17 @@ function render(){
 }
 function offView(v,c){
   const tips=[],st=S.slots.map(s=>c.ros.find(p=>p.id===s.pid));
-  if(st.some(p=>p.inj>0||p.sus>0))tips.push("🚨 Tienes lesionados o sancionados en el XI. Se sustituirán solos, pero revisa la Pizarra.");
+  if(st.some(bad))tips.push("🚨 Tienes bajas en el XI (lesión, sanción o selección). Se sustituirán solos, pero revisa la Pizarra.");
   if(st.filter(p=>p.e<68).length>=2)tips.push("⚡ Varios titulares cansados. Elige Recuperación Activa en Entrenos o rota la plantilla.");
   if(c.cash<4)tips.push("💰 Caja baja: sube juveniles de La Cantera o amplía Palcos VIP.");
-  if(c.ros.length>MAXS-1)tips.push("👥 Plantilla casi llena: vende a algún suplente.");
+  if(c.ros.length>=MAXS-1)tips.push("👥 Plantilla casi llena: vende a algún suplente.");
+  const nextBreak=BREAKS.find(b=>b>=S.md);if(nextBreak&&nextBreak-S.md<=1&&!S.over)tips.push(`🌍 Se acerca un parón de selecciones (antes de la J${nextBreak}): tus internacionales pueden perderse un partido.`);
   if(!tips.length)tips.push("✅ Plantilla equilibrada y lista para competir.");
   const n=nextOpp(),ord=tableOrder(),pos=ord.findIndex(x=>x.i===S.me)+1,e=S.last;
   const nx=n?`<div class="card"><strong class="y">📅 Próximo partido · J${S.md}</strong><div style="margin-top:6px;font-size:13px">${n.home?"🏠 vs":"✈️ en"} <b>${n.o.n}</b></div>
    <div class="bar" style="margin:8px 0"><i style="width:${clamp(n.mine/(n.mine+n.his)*100,5,95)}%"></i></div>
    <div style="font-size:11px" class="m">Tu fuerza ${n.mine.toFixed(1)} · Rival ${n.his.toFixed(1)}</div></div>`:`<div class="card"><strong class="g">🏁 Carrera finalizada</strong><div style="margin-top:6px"><button type="button" data-a="new">🔄 Nuevo juego</button></div></div>`;
-  v.innerHTML=`<div class="row"><div class="col">${nx}<div class="card"><strong class="g">🧠 Asesor Técnico</strong><ul>${tips.map(t=>`<li style="font-size:12px;margin:4px 0">${t}</li>`).join("")}</ul></div>
+  v.innerHTML=`<div class="row"><div class="col">${nx}${S.intl&&S.intl.list.length&&S.intl.md>=S.md-1?`<div class="card"><strong class="c">🌍 Selecciones (J${S.intl.md})</strong><div style="font-size:12px;margin-top:6px">${S.intl.list.map(x=>`${x.n} <span class="m">(${x.nat})</span>${x.inj?` <span class="k">🚑 ${x.inj}j</span>`:""}`).join(" · ")}</div></div>`:""}<div class="card"><strong class="g">🧠 Asesor Técnico</strong><ul>${tips.map(t=>`<li style="font-size:12px;margin:4px 0">${t}</li>`).join("")}</ul></div>
    <div class="card"><strong class="y">🎯 Directiva</strong><div style="font-size:12px;margin-top:6px">Objetivo: terminar <b>${S.obj}º</b> o mejor · Ahora: <b class="${pos<=S.obj?"g":"k"}">${pos}º</b></div>
    ${e?`<div style="font-size:11px;margin-top:6px" class="m">Último balance: ${e.net>=0?"+":""}${e.net.toFixed(2)}M (taquilla ${e.gate.toFixed(2)} · patroc. ${e.spon.toFixed(2)} · TV ${e.tv.toFixed(2)} · sueldos -${e.wage.toFixed(2)})</div>`:""}</div></div>
    <div class="col"><div class="card"><strong class="k">📰 Eventos y Noticias</strong>${S.logs.slice(0,8).map(l=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid #1e293b">${l}</div>`).join("")}</div>
@@ -546,19 +583,37 @@ function offView(v,c){
 function tacView(v,c){
   const sl=S.slots[SEL],ap=c.ros.find(p=>p.id===sl.pid),xids=new Set(S.slots.map(s=>s.pid));
   const r=calc(c,S.slots,{min:0,me:true,home:false});
+  const A=SW.a&&c.ros.find(p=>p.id===SW.a),B=SW.b&&c.ros.find(p=>p.id===SW.b);
+  const tag=p=>`${p.inj?`<span class='k'>(Les ${p.inj}j)</span>`:""}${p.sus?`<span class='k'>(Sanc)</span>`:""}${p.sel?`<span class='k'>(Selec.)</span>`:""}`;
   v.innerHTML=`<div class="row"><div class="col"><div class="card">
-   <div style="display:flex;gap:6px;margin-bottom:8px"><select id="sfor" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(FORMS).map(f=>`<option ${f===S.form?"selected":""}>${f}</option>`).join("")}</select><button type="button" data-a="auto">🪄 Auto XI</button></div>
+   <div style="display:flex;gap:6px;margin-bottom:8px"><select id="sfor" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(FORMS).map(f=>`<option ${f===S.form?"selected":""}>${f}</option>`).join("")}</select><button type="button" data-a="auto">🪄 Auto XI</button><button type="button" class="${SW.on?"p":""}" data-a="swm">🔁 Cambios</button></div>
+   ${SW.on?`<div class="y" style="font-size:12px;margin-bottom:6px">Modo cambios: toca un jugador del campo o de la lista y después otro. Se intercambian al confirmar.</div>`:""}
    <div style="font-size:11px;text-align:center;margin-bottom:6px" class="m">ATA <b class="c">${r.A.toFixed(0)}</b> · MED <b class="c">${r.M.toFixed(0)}</b> · DEF <b class="c">${r.D.toFixed(0)}</b> · POR <b class="c">${r.G.toFixed(0)}</b></div>
-   <div class="pitch">${S.slots.map((s,i)=>{const p=c.ros.find(x=>x.id===s.pid),bad=p.inj>0||p.sus>0||FIT[p.p][ROLES[s.r].g]<1;return`<div class="node ${i===SEL?"on":""} ${bad?"bad":""}" style="left:${s.x}%;top:${s.y}%" data-a="sl" data-i="${i}"><div class="dot">${p.o}</div><div class="lbl">${p.n.split(" ").pop()}</div></div>`;}).join("")}</div>
-   <div style="margin-top:8px;font-size:12px"><strong class="y">${ap.n} (${ap.p} · MED ${ap.o} · ENE ${ap.e}%)</strong>
+   <div class="pitch">${S.slots.map((s,i)=>{const p=c.ros.find(x=>x.id===s.pid),bd=bad(p)||FIT[p.p][ROLES[s.r].g]<1;return`<div class="node ${!SW.on&&i===SEL?"on":""} ${bd?"bad":""} ${SW.a===p.id?"swa":""} ${SW.b===p.id?"swb":""}" style="left:${s.x}%;top:${s.y}%" data-a="sl" data-i="${i}"><div class="dot">${p.o}</div><div class="lbl">${p.n.split(" ").pop()}</div></div>`;}).join("")}</div>
+   ${SW.on?"":`<div style="margin-top:8px;font-size:12px"><strong class="y">${ap.n} (${ap.p} · MED ${ap.o} · ENE ${ap.e}%)</strong>
     <div style="display:flex;gap:4px;margin:6px 0"><button type="button" data-a="mv" data-dx="0" data-dy="-6">⬆</button><button type="button" data-a="mv" data-dx="0" data-dy="6">⬇</button><button type="button" data-a="mv" data-dx="-7" data-dy="0">⬅</button><button type="button" data-a="mv" data-dx="7" data-dy="0">➡</button>
-    <select id="srol" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${ROLES.map((ro,i)=>`<option value="${i}" ${i===sl.r?"selected":""}>${ro.n}</option>`).join("")}</select></div>
-    <div class="m" style="font-size:10px">Toca un jugador de la lista para ponerlo en el hueco seleccionado. Borde rosa = lesión, sanción o fuera de posición.</div></div></div></div>
-   <div class="col"><div class="card"><table><tr><th>Jugador</th><th>Dem</th><th>MED</th><th>ENE</th></tr>
-   ${[...c.ros].sort((a,b)=>(xids.has(b.id)-xids.has(a.id))||b.o-a.o).map(p=>`<tr style="cursor:pointer;${p.id===ap.id?"background:rgba(0,243,255,.12)":""}" data-a="sw" data-p="${p.id}"><td>${p.n} ${xids.has(p.id)?"<span class='g'>[XI]</span>":""} ${p.inj?`<span class='k'>(Les ${p.inj}j)</span>`:""}${p.sus?`<span class='k'>(Sanc)</span>`:""}</td><td>${p.p}</td><td class="c">${p.o}</td><td>${p.e}%</td></tr>`).join("")}
-   </table></div></div></div>`;
-  $("srol").onchange=e=>{S.slots[SEL].r=+e.target.value;render();};
-  $("sfor").onchange=e=>{S.form=e.target.value;S.slots=autoSlots(c,S.form,true);SEL=0;render();};
+    <select id="srol" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${ROLES.map((ro,i)=>`<option value="${i}" ${i===sl.r?"selected":""}>${ro.n}</option>`).join("")}</select></div></div>`}
+    <div class="m" style="font-size:10px;margin-top:6px">Borde rosa = no disponible o fuera de posición. Plantilla: ${c.ros.length}/${MAXS}.</div></div></div>
+   <div class="col"><div class="card"><table><tr><th>Jugador</th><th>Dem</th><th>Nac</th><th>MED</th><th>ENE</th></tr>
+   ${[...c.ros].sort((a,b)=>(xids.has(b.id)-xids.has(a.id))||b.o-a.o).map(p=>{const bg=SW.a===p.id?"background:rgba(250,204,21,.22)":SW.b===p.id?"background:rgba(0,255,135,.2)":(!SW.on&&p.id===ap.id)?"background:rgba(0,243,255,.12)":"";return`<tr style="cursor:pointer;${bg}" data-a="sw" data-p="${p.id}"><td>${p.n} ${xids.has(p.id)?"<span class='g'>[XI]</span>":""} ${tag(p)}</td><td>${p.p}</td><td class="m">${p.nat}</td><td class="c">${p.o}</td><td>${p.e}%</td></tr>`;}).join("")}
+   </table></div></div></div>
+   ${A&&B?`<div class="swbar"><div>🔁 <b class="y">${A.n}</b> ⇄ <b class="g">${B.n}</b></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" data-a="swc">✔ Confirmar</button><button type="button" data-a="swx">✖ Cancelar</button></div></div>`:SW.on&&A?`<div class="swbar"><b class="y">${A.n}</b> seleccionado. Elige con quién intercambiarlo. <button type="button" data-a="swx" style="margin-left:6px">Cancelar</button></div>`:""}`;
+  const sr=$("srol");if(sr)sr.onchange=e=>{S.slots[SEL].r=+e.target.value;render();};
+  $("sfor").onchange=e=>{S.form=e.target.value;S.slots=autoSlots(c,S.form,true);SEL=0;SW={on:false,a:null,b:null};render();};
+}
+function swPick(pid){
+  if(!SW.a)SW.a=pid;else if(SW.a===pid){SW.a=null;SW.b=null;}else if(SW.b===pid)SW.b=null;else SW.b=pid;
+  render();
+}
+function swConfirm(){
+  const c=me(),a=c.ros.find(p=>p.id===SW.a),b=c.ros.find(p=>p.id===SW.b);if(!a||!b)return;
+  const ia=S.slots.findIndex(x=>x.pid===a.id),ib=S.slots.findIndex(x=>x.pid===b.id);
+  if(ia<0&&ib<0)return toast("Elige al menos un jugador del once titular");
+  if(ia>=0&&ib<0&&bad(b))return toast(`${b.n} no está disponible`);
+  if(ib>=0&&ia<0&&bad(a))return toast(`${a.n} no está disponible`);
+  if(ia>=0&&ib>=0){S.slots[ia].pid=b.id;S.slots[ib].pid=a.id;}
+  else if(ia>=0)S.slots[ia].pid=b.id;else S.slots[ib].pid=a.id;
+  toast(`${a.n} ⇄ ${b.n}`);SW={on:false,a:null,b:null};render();
 }
 function trnView(v){
   const fat=S.trn.reduce((a,i)=>a+TASKS[i][1],0);
@@ -611,16 +666,17 @@ const ACT={
  sel:d=>start(+d.i),
  cont:()=>{S=load();$("sel").classList.add("hide");$("app").classList.remove("hide");TAB="off";SEL=0;render();if(S.over)openSeasonModal();},
  play,
- sl:d=>{SEL=+d.i;render();},
+ sl:d=>{const pid=S.slots[+d.i].pid;if(SW.on)swPick(pid);else{SEL=+d.i;render();}},
  mv:d=>{const s=S.slots[SEL];s.x=clamp(s.x+(+d.dx),6,94);s.y=clamp(s.y+(+d.dy),8,94);render();},
  auto:()=>{S.slots=autoSlots(me(),S.form,true);toast("XI automático aplicado");render();},
  sw:d=>{
-   const c=me(),p=c.ros.find(x=>x.id===d.p),sl=S.slots[SEL];
-   if(p.inj>0||p.sus>0)return toast("No disponible (lesión o sanción)");
-   const j=S.slots.findIndex(s=>s.pid===p.id);
-   if(j>=0){const t=S.slots[j].pid;S.slots[j].pid=sl.pid;sl.pid=t;}else sl.pid=p.id;
-   render();
+   if(SW.on)return swPick(d.p);
+   const j=S.slots.findIndex(x=>x.pid===d.p);
+   if(j>=0){SEL=j;render();}else toast("Pulsa 🔁 Cambios para meter a un suplente");
  },
+ swm:()=>{SW={on:!SW.on,a:null,b:null};render();},
+ swc:swConfirm,
+ swx:()=>{SW.a=null;SW.b=null;render();},
  tk:d=>{const i=+d.i,k=S.trn.indexOf(i);if(k>=0)S.trn.splice(k,1);else{if(S.trn.length>=3)S.trn.shift();S.trn.push(i);}render();},
  rmk:()=>{const c=me();if(c.cash<.5)return toast("Falta presupuesto");c.cash=+(c.cash-.5).toFixed(2);genMkt();render();},
  buy:d=>{
@@ -649,7 +705,7 @@ const ACT={
  pry:d=>{
    const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y)return;
    if(c.ros.length>=MAXS)return toast("Plantilla completa");
-   const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,e:100,g:0,inj:0,sus:0,yc:0};p.val=calcVal(p);
+   const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.val=calcVal(p);
    c.ros.push(p);S.youths=S.youths.filter(x=>x.id!==y.id);log(`🌱 ${p.n} (${p.a}) asciende al primer equipo.`);save();render();
  },
  bld:d=>{
@@ -668,7 +724,7 @@ const ACT={
 };
 document.addEventListener("click",e=>{
   const tb=e.target.closest("#tabs [data-t]");
-  if(tb&&S){TAB=tb.dataset.t;render();return;}
+  if(tb&&S){TAB=tb.dataset.t;SW={on:false,a:null,b:null};render();return;}
   const b=e.target.closest("[data-a]");if(!b)return;
   const f=ACT[b.dataset.a];if(f)f(b.dataset);
 });
