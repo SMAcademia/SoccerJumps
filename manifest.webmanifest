@@ -1,0 +1,13 @@
+{
+  "name": "Soccer Coach Simulator",
+  "short_name": "Coach Sim",
+  "description": "Dirige un club durante 10 temporadas: pizarra, entrenos, mercado, cantera y estadio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "lang": "es",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
