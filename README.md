@@ -113,3 +113,8 @@ Próxima fase: Copa del Rey y Champions League.
 - La pestaña «Pizarra» pasa a llamarse **Dirección del equipo**.
 - 22 sistemas predefinidos con variantes: 4-4-2 (línea, rombo, doble punta), 4-3-3 (clásico, falso 9, con pivote), 4-2-3-1, 4-1-4-1, 4-5-1, 4-3-2-1, 4-4-1-1, 4-2-2-2, 3-5-2, 3-4-3, 3-4-1-2, 3-4-2-1, 3-5-1-1, 5-3-2, 5-4-1, 5-2-3.
 - **Guardar como sistema nuevo**: guarda las posiciones y roles actuales con el nombre que quieras; se conserva entre partidas. Los sistemas propios se pueden borrar.
+
+## Fase 13 · Buzón y menú lateral
+- Nueva pantalla de inicio **Buzón** (estilo mensajería): mensajes urgentes y avisos de secretario técnico, cuerpo médico, directiva, etc., que se abren al tocarlos y llevan botones de acción. Debajo, las noticias.
+- Navegación en **menú lateral ☰** (hamburguesa) agrupado: Equipo, Mercado y club, Competición. El icono muestra los mensajes urgentes.
+- Amistosos y cuadrangular: son opcionales, con fecha propia, y se pueden **descartar** (desaparecen de la vista). No se pueden jugar una vez empieza la semana de la J1.
