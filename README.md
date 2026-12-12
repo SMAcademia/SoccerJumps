@@ -183,3 +183,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - Copa: 64 equipos de todas las divisiones (20 de Primera, 20 de Segunda, 10 de 1ª RFEF, 10 de 2ª RFEF y 4 de 3ª RFEF; los filiales no juegan). 6 rondas a partido único (64avos, 32avos, octavos, cuartos, semis y final). El equipo de menor categoría juega en casa.
 - Europa: los clubes extranjeros de nivel medio y bajo suben de nivel (los grandes se mantienen).
 - Motor: menos goleadas (más freno al equipo que gana por 2+ goles y a partidos de 5+ goles en total).
+
+### Fase 21 · Escudos originales y estadios por categoría
+- Escudos generados por código (8 formas, 8 patrones y 4 adornos según el club, con sus colores y siglas). Son originales, no copian escudos reales. Aparecen en la cabecera, la tabla, el partido y el estadio.
+- Estadios: Segunda y Primera empiezan con instalaciones profesionales; 1ª–3ª RFEF con instalaciones más modestas (césped artificial o natural según el club, iluminación básica).
+- Cada categoría exige unas instalaciones mínimas; al ascender se hacen obras obligatorias que se descuentan de la caja. Las partidas antiguas se ajustan al mínimo de su categoría.
