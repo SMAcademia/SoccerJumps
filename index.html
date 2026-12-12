@@ -1545,7 +1545,7 @@ function runTimer(){clearInterval(TMR);TMR=setInterval(tick,TICK[SPD]);}
 function tick(){
   if(!M||M.paused)return;
   const ev=step(M);paintMatch(ev);
-  if(M.done){clearInterval(TMR);$("bend").classList.remove("hide");$("bpp").disabled=true;$("bsp").disabled=true;$("bsb").disabled=true;MSV="res";setTimeout(()=>{if(M&&M.done&&$("bend"))showMatchStats();},M.skip?0:1400);}
+  if(M.done){clearInterval(TMR);$("bend").classList.remove("hide");$("bpp").disabled=true;$("bsp").disabled=true;$("bsb").disabled=true;MSV="res";setTimeout(()=>{if(M&&M.done&&!M.ss&&$("bend"))showMatchStats();},M.skip?0:1400);}
   else if(!M.skip&&ev.some(e=>e.t==="h")){M.paused=true;$("bpp").textContent="▶ Segunda parte";}
 }
 let MSV="res";
@@ -1636,8 +1636,8 @@ function pressView(){
     const q=P.qs[P.i];
     h+=`<div class="m" style="font-size:11px;text-align:center;margin:4px 0">Pregunta ${P.i+1} de ${P.qs.length}</div>
     <div class="card" style="font-size:14px">🎙️ ${q.q}</div>`;
-    if(P.rx)h+=`<div class="card" style="border-color:#00ff87;font-size:12px">${P.rx}</div><button type="button" class="p" data-a="mpn" style="width:100%">${P.i+1<P.qs.length?"Siguiente pregunta":"Terminar"}</button>`;
-    else h+=q.o.map((o,i)=>`<button type="button" data-a="mpo" data-i="${i}" style="width:100%;margin:4px 0;text-align:left">${o.t}</button>`).join("");
+    if(P.rx)h+=`<div class="card" style="border-color:#00ff87;font-size:12px">${P.rx}</div><button type="button" class="p" data-a="prsn" style="width:100%">${P.i+1<P.qs.length?"Siguiente pregunta":"Terminar"}</button>`;
+    else h+=q.o.map((o,i)=>`<button type="button" data-a="prso" data-i="${i}" style="width:100%;margin:4px 0;text-align:left">${o.t}</button>`).join("");
   }else{
     h+=`<div class="card"><div class="m" style="font-size:11px">Efecto en la moral</div>${P.sum.length?P.sum.map(x=>`<div style="font-size:13px">${x[0]}: ${sg(x[1])}</div>`).join(""):"<div style=\"font-size:13px\">Sin cambios</div>"}</div>
     <button type="button" class="p" data-a="mend" style="width:100%">Continuar</button>`;
@@ -1654,7 +1654,7 @@ function pressPick(i){
 }
 function pressNext(){PR.i++;PR.rx=null;if(PR.i>=PR.qs.length){log("🎤 Rueda de prensa: "+(PR.sum.map(x=>x[0]+" "+(x[1]>0?"+":"")+x[1]).join(", ")||"sin cambios")+".");}pressView();}
 function showMatchStats(){
-  const m=M;if(!m||!m.done)return;const F=matchStats(m),h=m.h.c,a=m.a.c,H=F.t.h,A=F.t.a;
+  const m=M;if(!m||!m.done)return;m.ss=1;const F=matchStats(m),h=m.h.c,a=m.a.c,H=F.t.h,A=F.t.a;
   const row=(lb,x,y,pc)=>{const tot=(x+y)||1,px=pc?x:Math.round(100*x/tot);return`<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b class="c">${x}${pc?"%":""}</b><span class="m" style="font-size:11px">${lb}</span><b class="k">${y}${pc?"%":""}</b></div><div style="display:flex;height:5px;border-radius:3px;overflow:hidden;background:#1e293b"><i style="width:${px}%;background:#00f3ff"></i><i style="width:${100-px}%;background:#ff3860"></i></div></div>`;};
   const tab=(k,t)=>`<button type="button" class="${MSV===k?"p":""}" data-a="mst" data-v="${k}" style="flex:1;font-size:12px">${t}</button>`;
   let body="";
@@ -1671,7 +1671,7 @@ function showMatchStats(){
    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:center"><div style="flex:1">${crest(h,40)}<br><strong class="c" style="font-size:12px">${h.n}</strong></div><div class="sc">${m.h.gl} - ${m.a.gl}</div><div style="flex:1">${crest(a,40)}<br><strong class="k" style="font-size:12px">${a.n}</strong></div></div>
    <div style="display:flex;gap:6px;margin:10px 0">${tab("res","📊 Resumen")}${tab("h","🏠 "+h.s)}${tab("a","✈️ "+a.s)}</div>
    <div style="max-height:56vh;overflow:auto">${body}</div>
-   ${!m.pre&&!m.pr?`<button type="button" data-a="mpr" style="width:100%;margin-top:10px">🎤 Rueda de prensa</button>`:""}<button type="button" class="p" data-a="mend" style="width:100%;margin-top:8px">Continuar</button></div>`;
+   ${!m.pre&&!m.pr?`<button type="button" data-a="prs" style="width:100%;margin-top:10px">🎤 Rueda de prensa</button>`:""}<button type="button" class="p" data-a="mend" style="width:100%;margin-top:8px">Continuar</button></div>`;
   $("mod").classList.remove("hide");
 }
 function paintMatch(ev){
@@ -2974,8 +2974,8 @@ const ACT={
  msub:subPanel,
  mdo:doUserSub,
  mst:d=>{MSV=d.v;showMatchStats();},
- msadd:subAdd,msdel:subDel,mpr:pressStart,mpo:d=>pressPick(d.i),mpn:pressNext,
- mend:finishMatch
+ msadd:subAdd,msdel:subDel,prs:pressStart,prso:d=>pressPick(d.i),prsn:pressNext,
+ mend:()=>{if(M&&M.done&&!M.ss){showMatchStats();return;}finishMatch();}
 };
 document.addEventListener("click",e=>{
   const tb=e.target.closest("#tabs [data-t]");
