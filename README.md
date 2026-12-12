@@ -178,3 +178,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - 1ª RFEF: 2 grupos de 20 (40 clubes reales). 2ª RFEF: 5 grupos de 18 (90 clubes reales). 3ª RFEF: grupo canario.
 - Ascensos: Segunda ⇄ 1ª RFEF (bajan 4, suben 2 por grupo); 1ª ⇄ 2ª RFEF (bajan 4 por grupo; suben los 5 campeones y los 3 mejores segundos); 2ª ⇄ 3ª RFEF (bajan los 4 peores colistas, suben 4). Los grupos se reequilibran solos y los clubes canarios prefieren el Grupo IV.
 - Filiales de clubes de Primera/Segunda dependen de su primer equipo (un club puede tener varios). Las partidas antiguas se migran solas.
+
+### Fase 20 · Copa del Rey y nivel europeo
+- Copa: 64 equipos de todas las divisiones (20 de Primera, 20 de Segunda, 10 de 1ª RFEF, 10 de 2ª RFEF y 4 de 3ª RFEF; los filiales no juegan). 6 rondas a partido único (64avos, 32avos, octavos, cuartos, semis y final). El equipo de menor categoría juega en casa.
+- Europa: los clubes extranjeros de nivel medio y bajo suben de nivel (los grandes se mantienen).
+- Motor: menos goleadas (más freno al equipo que gana por 2+ goles y a partidos de 5+ goles en total).
