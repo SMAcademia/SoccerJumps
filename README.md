@@ -148,3 +148,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - **📊 Estadísticas**: estadísticas completas por jugador (PJ, minutos, goles, asistencias, tarjetas, porterías a cero) con filtros Todo / Liga / Copa / Europa, resumen del equipo y destacados. Se reinician cada temporada.
 - **👔 Cuerpo técnico**: contratación, despidos, consejos dinámicos y mensajes semanales de cada especialista (también llegan al Buzón).
 - **Renovaciones**: los años acordados se **suman** a los que le quedan al jugador y la tarjeta "contrato a punto de acabar" desaparece al cerrar el acuerdo.
+
+## Economía realista y trofeos
+- **Valores de mercado** con curva exponencial por media y edad (Bellingham ≈ €175M, 90+ ≈ €150–250M, 80 ≈ €22M, 70 ≈ €4M). Salarios proporcionales (estrellas ≈ €25–45M/año), primas, cláusulas y derechos de imagen escalados.
+- **Ingresos** (taquilla, patrocinio, TV, tienda) con fuerte diferencia entre grandes y pequeños; premios de liga/copa/Europa, obras, cuerpo técnico, ojeadores y academias a escala real. Las partidas antiguas se migran automáticamente (`S.ks`).
+- **Trofeos**: imagen de celebración al ganar Liga, Copa, Champions, Europa League y Mánager del mes, y palmarés con iconos en la pestaña Premios.
