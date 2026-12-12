@@ -143,3 +143,8 @@ Hay 6 agentes y 6 futbolistas ilustrados. El jugador sale según su nacionalidad
 
 ### Avatar de entrenador
 Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 con traje y 10 casual) y vista previa de expresiones. Se puede cambiar después desde Oficina → 🧑‍💼 Mi entrenador. El avatar elegido se guarda en la partida y el agente o jugador rival nunca repite el tuyo.
+
+## Estadísticas, cuerpo técnico y renovaciones
+- **📊 Estadísticas**: estadísticas completas por jugador (PJ, minutos, goles, asistencias, tarjetas, porterías a cero) con filtros Todo / Liga / Copa / Europa, resumen del equipo y destacados. Se reinician cada temporada.
+- **👔 Cuerpo técnico**: contratación, despidos, consejos dinámicos y mensajes semanales de cada especialista (también llegan al Buzón).
+- **Renovaciones**: los años acordados se **suman** a los que le quedan al jugador y la tarjeta "contrato a punto de acabar" desaparece al cerrar el acuerdo.
