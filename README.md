@@ -243,8 +243,9 @@ En 🌱 Cantera, el botón 🏋️ de cada juvenil abre su panel:
 - **Polivalencia** (ver abajo): aprender otras posiciones sin perder la natural.
 - **Plan de entrenamiento** (Técnica, Físico, Mental, Portería): €0.2M por temporada. Suma puntos cada semana (más rápido con Entrenador de Fútbol Base), hasta +8 por grupo, y +1 de MED al acabar la temporada. Los puntos se aplican a los atributos al subir al primer equipo.
 
-## Fase 33 — Polivalencia (aplica a todos los jugadores)
-Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interior, Mediapunta, Extremo, Delantero centro, Portero) y puede **sumar** otras entrenándolas desde su ficha (o desde el panel 🏋️ de la cantera). No se pierde nada: la posición natural se mantiene.
-- El **tiempo depende del cambio**: de lateral a extremo ≈ 2 temporadas para un jugador de 25 años, a delantero centro ≈ 4,6; de central a lateral o de pivote a interior es mucho más rápido. Los jóvenes aprenden hasta 2,5 veces más rápido y los veteranos mucho más despacio. Los lesionados avanzan a la mitad.
-- El rendimiento en una posición no natural sube con el porcentaje aprendido hasta igualar al de su posición natural al 100%. Jugar de otra posición del mismo grupo sin entrenarla resta un 5%.
+## Fase 33 — Polivalencia y lateralidad (aplica a todos los jugadores)
+Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interior, Mediapunta, Extremo, Delantero centro, Portero) y un **lado** (izquierdo o derecho, según la pantalla de dirección del equipo: x<45 izquierda, x>55 derecha; el centro no tiene lado). Puede **sumar** otras posiciones y el lado contrario desde su ficha (o el panel 🏋️ de la cantera). No pierde nada: mantiene su natural.
+- **Tiempo según el cambio**, en semanas de liga y nunca más de una temporada (38): lateral→extremo ≈ 8 semanas a los 25 años, lateral→delantero centro ≈ 28, central→delantero centro 38 (máximo), central→lateral ≈ 5, otro lado ≈ 7. Jóvenes (≤22) ×0,7; 27-30 años ×1,25; más de 30 ×1,5 (con tope de 38). Los lesionados avanzan a la mitad.
+- **Rendimiento:** fuera de su posición (o lado sin aprender, −10%) el jugador rinde menos y, además, cada titular fuera de su rol resta un 0,8% al equipo en ataque, medio y defensa (máx. −12%). Al 100% de una posición rinde como en la natural. Dentro del mismo grupo, sin entrenarla, −7%.
+- **Valor:** cada posición dominada (≥60%) y el ser ambidiestro encarecen al jugador (+10% por posición, máx. +50%), y con él su salario. Un 14% de los jugadores nacen con 1-2 posiciones ya dominadas y algo más de nivel; un 10% son ambidiestros.
 - Los canteranos conservan lo aprendido al subir al primer equipo.

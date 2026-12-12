@@ -172,8 +172,13 @@ function finePos(p){if(p.fp)return p.fp;const a=p.ad,h=hsh(String(p.id));let r;
   else if(p.p==="MED"){if(a){const m={MCD:(a.des+a.ent+a.ant)/3+3,MP:(a.reg+a.tir)/2+2,MC:(a.pas+a.int)/2};r=Object.keys(m).sort((x,y)=>m[y]-m[x])[0];}else r=["MCD","MC","MC","MP"][h%4];}
   else r=a?((a.vel+a.agi+a.reg)/3>(a.tir+a.fue)/2?"EXT":"DC"):(h%2?"EXT":"DC");
   p.fp=r;return r;}
-const fitG=(p,g,r)=>{const b0=FIT[p.p][g];if(r==null||!RF[r])return b0;const q=RF[r];if(q===finePos(p))return b0;
-  const b=b0*(p.p===g?.95:1),f=p.vf&&p.vf[q];return f?b+(1-b)*Math.min(100,f)/100:b;};
+const slotSide=x=>x<45?"I":x>55?"D":"C";
+const sideOf=p=>{if(!p.sd)p.sd=hsh(String(p.id)+"s")%100<36?"I":"D";return p.sd;};
+const SIDEPOS=["LAT","EXT"];
+const fitG=(p,g,r,x)=>{const b0=FIT[p.p][g];if(r==null||!RF[r])return b0;const q=RF[r];let f;
+  if(q===finePos(p))f=b0;else{const b=b0*(p.p===g?.93:1),v=p.vf&&p.vf[q];f=v?b+(1-b)*Math.min(100,v)/100:b;}
+  if(x!=null&&SIDEPOS.includes(q)){const sd=slotSide(x);if(sd!=="C"&&sideOf(p)!==sd)f*=.9+.1*Math.min(100,p.sf||0)/100;}
+  return f;};
 const FIT={POR:{POR:1,DEF:.3,MED:.25,DEL:.2},DEF:{POR:.25,DEF:1,MED:.9,DEL:.72},MED:{POR:.25,DEF:.9,MED:1,DEL:.9},DEL:{POR:.25,DEF:.72,MED:.9,DEL:1}};
 const FORMS={"4-3-3":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[35,55,3],[65,55,4],[50,40,5],[18,24,6],[50,18,9],[82,24,7]],
  "4-3-3 falso 9":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[35,55,3],[65,55,4],[50,42,5],[18,26,6],[50,20,8],[82,26,7]],
@@ -416,8 +421,11 @@ const me=()=>S.clubs[S.me];
 function wpick(arr,w){let t=0;const ws=arr.map(w);ws.forEach(x=>t+=x);let r=Math.random()*t;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
 function toast(t){const e=$("toast");if(!e)return;e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200);}
 function log(t){S.logs.unshift(t);if(S.logs.length>40)S.logs.length=40;}
-function calcVal(p){const f=p.a<=21?1.25:p.a<=24?1.1:p.a<=29?1:p.a<=32?.8:.55,x=Math.max(-16,p.o-60);let v=.6*Math.exp(.18*x)*f;if(p.o>=93)v*=1.1;v=Math.max(p.o<60?.03:.3,v);return +v.toFixed(v>=20?0:v<1?2:1);}
-function mkP(str){const[n,p,o,a,nat]=str.split("|");const q={id:id(),n,p,o:+o,a:+a,nat:nat||"ESP",e:rnd(88,100),g:0,inj:0,sus:0,sel:0,yc:0};q.at=genAt(q);q.fm=0;q.as=0;q.val=calcVal(q);return q;}
+function calcVal(p){const f=p.a<=21?1.25:p.a<=24?1.1:p.a<=29?1:p.a<=32?.8:.55,x=Math.max(-16,p.o-60);let v=.6*Math.exp(.18*x)*f;if(p.o>=93)v*=1.1;{let V=0;if(p.vf)for(const k in p.vf)if(p.vf[k]>=60)V+=p.vf[k]/100;if((p.sf||0)>=60)V+=.5;v*=1+Math.min(.5,.1*V);}v=Math.max(p.o<60?.03:.3,v);return +v.toFixed(v>=20?0:v<1?2:1);}
+function mkP(str){const[n,p,o,a,nat]=str.split("|");const q={id:id(),n,p,o:+o,a:+a,nat:nat||"ESP",e:rnd(88,100),g:0,inj:0,sus:0,sel:0,yc:0};q.at=genAt(q);
+  {const h=hsh(n+"v"),fp=finePos(q);if(p!=="POR"){if(h%100<14){const near=Object.keys(FPN).filter(k=>k!==fp&&vDist(fp,k)<=2.1);if(near.length){q.vf={};q.vf[near[h%near.length]]=100;if(h%7===0&&near.length>1)q.vf[near[(h+1)%near.length]]=100;q.o=Math.min(94,q.o+rnd(1,3));q.at=genAt(q);}}
+    if(h%100>=90)q.sf=100;}}
+  q.fm=0;q.as=0;q.val=calcVal(q);return q;}
 const AK=["con","tir","pas","reg","ent","ant","int","des","blo","dsp","vel","fue","agi","res","men"];
 const AN={con:"Control",tir:"Tiro",pas:"Pase",reg:"Regate",ent:"Entrada",ant:"Anticipación",int:"Interceptación",des:"Despeje",blo:"Blocaje",dsp:"Desplazamiento",vel:"Velocidad",fue:"Fuerza",agi:"Agilidad",res:"Resistencia",men:"Mental"};
 const AP={DEL:{con:3,tir:8,pas:0,reg:5,ent:-14,ant:2,int:-12,des:-16,blo:-45,dsp:-45,vel:4,fue:2,agi:3,res:-2,men:1},
@@ -462,7 +470,7 @@ function autoSlots(c,form,skipBad){
   for(const i of order){
     const[x,y,r]=lay[i],g=ROLES[r].g;let best=null,bs=-1;
     for(const pass of skipBad?[1,0]:[0]){
-      for(const p of c.ros){if(used.has(p.id)||(pass&&bad(p)))continue;const s=p.o*fitG(p,g,r);if(s>bs){bs=s;best=p;}}
+      for(const p of c.ros){if(used.has(p.id)||(pass&&bad(p)))continue;const s=p.o*fitG(p,g,r,x);if(s>bs){bs=s;best=p;}}
       if(best)break;
     }
     used.add(best.id);out[i]={x,y,r,pid:best.id};
@@ -475,7 +483,7 @@ function fixXI(){
   S.slots.forEach(s=>{
     const p=c.ros.find(x=>x.id===s.pid);if(!bad(p))return;
     const g=ROLES[s.r].g;let best=null,bs=-1;
-    for(const q of c.ros){if(xi.has(q.id)||bad(q))continue;const v=q.o*fitG(q,g,s.r);if(v>bs){bs=v;best=q;}}
+    for(const q of c.ros){if(xi.has(q.id)||bad(q))continue;const v=q.o*fitG(q,g,s.r,s.x);if(v>bs){bs=v;best=q;}}
     if(best){xi.delete(p.id);xi.add(best.id);s.pid=best.id;n++;log(`🔁 ${best.n} entra por ${p.n} (${p.inj>0?"lesión":p.sus>0?"sanción":"selección"}).`);}
   });
   return n;
@@ -483,15 +491,18 @@ function fixXI(){
 /* Fuerza de un once: A=ataque, M=medio, D=defensa, G=portero */
 function calc(c,slots,o){
   let sa=0,sm=0,sd=0,wa=0,wm=0,wd=0,gk=60,outs=0,dy=0,dn=0;
+  let oop=0;
   for(const s of slots){
     if(s.out){outs++;continue;}
     const p=c.ros.find(x=>x.id===s.pid),R=ROLES[s.r];
-    const e=p.o*fitG(p,R.g,s.r)*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
+    const fi=fitG(p,R.g,s.r,s.x);if(fi<.97)oop++;
+    const e=p.o*fi*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
     sa+=e*R.a;wa+=R.a;sm+=e*R.m;wm+=R.m;sd+=e*R.d;wd+=R.d;
     if(R.g==="POR")gk=e;
     if(R.g==="DEF"){dy+=s.y;dn++;}
   }
   let A=sa/wa,Md=sm/wm,D=sd/wd,G=gk,k=1;
+  {const cf=1-Math.min(.12,.008*oop);A*=cf;Md*=cf;D*=cf;}
   if(o.me){
     const t=S.tr,y=S.sty,pl=PLANS[y.plan],mi=y.mind-1,pr=y.press-1,mu=o.mu||0;
     k+=t.tac*.0009*(1+.12*ef("2º Entrenador"));
@@ -677,7 +688,7 @@ function step(m){
 }
 function bestSub(t,slot){
   const g=ROLES[slot.r].g,xi=new Set(t.slots.map(s=>s.pid));let best=null,bs=-1;
-  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id)||q.id in t.mo)continue;const v=q.o*fitG(q,g,slot.r);if(v>bs){bs=v;best=q;}}
+  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id)||q.id in t.mo)continue;const v=q.o*fitG(q,g,slot.r,slot.x);if(v>bs){bs=v;best=q;}}
   return best;
 }
 const subsLeft=(m,t)=>(m.pre?7:5)-Object.keys(t.mi).length;
@@ -2312,7 +2323,7 @@ function tacView(v,c){
    <div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" data-a="fsave" style="flex:1">💾 Guardar como sistema nuevo</button>${FORMS_BASE.includes(S.form)?"":`<button type="button" data-a="fdel">🗑 Borrar</button>`}</div>
    ${SW.on?`<div class="y" style="font-size:12px;margin-bottom:6px">Modo cambios: toca un jugador del campo o de la lista y después otro. Se intercambian al confirmar.</div>`:""}
    <div style="font-size:11px;text-align:center;margin-bottom:6px" class="m">ATA <b class="c">${r.A.toFixed(0)}</b> · MED <b class="c">${r.M.toFixed(0)}</b> · DEF <b class="c">${r.D.toFixed(0)}</b> · POR <b class="c">${r.G.toFixed(0)}</b></div>
-   <div class="pitch">${S.slots.map((s,i)=>{const p=c.ros.find(x=>x.id===s.pid),bd=bad(p)||fitG(p,ROLES[s.r].g,s.r)<1;return`<div class="node ${!SW.on&&i===SEL?"on":""} ${bd?"bad":""} ${SW.a===p.id?"swa":""} ${SW.b===p.id?"swb":""}" style="left:${s.x}%;top:${s.y}%" data-a="sl" data-i="${i}"><div class="dot">${p.o}</div><div class="lbl">${p.n.split(" ").pop()}</div></div>`;}).join("")}</div>
+   <div class="pitch">${S.slots.map((s,i)=>{const p=c.ros.find(x=>x.id===s.pid),bd=bad(p)||fitG(p,ROLES[s.r].g,s.r,s.x)<1;return`<div class="node ${!SW.on&&i===SEL?"on":""} ${bd?"bad":""} ${SW.a===p.id?"swa":""} ${SW.b===p.id?"swb":""}" style="left:${s.x}%;top:${s.y}%" data-a="sl" data-i="${i}"><div class="dot">${p.o}</div><div class="lbl">${p.n.split(" ").pop()}</div></div>`;}).join("")}</div>
    ${SW.on?"":`<div style="margin-top:8px;font-size:12px"><strong class="y">${ap.n} (${ap.p} · MED ${ap.o}${fmT(ap)} · ENE ${ap.e}%)</strong>${ap.at?`<div class="m" style="font-size:10px">TEC ${ap.at.tec} · TAC ${ap.at.tac} · FIS ${ap.at.fis} · MEN ${ap.at.men} · PEN ${ap.at.pen} · FAL ${ap.at.fal} <button type="button" data-a="pc" data-p="${ap.id}">📋 Ficha</button></div>`:""}
     <div style="display:flex;gap:4px;margin:6px 0"><button type="button" data-a="mv" data-dx="0" data-dy="-6">⬆</button><button type="button" data-a="mv" data-dx="0" data-dy="6">⬇</button><button type="button" data-a="mv" data-dx="-7" data-dy="0">⬅</button><button type="button" data-a="mv" data-dx="7" data-dy="0">➡</button>
     <select id="srol" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${ROLES.map((ro,i)=>`<option value="${i}" ${i===sl.r?"selected":""}>${ro.n}</option>`).join("")}</select></div></div>`}
@@ -2348,11 +2359,12 @@ function trnViewBase(v){
   <div class="card"><strong class="c">📈 Forma del equipo</strong>${["tac","tec","fis","por"].map(k=>`<div style="margin-top:8px;font-size:11px">${CATN[k]} <b>${Math.round(S.tr[k])}</b><div class="bar"><i style="width:${S.tr[k]}%"></i></div></div>`).join("")}</div>`;
 }
 let YTP=null;
-function vsBlock(p){const vf=p.vf||{},n=finePos(p),Q=Object.keys(FPN).filter(q=>q!==n);
+function vsBlock(p){const vf=p.vf||{},n=finePos(p),Q=Object.keys(FPN).filter(q=>q!==n),sd=sideOf(p),od=sd==="I"?"D":"I";
   const learned=Q.filter(q=>(vf[q]||0)>0).map(q=>` · ${FPN[q]} <b class="${vf[q]>=60?"g":"m"}">${Math.round(vf[q])}%</b>`).join("");
-  return `<div class="y" style="margin-top:4px">🔄 Polivalencia <span class="m">(suma posiciones, no resta)</span></div><div style="font-size:11px;margin:4px 0">${FPN[n]||n} <span class="g">natural</span>${learned}</div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${Q.map(q=>{const t=vSeas(p,q);return `<button type="button" class="${p.vt===q?"p":""}" data-a="vtr" data-id="${p.id}" data-g="${q}" ${(vf[q]||0)>=100?"disabled":""} style="font-size:11px">${p.vt===q?"🏋️ ":""}${FPN[q]}<br><span class="m" style="font-size:9px">${(vf[q]||0)>=100?"dominada":t<.1?"<0.1":t.toFixed(1)} temp.</span></button>`;}).join("")}${p.vt?`<button type="button" data-a="vtr" data-id="${p.id}" data-g="stop">Parar</button>`:""}</div>
-   <div class="m" style="font-size:10px">${p.vt?`Entrenando: ${FPN[p.vt].toLowerCase()}. Avanza cada semana de liga.`:"Elige una posición: cuanto más lejos de la natural y mayor el jugador, más tarda. Al 100% rinde como en su posición natural."}</div>`;}
+  const wk=q=>{const t=Math.ceil(vSeas(p,q));return t<=0?"dominada":t===1?"1 sem.":t+" sem.";};
+  return `<div class="y" style="margin-top:4px">🔄 Polivalencia <span class="m">(suma posiciones, no resta)</span></div><div style="font-size:11px;margin:4px 0">${FPN[n]||n} <span class="g">natural</span> · lado ${sd==="I"?"izquierdo":"derecho"}${(p.sf||0)>0?` (${od==="I"?"izq.":"der."} ${Math.round(p.sf)}%)`:""}${learned}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${Q.map(q=>`<button type="button" class="${p.vt===q?"p":""}" data-a="vtr" data-id="${p.id}" data-g="${q}" ${(vf[q]||0)>=100?"disabled":""} style="font-size:11px">${p.vt===q?"🏋️ ":""}${FPN[q]}<br><span class="m" style="font-size:9px">${wk(q)}</span></button>`).join("")}<button type="button" class="${p.vt==="SIDE"?"p":""}" data-a="vtr" data-id="${p.id}" data-g="SIDE" ${(p.sf||0)>=100?"disabled":""} style="font-size:11px">${p.vt==="SIDE"?"🏋️ ":""}Lado ${od==="I"?"izq.":"der."}<br><span class="m" style="font-size:9px">${(p.sf||0)>=100?"ambidiestro":wk("SIDE")}</span></button>${p.vt?`<button type="button" data-a="vtr" data-id="${p.id}" data-g="stop">Parar</button>`:""}</div>
+   <div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":FPN[p.vt].toLowerCase()}. Avanza cada semana de liga.`:"Elige qué trabajar: las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
 const ytSum=y=>{const b=y.tb||{},t=Object.keys(b).filter(g=>Math.round(b[g])>0).map(g=>`${YTN[g].split(" ")[1].slice(0,3)} +${Math.round(b[g])}`).join(" ");
   return (y.tp&&y.tps===S.sea||t)?`<br><span class="m" style="font-size:9px">${y.tp&&y.tps===S.sea?"🏋️ "+YTN[y.tp]:"sin plan"}${t?" · "+t:""}</span>`:"";};
 function ytPanel(y){const act=y.tp&&y.tps===S.sea,pc=y.pc===S.sea;
@@ -2686,19 +2698,22 @@ const FBN="Entrenador Fútbol Base";
 const regOf=k=>REG[k]?k:(Object.keys(REGC).find(r=>REGC[r].includes(k))||"EU");
 const acName=k=>REG[k]?REG[k].n+" (región)":fl(k)+" "+(CNM[k]||k);
 const JMAX=18,minAge=d=>tier(d)===4?15:16,yMin=()=>minAge(me().div),yOk=y=>y.a>=yMin();
-function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fp=finePos(y);if(y.vf){p.vf={...y.vf};}if(y.vt)p.vt=y.vt;if(y.tb){for(const g in YTG){const b=Math.round(y.tb[g]||0);if(b)YTG[g].forEach(k=>{p.ad[k]=clamp(p.ad[k]+b,15,97);});}p.at=derive(p.ad);}p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
+function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fp=finePos(y);p.sd=sideOf(y);if(y.sf)p.sf=y.sf;if(y.vf){p.vf={...y.vf};}if(y.vt)p.vt=y.vt;if(y.tb){for(const g in YTG){const b=Math.round(y.tb[g]||0);if(b)YTG[g].forEach(k=>{p.ad[k]=clamp(p.ad[k]+b,15,97);});}p.at=derive(p.ad);}p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
 const YTG={tec:["con","tir","pas","reg"],fis:["vel","fue","agi","res"],men:["men","ant","int"],por:["blo","dsp","des"]};
 const YTN={tec:"⚽ Técnica",fis:"🏃 Físico",men:"🧠 Mental",por:"🧤 Portería"};
 const VD={"CEN-LAT":1.2,"CEN-MCD":1.4,"LAT-MCD":1.8,"LAT-MC":2.1,"LAT-EXT":1.6,"CEN-MC":2.3,"LAT-MP":2.4,"CEN-MP":3,"CEN-EXT":3.5,"LAT-DC":3.5,"CEN-DC":4.2,"MCD-MC":1.2,"MCD-MP":2,"MCD-EXT":2.9,"MCD-DC":3.6,"MC-MP":1.1,"MC-EXT":1.8,"MC-DC":2.3,"MP-EXT":1.3,"MP-DC":1.5,"EXT-DC":1.9};
 const vDist=(a,b)=>a===b?0:a==="POR"||b==="POR"?6:(VD[a+"-"+b]||VD[b+"-"+a]||3);
-const vRate=(p,q)=>{const age=p.a,agef=age<=19?2.5:age<=22?1.8:age<=26?1:age<=30?.6:.35;return 2*agef/vDist(finePos(p),q)*(p.inj>0?.5:1);};
-const vSeas=(p,q)=>{const cur=(p.vf&&p.vf[q])||0,r=vRate(p,q)*(S.youths.includes(p)?1+.4*ef(FBN):1);return(100-cur)/r/38;};
+const vWeeks=(p,q)=>{const d=q==="SIDE"?1.5:vDist(finePos(p),q),age=p.a,am=age<=22?.7:age<=26?1:age<=30?1.25:1.5;
+  let w=Math.min(38,Math.max(3,38*Math.pow(d/4.2,1.6)*am));if(S.youths.includes(p))w/=1+.4*ef(FBN);return w;};
+const vRate=(p,q)=>100/vWeeks(p,q)*(p.inj>0?.5:1);
+const vSeas=(p,q)=>{const cur=q==="SIDE"?(p.sf||0):((p.vf&&p.vf[q])||0);return vWeeks(p,q)*(100-cur)/100;};
 function vsTick(){const c=me();
   [...c.ros.filter(p=>!p.loan),...S.youths].forEach(p=>{
-    if(!p.vt||p.vt===finePos(p))return;
-    const r=vRate(p,p.vt)*(S.youths.includes(p)?1+.4*ef(FBN):1);
-    p.vf=p.vf||{};p.vf[p.vt]=Math.min(100,(p.vf[p.vt]||0)+r);
-    if(p.vf[p.vt]>=100)p.vt=null;});}
+    if(!p.vt)return;
+    if(p.vt==="SIDE"){p.sf=Math.min(100,(p.sf||0)+vRate(p,"SIDE"));if(p.sf>=100){p.vt=null;if(!S.youths.includes(p))p.val=calcVal(p);}return;}
+    if(p.vt===finePos(p)){p.vt=null;return;}
+    p.vf=p.vf||{};p.vf[p.vt]=Math.min(100,(p.vf[p.vt]||0)+vRate(p,p.vt));
+    if(p.vf[p.vt]>=100){p.vt=null;if(!S.youths.includes(p))p.val=calcVal(p);}});}
 function youthTick(){vsTick();S.youths.forEach(y=>{if(!y.tp||y.tps!==S.sea)return;y.tb=y.tb||{};
   const r=.12*(1+.5*ef(FBN));y.tb[y.tp]=Math.min(8,(y.tb[y.tp]||0)+r);});}
 function acadYouth(k,l){
@@ -3119,7 +3134,8 @@ const ACT={
  rvp:d=>{S.sty.plan=+d.v;const m=(S.inb||[]).find(x=>x.ac&&x.ac.includes('data-a="rvp" data-k="'+d.k+'"'));if(m){m.ac=rvAc(d.k,+d.v,+d.b);m.pv="Plan aplicado: "+PLANS[+d.v].n;}log(`🎯 Estrategia cambiada a ${PLANS[+d.v].n}.`);save();render();},
  ytp:d=>{YTP=YTP===d.y?null:d.y;render();},
  vtr:d=>{const c=me(),p=c.ros.find(x=>x.id===d.id)||S.youths.find(x=>x.id===d.id);if(!p||p.loan)return;
-  if(d.g==="stop"){p.vt=null;}else if(FPN[d.g]&&d.g!==finePos(p)){p.vt=d.g;log(`🔄 ${p.n} empieza a trabajar la posición de ${FPN[d.g].toLowerCase()}.`);}
+  if(d.g==="stop"){p.vt=null;}else if(d.g==="SIDE"){p.vt="SIDE";log(`🔄 ${p.n} empieza a trabajar el otro lado.`);}
+  else if(FPN[d.g]&&d.g!==finePos(p)){p.vt=d.g;log(`🔄 ${p.n} empieza a trabajar la posición de ${FPN[d.g].toLowerCase()}.`);}
   save();render();},
  ytpl:d=>{const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y||(y.tp&&y.tps===S.sea)||!YTN[d.k])return;if(c.cash<.2)return toast("Falta presupuesto");c.cash=+(c.cash-.2).toFixed(2);y.tp=d.k;y.tps=S.sea;log(`🏋️ ${y.n} empieza plan de ${YTN[d.k]}.`);save();render();},
  trtn:d=>{S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-a="trtn" data-p="'+d.p+'"')));save();render();},
