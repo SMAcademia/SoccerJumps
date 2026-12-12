@@ -2807,7 +2807,18 @@ const ACT={
  lft:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p)return;delete p.apt;p.mor=Math.min(100,morOf(p)+2);log(`✅ Levantas el castigo a ${p.n}.`);save();render();plCard();},
  optb:d=>{const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||!p.loan||p.loan.dir!=="in"||!p.loan.opt)return;const op=p.loan.opt;if(c.cash<op)return toast("Falta presupuesto");
   c.cash=+(c.cash-op).toFixed(2);S.ss.spend+=op;delete p.loan;p.ct=mkCt(p);p.ct.yrs=3;p.mor=75;log(`🛒 Ejerces la opción de compra de ${p.n}: €${op}M.`);toast("Opción ejercida");save();render();},
- ngd:d=>{if(!NG||NG.done)return;const k=d.k,[lo,hi]=ngBounds(k),st=ngStep(k);NG.o[k]=+clamp(NG.o[k]+st*(+d.s),lo,hi).toFixed(4);NG.cnt=null;ngDraw();},
+ ngd:d=>{if(!NG||NG.done)return;const k=d.k,[lo,hi]=ngBounds(k),sg=+d.s;
+  if(k==="yrs"){NG.o[k]=+clamp(NG.o[k]+sg,lo,hi).toFixed(4);}
+  else{
+   /* paso según la magnitud: +1 hasta 10, +10 hasta 100, +100 hasta 1000... */
+   const U=["sal","gb","cb","wb","ob"].includes(k)?1000:1,mn=["gb","cb","wb","ob","img","rs","pct"].includes(k)?1:.1,dv=(+NG.o[k]||0)*U;
+   const mag=x=>Math.max(mn,x<1?.1:Math.pow(10,Math.floor(Math.log10(x+1e-9))));
+   let nv;
+   if(sg>0){const st=mag(dv);nv=(Math.floor(dv/st+1e-6)+1)*st;}
+   else{const st=mag(Math.max(dv-1e-6,.0001));nv=(Math.ceil(dv/st-1e-6)-1)*st;}
+   NG.o[k]=+clamp(nv/U,lo,hi).toFixed(4);
+  }
+  NG.cnt=null;ngDraw();},
  ngt:d=>{if(!NG||NG.done)return;NG.o[d.k]=!NG.o[d.k];NG.cnt=null;ngDraw();},
  ngw:d=>{if(!NG||NG.done)return;const a=NG.o.sw,i=a.indexOf(d.p);if(i>=0)a.splice(i,1);else a.push(d.p);NG.cnt=null;ngDraw();},
  ngo:()=>ngSend(),
