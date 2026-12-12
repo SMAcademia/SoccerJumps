@@ -134,3 +134,6 @@ Próxima fase: Copa del Rey y Champions League.
 - **Cesión con opción de compra** (entrada y salida).
 - **Ofertas de otros clubes** (Primera, Segunda, Champions y Europa League): compra o cesión; aceptar, rechazar o negociar.
 - Pantalla de negociación con dos avatares que cambian de expresión según la tensión y la respuesta.
+
+## Avatares ilustrados (Fase 16)
+Agente del club y futbolista usan ilustraciones propias incrustadas en el HTML (`AVIMG`, `avImg`). Las expresiones (neutral, feliz, preocupado, enfadado, triste) se generan deformando cejas, ojos y boca con parches SVG y efectos de cómic (destellos, gota, vena, lágrima). El avatar del entrenador sigue con el dibujo anterior.
