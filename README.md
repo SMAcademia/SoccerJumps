@@ -201,3 +201,5 @@ Roja directa: el comité decide 2 o más partidos según la acción (entrada vio
 
 ## Fase 24 — Ruedas de prensa
 Tras cada partido oficial, en la pantalla de estadísticas hay un botón 🎤 Rueda de prensa: 3 preguntas según resultado, MVP, expulsados, peor jugador y líneas, con 3 respuestas predefinidas. Afectan a la moral de toda la plantilla, de una línea (portería, defensa, medio, ataque) o de jugadores concretos, y a veces a la directiva o la afición. Se muestra un resumen de efectos.
+
+Cambios múltiples: el panel de cambios permite preparar varios cambios (➕ Otro cambio) y confirmarlos a la vez; cuentan como una sola ventana.

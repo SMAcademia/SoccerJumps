@@ -1715,16 +1715,35 @@ function subPanel(){
   const bench=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id)&&!(q.id in t.mo));
   if(!bench.length)return toast("No quedan suplentes disponibles");
   M.paused=true;$("bpp").textContent="▶ Reanudar";
-  p.innerHTML=`<div style="font-size:12px" class="y">Cambio (${subsLeft(M,t)} restantes · ventanas ${M.pre?'ilimitadas':t.wl.length+'/3'})</div>
-   <select id="so" style="width:100%;margin:6px 0;background:#090d16;color:#00f3ff;padding:5px">${t.slots.map((s,i)=>{if(s.out)return"";const q=t.c.ros.find(x=>x.id===s.pid);return`<option value="${i}">Sale: ${q.n} (${q.p} ${q.o} · ENE ${Math.round(q.e-M.min*.1)}%)</option>`;}).join("")}</select>
-   <select id="si" style="width:100%;margin-bottom:6px;background:#090d16;color:#00ff87;padding:5px">${bench.map(q=>`<option value="${q.id}">Entra: ${q.n} (${q.p} ${q.o} · ENE ${q.e}%)</option>`).join("")}</select>
-   <button type="button" class="p" data-a="mdo">Confirmar cambio</button>`;
-  p.classList.remove("hide");
+  SB=[{}];subRender();p.classList.remove("hide");
 }
+let SB=[];
+function subRead(){SB=SB.map((r,k)=>({o:$("so"+k)?+$("so"+k).value:r.o,i:$("si"+k)?$("si"+k).value:r.i}));}
+function subRender(){
+  const t=M.h.isMe?M.h:M.a,p=$("msp"),xi=new Set(t.slots.map(s=>s.pid));
+  const bench=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id)&&!(q.id in t.mo));
+  const outs=t.slots.map((s,i)=>({s,i})).filter(x=>!x.s.out);
+  const usedO=new Set(),usedI=new Set();
+  SB.forEach(r=>{if(r.o==null){const f=outs.find(x=>!usedO.has(x.i));r.o=f?f.i:outs[0].i;}usedO.add(r.o);if(!r.i){const f=bench.find(q=>!usedI.has(q.id));r.i=f?f.id:bench[0].id;}usedI.add(r.i);});
+  const left=subsLeft(M,t);
+  p.innerHTML=`<div style="font-size:12px" class="y">Cambios (${left} restantes · ventanas ${M.pre?"ilimitadas":t.wl.length+"/3"})</div>
+  ${SB.map((r,k)=>`<div style="border-bottom:1px solid #1e293b;padding:4px 0"><div class="m" style="font-size:10px">Cambio ${k+1}${SB.length>1?` <button type="button" data-a="msdel" data-k="${k}" style="padding:0 6px;font-size:10px">✕</button>`:""}</div>
+   <select id="so${k}" style="width:100%;margin:3px 0;background:#090d16;color:#00f3ff;padding:5px">${outs.map(({s,i})=>{const q=t.c.ros.find(x=>x.id===s.pid);return`<option value="${i}"${i===r.o?" selected":""}>Sale: ${q.n} (${q.p} ${q.o} · ENE ${Math.round(q.e-M.min*.1)}%)</option>`;}).join("")}</select>
+   <select id="si${k}" style="width:100%;background:#090d16;color:#00ff87;padding:5px">${bench.map(q=>`<option value="${q.id}"${q.id===r.i?" selected":""}>Entra: ${q.n} (${q.p} ${q.o} · ENE ${q.e}%)</option>`).join("")}</select></div>`).join("")}
+  <div style="display:flex;gap:6px;margin-top:6px">${SB.length<Math.min(left,bench.length,outs.length)?`<button type="button" data-a="msadd" style="flex:1">➕ Otro cambio</button>`:""}<button type="button" class="p" data-a="mdo" style="flex:1">Confirmar ${SB.length>1?SB.length+" cambios":"cambio"}</button></div>`;
+}
+function subAdd(){subRead();SB.push({});subRender();}
+function subDel(d){subRead();SB.splice(+d.k,1);subRender();}
 function doUserSub(){
-  const sd=M.h.isMe?"h":"a",t=M[sd],s=t.slots[+$("so").value],q=t.c.ros.find(x=>x.id===$("si").value);
-  const old=nm(t,s.pid);doSub(M,sd,s,q);
-  const e={t:"x",min:M.min,sd,tx:`🔁 Cambio: sale ${old}, entra ${q.n}.`};M.ev.push(e);paintMatch([e]);
+  const sd=M.h.isMe?"h":"a",t=M[sd];subRead();
+  const os=SB.map(r=>r.o),is=SB.map(r=>r.i);
+  if(new Set(os).size!==os.length||new Set(is).size!==is.length)return toast("Hay jugadores repetidos en los cambios");
+  if(SB.length>subsLeft(M,t))return toast("No te quedan tantos cambios");
+  if(!canSub(M,t))return toast("No quedan ventanas de cambio");
+  const evs=[];
+  SB.forEach(r=>{const s=t.slots[r.o],q=t.c.ros.find(x=>x.id===r.i);const old=nm(t,s.pid);doSub(M,sd,s,q);
+    const e={t:"x",min:M.min,sd,tx:`🔁 Cambio: sale ${old}, entra ${q.n}.`};M.ev.push(e);evs.push(e);});
+  paintMatch(evs);
   $("bsb").textContent=`🔁 Cambios (${subsLeft(M,t)})`;$("msp").classList.add("hide");
 }
 
@@ -2955,7 +2974,7 @@ const ACT={
  msub:subPanel,
  mdo:doUserSub,
  mst:d=>{MSV=d.v;showMatchStats();},
- mpr:pressStart,mpo:d=>pressPick(d.i),mpn:pressNext,
+ msadd:subAdd,msdel:subDel,mpr:pressStart,mpo:d=>pressPick(d.i),mpn:pressNext,
  mend:finishMatch
 };
 document.addEventListener("click",e=>{
