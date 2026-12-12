@@ -214,3 +214,5 @@ Oficina: la tarjeta Directiva y la de Objetivos se unifican en una sola, con cua
 
 ## Fase 25 — Palmarés personal
 Nueva pestaña 🏆 Palmarés con dos vistas: Temporada actual (clasificación, puntos, liga, Copa, Europa, goleador, asistente, portería, objetivos) e Histórico (trofeos, trayectoria total y lista de temporadas con puesto, registro, Copa, Europa, ascensos/descensos y premios).
+
+La carrera dura ahora 15 temporadas (constante MAXSEA).
