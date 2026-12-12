@@ -1274,6 +1274,7 @@ function ctUtil(t,p){const eg={POR:0,DEF:2,MED:4,DEL:10}[p.p]*(p.o/75),ecs=p.p==
  u+=p.a>=31?-(t.yrs-2)*.03*t.sal:(t.yrs<3?-(3-t.yrs)*.04*t.sal:0);
  if(p.a<=21)u+=((t.resi?.14:0)+(t.fam?.1:0))*t.sal;
  return u;}
+function salFor(o,p,target){const u0=ctUtil(o,p),k=(ctUtil({...o,sal:o.sal+.001},p)-u0)/.001;if(k<=.05)return o.sal;const need=o.sal+(target-u0)/k;return+(Math.ceil(Math.max(.0003,need)*10000)/10000).toFixed(4);}
 const ctDem=(p,kind)=>mktSal(p)*(1+.06+(p.o>=80?.08:0)+Math.max(0,60-morOf(p))/200+(kind==="renew"?.04:0)-(p.a<=21?.05:0));
 function moodT(p,c){const t=ct(p),pr=[],xi=S.slots.some(x=>x.pid===p.id);let v=62;
  if(xi){v+=12;pr.push(["Es titular",12]);}
@@ -1349,10 +1350,11 @@ function ngStart(kind,pid,fixK){
 }
 function loanEval(){const o=NG.o,p=NG.p,k=NG.k,v=p.val||calcVal(p);
  if(NG.kind==="loanin"){const top=[...k.ros].sort((a,b)=>b.o-a.o).slice(0,5).some(x=>x.id===p.id);
-  const sc=o.pct/100+o.fee/(v*.1*o.yrs)-(o.pen/(v*.4))*.3+(o.opt>0?(o.opt/v-1)*.3:0),need=1.0+(top?.15:0)+(o.yrs===2?.05:0);return{r:sc/need,fix:{pct:Math.min(100,Math.ceil(o.pct+(need-sc)*100))}};}
+  const sc=o.pct/100+o.fee/(v*.1*o.yrs)-(o.pen/(v*.4))*.3+(o.opt>0?(o.opt/v-1)*.3:0),need=1.0+(top?.15:0)+(o.yrs===2?.05:0);return{r:sc/need,fix:{pct:Math.min(100,Math.ceil(o.pct+(need-sc)*100)+1)}};}
  const mx=clamp(95-(p.o-62)*2.2+(k.pres>1.2?5:0)-o.pen/(v*.15)*4-o.fee/(v*.1)*6-(o.yrs===2?5:0)+(o.opt>0?(1.2-o.opt/v)*15:0),15,100);
  return{r:mx/Math.max(1,o.pct),fix:{pct:Math.max(0,Math.floor(mx))}};}
 function sellEval(){const p=NG.p,k=NG.k,o=NG.o,v=p.val||calcVal(p),M=v*(.85+(k.pres||1)*.2)*(.9+(hsh(k.i+p.id)%30)/100),adj=M*(1-o.rs/100*.5);return{r:adj/Math.max(.1,o.cash),fix:{cash:Math.max(.1,Math.floor(adj*10)/10)}};}
+function ngProp(){const p=NG.p;return salFor(NG.o,p,ctDem(p,NG.kind)*1.03);}
 function ngSend(){
  if(!NG||NG.done)return;const c=me(),p=NG.p,o=NG.o;let r;
  if(NG.ph==="club"){
@@ -1361,7 +1363,7 @@ function ngSend(){
   if(c.ros.length-sw.length+1<MINS)return(ngLog("Quedarías por debajo de la plantilla mínima."),ngDraw());
   r=F/NG.ask;
   if(r>=1){NG.ph="player";NG.ten=Math.max(0,NG.ten-20);NG.cnt=null;ngLog(`✅ ${NG.k.n} acepta el traspaso. Ahora negocia con el jugador.`);}
-  else if(r>=.9){NG.ten+=8;NG.cnt={cash:+(o.cash+(NG.ask-F)).toFixed(1)};ngLog(`🤝 ${NG.k.n}: "Estamos cerca. Pedimos €${NG.cnt.cash}M en efectivo."`);}
+  else if(r>=.9){NG.ten+=8;NG.cnt={cash:Math.ceil((o.cash+(NG.ask-F))*10)/10+.1};ngLog(`🤝 ${NG.k.n}: "Estamos cerca. Pedimos €${NG.cnt.cash}M en efectivo."`);}
   else{NG.ten+=Math.round((.9-r)*70+10);NG.cnt=null;ngLog(`❌ ${NG.k.n}: oferta insuficiente.`);}
  }else if(NG.ph==="sell"){
   const e=sellEval();r=e.r;
@@ -1376,7 +1378,7 @@ function ngSend(){
  }else{
   const U=ctUtil(o,p),D=ctDem(p,NG.kind);r=U/D;
   if(r>=1)return ngFinish();
-  if(r>=.9){NG.ten+=8;NG.cnt={sal:+(o.sal+(D-U)).toFixed(4)};ngLog(`🤝 ${p.n}: "Estamos cerca. Subid el salario a ${(NG.cnt.sal*1000).toFixed(1)} k€/sem y firmo."`);}
+  if(r>=.9){NG.ten+=8;NG.cnt={sal:salFor(o,p,D*1.01)};ngLog(`🤝 ${p.n}: "Estamos cerca. Con ${(NG.cnt.sal*1000).toFixed(1)} k€/sem firmo."`);}
   else{NG.ten+=Math.round((.9-r)*70+10);NG.cnt=null;ngLog(`❌ ${p.n}: "${r<.7?"Muy lejos de lo que busco.":"Todavía insuficiente."}"`);}
  }
  NG.mo=r>=1?"happy":r>=.9?"neutral":r>=.75?"worry":"angry";
@@ -1443,11 +1445,12 @@ function ngDraw(){
   if(ph==="player"){body+=`<div class="m" style="font-size:11px;margin-top:6px">Coste semanal estimado: ${(o.sal*1000).toFixed(1)} k€${p.a<=21?` + ${((o.resi?(.002+.0008*(S.obras.Residencia||0)):0)*1000+(o.fam?3:0)).toFixed(1)} k€ extras`:""}</div>`;}
   if(ph==="loan")body+=`<div class="m" style="font-size:11px;margin-top:6px">${NG.kind==="loanin"?"Tú asumes ese % del salario; el club propietario paga el resto. Si ejerce el retorno, te paga la penalización.":"El club receptor asume ese % del salario; tú pagas el resto. Puedes recuperarlo pagando la penalización."}</div>`;
  }
+ const prop=NG.ph==="player"&&!NG.done?`<div style="background:#0f1b33;border:1px solid #38bdf8;border-radius:10px;padding:8px;margin:8px 0;font-size:12px"><b class="c">📋 Propuesta de ${p.n}</b><br>Con tus condiciones actuales pide <b class="y">${(ngProp()*1000).toFixed(1)} k€/sem</b>. No es obligatoria: puedes aceptarla o hacer tu propia oferta.<div style="margin-top:6px"><button type="button" class="p" data-a="ngp">✅ Aceptar propuesta</button></div></div>`:"";
  const hint=NG.cnt&&!NG.done?`<div class="y" style="font-size:12px;margin:8px 0">Contrapropuesta recibida. <button type="button" data-a="ngc">Aceptarla</button></div>`:"";
  $("mod").innerHTML=`<div class="mcard"><h3 class="c" style="margin:0 0 2px">${title}: ${p.n}</h3><div class="m" style="font-size:12px">${p.p} · ${p.a} años · MED ${knw(p)>=1?p.o:"?"}${NG.k&&ph!=="player"?` · ${NG.k.n}`:""}</div>
-  ${(()=>{const[m1,m2]=ngMoods(),oc=NG.k&&ph!=="player"?NG.k.col:"#64748b";return`<div style="display:flex;align-items:flex-end;justify-content:space-between;background:#0a1226;border-radius:12px;padding:8px 6px 0;margin:8px 0"><div style="text-align:center">${avSvg(m1,c.col||"#00f3ff","coach"+c.n,false,true)}<div class="m" style="font-size:10px">Tú · ${c.n}</div></div><div style="flex:1;padding:0 6px 20px;text-align:center"><div style="font-size:11px;background:#11192e;border-radius:10px;padding:6px;min-height:36px">${(NG.log[0]||"").replace(/<[^>]+>/g,"")}</div></div><div style="text-align:center">${avSvg(m2,oc||"#64748b",ph==="player"?p.id:NG.k.n,true)}<div class="m" style="font-size:10px">${ph==="player"?p.n:NG.k.n}</div></div></div>`;})()}
+  ${(()=>{const[m1,m2]=ngMoods(),oc=NG.k&&ph!=="player"?NG.k.col:"#64748b";return`<div style="display:flex;align-items:flex-end;justify-content:space-between;background:#0a1226;border-radius:12px;padding:8px 6px 0;margin:8px 0"><div style="text-align:center">${avSvg(m1,c.col||"#00f3ff","coach"+c.n,false,"coach")}<div class="m" style="font-size:10px">Tú · ${c.n}</div></div><div style="flex:1;padding:0 6px 20px;text-align:center"><div style="font-size:11px;background:#11192e;border-radius:10px;padding:6px;min-height:36px">${(NG.log[0]||"").replace(/<[^>]+>/g,"")}</div></div><div style="text-align:center">${avSvg(m2,oc||"#64748b",ph==="player"?p.id:NG.k.n,true,ph==="player"?"player":"agent")}<div class="m" style="font-size:10px">${ph==="player"?p.n:NG.k.n}</div></div></div>`;})()}
   <div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:11px"><span>Tensión</span><b class="${t>=70?"k":t>=40?"y":"g"}">${Math.min(100,t)}%</b></div><div class="bar"><i style="width:${Math.min(100,t)}%;background:${t>=70?"#ff007f":t>=40?"#facc15":"#00ff87"}"></i></div></div>
-  ${body}${hint}
+  ${prop}${body}${hint}
   <div style="margin-top:8px;font-size:11px">${NG.log.map(l=>`<div style="padding:3px 0;border-top:1px solid #1e293b">${l}</div>`).join("")}</div>
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${NG.done?"":`<button type="button" class="p" data-a="ngo">📨 Enviar oferta</button>${NG.kind==="loanout"?`<button type="button" data-a="ngk">🔄 Otro club</button>`:""}`}<button type="button" data-a="ngx">${NG.done?"Cerrar":"Retirarse"}</button></div></div>`;
  $("mod").classList.remove("hide");
@@ -1523,9 +1526,13 @@ function bidApply(b,fee,pct){const c=me(),p=c.ros.find(x=>x.id===b.pid),k=S.club
  if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
  S.bids=S.bids.filter(x=>x.id!==b.id);return true;}
 /* avatares */
-function avSvg(mood,shirt,seed,flip,coach){
+function avSvg(mood,shirt,seed,flip,kind){const coach=kind==="coach",agent=kind==="agent",cas=kind==="player";
  const h=hsh(seed||"x"),HC=["#1b1b2f","#c0392b","#f1c40f","#2e86de","#8e44ad","#16a085","#e67e22","#ecf0f1"],SK=["#ffe0c2","#f2c28f","#d9a066","#a96c3f"],IR=["#2e86de","#16a085","#8e44ad","#c0392b","#e67e22"];
- const hc=HC[h%HC.length],sk=SK[(h>>>3)%SK.length],ir=IR[(h>>>5)%IR.length],st=(h>>>7)%3,O="#10172a";
+ const hc=agent?["#1b1b2f","#3a2d28","#6b7280"][h%3]:HC[h%HC.length],sk=SK[(h>>>3)%SK.length],ir=IR[(h>>>5)%IR.length],st=agent?1:(h>>>7)%3,O="#10172a";
+ if(cas)shirt=["#ef4444","#22c55e","#f59e0b","#6366f1","#14b8a6","#e879f9"][h%6];
+ const tie=["#b91c1c","#1d4ed8","#047857","#7c3aed"][(h>>>11)%4];
+ const body=agent?`<rect x="8" y="84" width="64" height="22" rx="10" fill="#1f2937" stroke="${O}" stroke-width="2"/><path d="M28 84 L40 102 L52 84Z" fill="#f8fafc" stroke="${O}" stroke-width="1.5"/><path d="M37 86 h6 l2 18 h-10z" fill="${tie}" stroke="${O}" stroke-width="1.2"/><path d="M28 84 L36 98 L24 98Z M52 84 L44 98 L56 98Z" fill="#111827" stroke="${O}" stroke-width="1.2"/>`:`<rect x="10" y="84" width="60" height="22" rx="10" fill="${shirt}" stroke="${O}" stroke-width="2"/>${cas?`<path d="M30 84 Q40 96 50 84" fill="${sk}" stroke="${O}" stroke-width="1.8"/>${(h>>>13)%2?`<path d="M36 94 v8 M44 94 v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`:""}`:""}`;
+ const extra=agent?`<path d="M22 66 q-2 5 1 9 M58 66 q2 5 -1 9" stroke="${O}" stroke-width="1.4" fill="none" opacity=".55"/><path d="M20 68 Q40 90 60 68 Q40 80 20 68Z" fill="#000" opacity=".1"/>${(h>>>9)%2?`<rect x="18" y="41" width="20" height="16" rx="5" fill="none" stroke="#111827" stroke-width="2.2"/><rect x="42" y="41" width="20" height="16" rx="5" fill="none" stroke="#111827" stroke-width="2.2"/><path d="M38 48 h4" stroke="#111827" stroke-width="2"/>`:""}`:"";
  const hairBack=st===0?`<path d="M10 50 Q6 14 40 8 Q74 14 70 50 L66 40 L14 40Z" fill="${hc}" stroke="${O}" stroke-width="2"/>`:st===1?`<path d="M8 62 Q4 12 40 6 Q76 12 72 62 L64 40 L16 40Z" fill="${hc}" stroke="${O}" stroke-width="2"/>`:`<path d="M12 46 Q8 10 40 6 Q72 10 68 46 L62 38 L18 38Z" fill="${hc}" stroke="${O}" stroke-width="2"/>`;
  const fringe=st===0?`<path d="M12 40 L22 16 L28 34 L38 10 L46 32 L58 12 L62 34 L70 22 L68 44 Q40 26 12 44Z" fill="${hc}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`:st===1?`<path d="M12 42 Q16 14 40 12 Q64 14 68 42 Q56 24 44 30 Q32 22 12 42Z" fill="${hc}" stroke="${O}" stroke-width="2"/>`:`<path d="M12 40 L20 14 L32 30 L40 8 L50 30 L60 14 L68 40 Q40 22 12 40Z" fill="${hc}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
  const eye=(cx,side)=>{const o=mood==="happy"?`<path d="M${cx-8} 50 Q${cx} 40 ${cx+8} 50" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/>`:
@@ -1537,7 +1544,7 @@ function avSvg(mood,shirt,seed,flip,coach){
  const mouth={happy:`<path d="M30 66 Q40 80 50 66Z" fill="#7f1d1d" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M33 68 Q40 72 47 68" stroke="#fff" stroke-width="2" fill="none"/>`,neutral:`<path d="M34 68 H46" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`,worry:`<path d="M33 70 Q37 66 40 70 Q43 74 47 70" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,angry:`<path d="M31 72 L36 66 L44 66 L49 72Z" fill="#7f1d1d" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`,sad:`<path d="M33 72 Q40 64 47 72" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`}[mood]||"";
  const fx={happy:`<path d="M66 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M10 26 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#fde047"/>`,angry:`<path d="M60 22 l4 -3 M64 26 l5 -1 M62 30 l5 1 M58 20 l2 -5" stroke="#ff2d55" stroke-width="2.2" stroke-linecap="round"/><path d="M60 38 q4 -2 5 2 M64 41 q-2 4 -6 3" stroke="#ff2d55" stroke-width="2" fill="none"/>`,worry:`<path d="M66 34 q-5 8 0 11 q5 -3 0 -11z" fill="#7dd3fc" stroke="${O}" stroke-width="1.5"/>`,sad:`<path d="M26 60 q-3 6 0 9 q3 -3 0 -9z" fill="#7dd3fc" stroke="${O}" stroke-width="1.2"/>`,neutral:""}[mood]||"";
  const cap=coach?`<path d="M12 36 Q40 4 68 36 Z" fill="${shirt}" stroke="${O}" stroke-width="2"/><rect x="10" y="34" width="60" height="6" rx="3" fill="${O}"/>`:"";
- return `<svg viewBox="0 0 80 104" width="84" style="${flip?"transform:scaleX(-1)":""}"><rect x="10" y="84" width="60" height="22" rx="10" fill="${shirt}" stroke="${O}" stroke-width="2"/><rect x="34" y="76" width="12" height="12" fill="${sk}" stroke="${O}" stroke-width="2"/>${hairBack}<ellipse cx="40" cy="52" rx="26" ry="27" fill="${sk}" stroke="${O}" stroke-width="2.2"/><ellipse cx="14" cy="54" rx="3.5" ry="5" fill="${sk}" stroke="${O}" stroke-width="2"/><ellipse cx="66" cy="54" rx="3.5" ry="5" fill="${sk}" stroke="${O}" stroke-width="2"/>${mood==="angry"||mood==="happy"?`<ellipse cx="22" cy="62" rx="5" ry="2.6" fill="#ff7aa2" opacity=".55"/><ellipse cx="58" cy="62" rx="5" ry="2.6" fill="#ff7aa2" opacity=".55"/>`:""}${eye(28,-1)}${eye(52,1)}${mouth}${coach?cap:fringe}${fx}</svg>`;}
+ return `<svg viewBox="0 0 80 104" width="84" style="${flip?"transform:scaleX(-1)":""}">${body}<rect x="34" y="76" width="12" height="12" fill="${sk}" stroke="${O}" stroke-width="2"/>${hairBack}<ellipse cx="40" cy="52" rx="26" ry="27" fill="${sk}" stroke="${O}" stroke-width="2.2"/><ellipse cx="14" cy="54" rx="3.5" ry="5" fill="${sk}" stroke="${O}" stroke-width="2"/><ellipse cx="66" cy="54" rx="3.5" ry="5" fill="${sk}" stroke="${O}" stroke-width="2"/>${mood==="angry"||mood==="happy"?`<ellipse cx="22" cy="62" rx="5" ry="2.6" fill="#ff7aa2" opacity=".55"/><ellipse cx="58" cy="62" rx="5" ry="2.6" fill="#ff7aa2" opacity=".55"/>`:""}${eye(28,-1)}${eye(52,1)}${mouth}${extra}${coach?cap:fringe}${fx}</svg>`;}
 function ngMoods(){if(!NG)return["neutral","neutral"];if(NG.done==="ok")return["happy","happy"];if(NG.done==="fail")return["sad","angry"];
  const t=NG.ten,o=NG.mo||"neutral";return[t>=70?"worry":t>=35?"neutral":"happy",o];}
 /* ============ BUZÓN ============ */
@@ -2128,7 +2135,8 @@ const ACT={
  ngt:d=>{if(!NG||NG.done)return;NG.o[d.k]=!NG.o[d.k];NG.cnt=null;ngDraw();},
  ngw:d=>{if(!NG||NG.done)return;const a=NG.o.sw,i=a.indexOf(d.p);if(i>=0)a.splice(i,1);else a.push(d.p);NG.cnt=null;ngDraw();},
  ngo:()=>ngSend(),
- ngc:()=>{if(!NG||!NG.cnt)return;Object.assign(NG.o,NG.cnt);NG.cnt=null;ngDraw();},
+ ngc:()=>{if(!NG||!NG.cnt||NG.done)return;Object.assign(NG.o,NG.cnt);NG.cnt=null;ngSend();},
+ ngp:()=>{if(!NG||NG.done||NG.ph!=="player")return;NG.o.sal=ngProp();NG.cnt=null;ngSend();},
  ngk:()=>{if(!NG||NG.kind!=="loanout"||NG.done)return;NG.k=pick(S.clubs.filter(x=>x.i!==S.me&&x.div!==3));NG.ten=Math.max(0,NG.ten-10);ngLog(`${NG.k.n} se interesa por ${NG.p.n}.`);ngDraw();},
  ngx:()=>{NG=null;$("mod").classList.add("hide");render();},
  plc:d=>{if(M)return;PLT={p:d.p,tab:"dep"};plCard();},
