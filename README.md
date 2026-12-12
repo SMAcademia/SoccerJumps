@@ -268,3 +268,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 - El rendimiento usa el rol del hueco: pesos de ataque/medio/defensa = base de la posición × multiplicadores del rol, y aptitud del jugador para ese rol. Si coincide con su rol preferido +1 %; si no, −1,5 %.
 - Goleadores y asistentes se eligen según el rol del hueco (un killer remata más, un falso 9 asiste más).
 - Partidas antiguas: los huecos sin rol usan el rol equivalente al táctico anterior.
+
+## Fase 37 — Buzón sin ruido
+- Un mensaje con acción (informe de vídeo, lesión, retirada, etc.) desaparece al pulsar cualquiera de sus botones. Solo se conservan los mensajes sin acción, que llevan "Archivar".
+- Los informes del Analista de Vídeo caducan solos cuando ya no son del próximo rival.
