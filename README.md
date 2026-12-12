@@ -58,3 +58,11 @@ Próxima fase: Copa del Rey y Champions League.
 - **Mercado de entrenadores**: tras cada temporada puedes recibir ofertas de otros clubes de tu liga (más o menos ofertas según tu resultado). Se aceptan antes de jugar la J1; cambias de club con su plantilla, presupuesto y estadio.
 - **Estadio**: nuevas ampliaciones (aparcamientos, fanzone, accesos PMR, gimnasio y campo auxiliar de cantera) además de gradas, luces, VIP y césped. El dibujo del estadio se genera con las mejoras: de campo de barrio a coliseo. Efectos: taquilla y aforo, tienda, patrocinio, ánimo de la afición, lesiones, recuperación, evolución de jugadores y calidad/plazas de la cantera.
 - Guardado `scs_save_v6` (las partidas anteriores no son compatibles).
+
+## Fase 6 – Directiva, pretemporada, finanzas y forma
+
+- **Objetivos de la directiva** cada temporada: clasificación, dirección deportiva (fichar en tu posición más débil), cantera (subir canteranos), gasto neto en fichajes e ingresos. Cumplir da primas y confianza; fallar la baja. Con confianza muy baja y el objetivo de clasificación fallado, te destituyen.
+- **Pretemporada** opcional: 3 amistosos y un cuadrangular a elegir (Modestos, Media tabla o Campeones). Dan rodaje (más rendimiento al empezar la liga) y forma, pero cansan y pueden lesionar. No cuentan para estadísticas ni sanciones.
+- **Dinero**: la directiva puede inyectar presupuesto si vas bien; puedes pedirle dinero (riesgo según cantidad, resultados y confianza: concedido, parcial, rechazado o enfado) y pedir préstamos bancarios a 1–3 temporadas con cuotas semanales.
+- **Forma de los jugadores**: la media efectiva sube o baja según goles, asistencias, resultados, cansancio y atributos (técnico, táctico, físico, mental). Se ve con ▲/▼ en la Pizarra.
+- Guardado `scs_save_v7`.
