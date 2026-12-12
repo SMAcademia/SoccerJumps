@@ -126,3 +126,11 @@ Próxima fase: Copa del Rey y Champions League.
 - **Negociaciones (minijuego):** oferta, respuesta, contrapropuesta y medidor de tensión. Fichajes en dos fases (club con efectivo, intercambio de jugadores y reventa; después el jugador), pago de cláusula, renovaciones desde ambos lados y primer contrato de canteranos (residencia y viajes de familiares afectan a su ánimo).
 - **Residencia** en Estadio.
 - **Cesiones** de 1 o 2 temporadas con % de salario asumido y penalización para recuperar al jugador.
+
+## Fase 15 · Roles, castigos, ofertas y cesión con opción
+- Etiquetas de rol: **clave, importante, rotación, ocasional, promesa**. Las primas e imagen disponibles dependen del rol, la posición y la media del jugador; el rol también marca qué espera de su minutaje.
+- Ficha de contrato: Renegociar, Ceder, **Traspasar** (negociación con otro club, con reventa), **Dar de baja** (penalización por el contrato restante) y **Apartar/sancionar** (multa o partidos, con motivo; un castigo sin incidente previo sienta mal al vestuario).
+- **Incidentes inesperados** (llegadas tarde, fiestas, críticas en redes…): llegan al Buzón y decides charla, multa, apartar o ignorar.
+- **Cesión con opción de compra** (entrada y salida).
+- **Ofertas de otros clubes** (Primera, Segunda, Champions y Europa League): compra o cesión; aceptar, rechazar o negociar.
+- Pantalla de negociación con dos avatares que cambian de expresión según la tensión y la respuesta.
