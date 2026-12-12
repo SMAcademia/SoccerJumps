@@ -245,7 +245,9 @@ function mkFilial(base){
   const out=[];[["POR",2],["DEF",7],["MED",6],["DEL",5]].forEach(([p,n])=>{for(let k=0;k<n;k++){const q=genP(p,base-6,base+3,17,22);q.pot=Math.min(94,q.o+rnd(5,16));q.nat=Math.random()<.85?"ESP":q.nat;out.push(q);}});return out;
 }
 let RFDc=null;
-function rfDefs(){if(RFDc)return RFDc;const used=new Set([...DB.map(c=>c[1]),...FOR.map(f=>f[1])]);const L4=RFN.slice(0,13).map(n=>rfDef(n,4,used)),L5=RFN.slice(20,36).map(n=>rfDef(n,5,used)),L6=RFN.slice(38,56).map(n=>rfDef(n,6,used));
+function rfDefs(){if(RFDc)return RFDc;const used=new Set([...DB.map(c=>c[1]),...FOR.map(f=>f[1])]);const R6=["UD San Fernando","Real Unión de Tenerife","CD San Miguel","CF Panadería Pulido San Mateo","UD Las Palmas C","CD Marino","CD Mensajero","Unión Sur Yaiza","CD Tenerife C","Estrella CF","UD Los Llanos de Aridane","UD Villa de Santa Brígida","San Bartolomé CF","UD Lanzarote","UD Playas de Sotavento","UD Añaza","CD Laguna","SD Villaverde Norte"];
+  const dupn=new Set(["UD San Fernando","CD Marino","CD Mensajero","UD Lanzarote","CD Laguna","UD Santa Brígida","CD Los Llanos","CD San Bartolomé","CD Yaiza"]);let xi=0;const fixl=a=>a.map(n=>dupn.has(n)?RFX[xi++]:n);
+  const L4=fixl(RFN.slice(0,13)).map(n=>rfDef(n,4,used)),L5=fixl(RFN.slice(20,36)).map(n=>rfDef(n,5,used)),L6=R6.map(n=>rfDef(n,6,used));
   const fd=([n,sg,pn,dv])=>{used.add(sg);const pi=DB.findIndex(c=>c[0]===pn),pb=pBase(pi);return{n,s:sg,col:DB[pi][2],std:"Ciudad Deportiva "+pn,div:dv,base:filBase(pb),cash:2,pres:.4,coach:`${pick(NOM)} ${pick(APE)}`,par:pn};};
   RFDc=[...L4,...FILC.filter(f=>f[3]===4).map(fd),...L5,...FILC.filter(f=>f[3]===5).map(fd),...L6];return RFDc;}
 function mkSquadRF(base){const r=mkSquad(base);r.forEach(p=>{p.nat=Math.random()<.88?"ESP":pick(NATS);});return r;}
