@@ -272,3 +272,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 37 — Buzón sin ruido
 - Un mensaje con acción (informe de vídeo, lesión, retirada, etc.) desaparece al pulsar cualquiera de sus botones. Solo se conservan los mensajes sin acción, que llevan "Archivar".
 - Los informes del Analista de Vídeo caducan solos cuando ya no son del próximo rival.
+
+## Fase 38 — Avisos de ascenso de nivel y plan individual automático
+- Al acabar la temporada, el Entrenador de Fútbol Base (o el Segundo entrenador) avisa en el Buzón de los juveniles y de los jugadores del filial que suben de MED (los 8 que más, con ⭐ si el salto es ≥4).
+- Nueva pestaña ⚙️ Plan individual: plan de entrenamiento por juvenil y posición a entrenar por juvenil o jugador del primer equipo (hasta 25 años). Se aplica solo al empezar cada temporada (€0.2M por plan) o con "Aplicar ahora" en pretemporada. Incluye "Sugerir" y "Borrar todo".
