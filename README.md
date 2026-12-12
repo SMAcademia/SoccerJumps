@@ -219,3 +219,6 @@ La carrera dura ahora 15 temporadas (constante MAXSEA).
 
 ## Fase 26 — Segunda oportunidad tras la destitución
 Si la directiva te destituye (y quedan temporadas), puede que otros clubes te contraten: la probabilidad sube con tus títulos y trofeos. Las ofertas son de clubes de categoría inferior o de menor prestigio (hasta 3). Eliges uno y continúas la carrera, o te retiras. Si nadie te llama, la carrera termina como antes.
+
+## Fase 27 — Retirada de jugadores y homenaje
+Los veteranos de tu plantilla pueden retirarse desde los 35 años (antes solo a partir de 38). Al anunciarlo recibes un mensaje en el Buzón con la decisión: **homenaje** (cuesta caja, sube moral, afición y confianza de la directiva; más si es una leyenda: 4+ temporadas, 40+ goles o nivel 80+) o **sin homenaje** (sin efecto, salvo en las leyendas, donde baja la moral del vestuario, la afición y la confianza).

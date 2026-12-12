@@ -715,6 +715,15 @@ function switchClub(i){
   setFix();setComps();S.obj=calcObj();genMkt();addYouth(1);addYouth(1);genTv();S.ss=newSS();S.fx=[];S.conf=60;S.loans=[];S.pf=0;S.reqMd=0;genBoard();genPre();
   log(`🔀 Nuevo reto: ahora entrenas al ${nw.n}.`);save();render();
 }
+function retireMine(p){
+  const ty=p.ty||0,tg=p.tg||0,leg=ty>=4||tg>=40||p.o>=80,rid="r"+id();
+  if(p.loan||ty<1)return;
+  const cost=+(leg?(.4+Math.min(ty,10)*.08):.15).toFixed(2);
+  S.rets=S.rets||[];S.rets.push({id:rid,n:p.n,ty,tg,leg,cost,a:p.a-1});
+  inbPush({ic:"🧓",from:"Secretario técnico",sub:`${p.n} anuncia su retirada`,pv:leg?"Leyenda del club · ¿homenaje?":"¿Quieres despedirle?",
+    body:`${p.n} (${p.p}, ${p.a} años) cuelga las botas tras ${ty} temporada${ty>1?"s":""} contigo${tg?` y ${tg} goles`:""}. ${leg?"La afición lo considera una leyenda y espera una despedida a su altura.":"Ha sido un jugador querido en el vestuario."} Un homenaje cuesta <b>€${cost}M</b>.`,
+    ac:`<button type="button" data-a="hom" data-id="${rid}" data-o="y">🏟 Homenaje (€${cost}M)</button><button type="button" data-a="hom" data-id="${rid}" data-o="n">Sin homenaje</button>`});
+}
 function hireP(){const w=Math.min(3,(S.hof||[]).filter(h=>h.me).length),t=S.trs||{},cu=Math.min(3,(t.cop||0)+(t.cl||0)+(t.eur||0));return clamp(.55+.08*w+.04*cu,.4,.9);}
 function firedJobs(to){
   const bt=tier(to),c0=me(),sh=a=>a.sort(()=>Math.random()-.5);
@@ -1486,12 +1495,16 @@ function endSeason(){
     if(k.i===S.me)seasonCt(k,objOk,notes);
     k.ros.forEach(p=>{
       if(k.i!==S.me&&p.ct){p.ct.yrs--;if(p.ct.yrs<=0)delete p.ct;}
+      if(k.i===S.me){p.tg=(p.tg||0)+p.g+(p.cg||0);p.ty=(p.ty||0)+1;}
       p.a++;
       let d=p.a<=21?rnd(1,4):p.a<=24?rnd(0,3):p.a<=29?rnd(-1,1):p.a<=33?rnd(-2,0):rnd(-3,-1);
       if(k.i===S.me){const G=S.obras.Gimnasio||0;if(p.a<=26&&Math.random()<.15*G)d++;if(p.a>=30&&d<0&&Math.random()<.2*G)d++;}
       p.o=clamp(p.o+d,(k.div>=4||k.par!=null)?35:50,p.pot?Math.min(p.pot,94):94);
       p.fm=0;p.as=0;if(p.ad){for(const q of AK)p.ad[q]=clamp(p.ad[q]+d+rnd(-1,1),15,97);p.at=derive(p.ad);}p.g=0;p.w=0;p.cg=0;p.mp=0;p.ga=0;p.cs=0;p.st=null;S.stc=null;p.inj=0;p.sus=0;p.susx=0;p.yc=0;p.ycx=0;p.e=100;p.val=calcVal(p);
-      if(p.a>=38&&Math.random()<(p.a-36)*.25){if(k.i===S.me)notes.push(`🧓 Se retira ${p.n} (${p.a}).`);return;}
+      const mine=k.i===S.me;
+      if(Math.random()<(mine?(p.a>=38?(p.a-36)*.25:p.a>=35?(p.a-33)*.14:0):(p.a>=38?(p.a-36)*.25:0))){
+        if(mine){notes.push(`🧓 Se retira ${p.n} (${p.a}).`);retireMine(p);}
+        return;}
       keep.push(p);
     });
     k.ros=keep;k.pts=k.pj=k.gf=k.gc=0;k.rh=[];k.sf=1+(Math.random()-.5)*SFV;
@@ -2909,6 +2922,15 @@ const ACT={
  lr:d=>repayLoan(+d.i),
  tvp:d=>{pickTv(+d.i);render();},
  job:d=>{if(!S.jobs||!S.jobs.some(j=>j.i===+d.i))return;S.jobs=null;S.fwhy=null;S.fin=0;switchClub(+d.i);$("mod").classList.add("hide");TAB="inb";render();},
+ hom:d=>{const r=(S.rets||[]).find(x=>x.id===d.id);if(!r||r.done)return;r.done=1;const c=me();
+  if(d.o==="y"){if(c.cash<r.cost){log(`💸 No tienes caja para el homenaje a ${r.n}.`);r.done=0;render();return;}
+    c.cash=+(c.cash-r.cost).toFixed(2);r.hom=1;
+    const up=r.leg?3:1.5;c.ros.forEach(p=>{p.mor=Math.round(clamp(morOf(p)+up,5,100));});
+    S.hype=clamp((S.hype==null?.5:S.hype)+(r.leg?.06:.02),0,1);S.conf=clamp(S.conf+(r.leg?2.5:.8),0,100);
+    log(`🏟 Homenaje a ${r.n}: ${r.leg?"estadio entregado, lágrimas y bufandas":"emotivo acto en el vestuario"}.`);}
+  else{if(r.leg){c.ros.forEach(p=>{p.mor=Math.round(clamp(morOf(p)-2,5,100));});S.hype=clamp((S.hype==null?.5:S.hype)-.04,0,1);S.conf=clamp(S.conf-1.5,0,100);log(`😶 Sin homenaje a ${r.n}: la afición y el vestuario lo notan.`);}
+    else log(`${r.n} se retira discretamente.`);}
+  S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-id="'+d.id+'"')));save();render();},
  retire:()=>{S.jobs=null;S.over=true;S.fired=true;S.fwhy="board";S.md=NR()+1;S.fin&&(S.fin.last=true);save();openSeasonModal();},
  acc:d=>{if(S.md!==1||S.over)return;switchClub(+d.i);},
  rej:d=>{S.offers=S.offers.filter(o=>o.i!==+d.i);save();render();},
