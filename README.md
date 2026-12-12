@@ -66,3 +66,15 @@ Próxima fase: Copa del Rey y Champions League.
 - **Dinero**: la directiva puede inyectar presupuesto si vas bien; puedes pedirle dinero (riesgo según cantidad, resultados y confianza: concedido, parcial, rechazado o enfado) y pedir préstamos bancarios a 1–3 temporadas con cuotas semanales.
 - **Forma de los jugadores**: la media efectiva sube o baja según goles, asistencias, resultados, cansancio y atributos (técnico, táctico, físico, mental). Se ve con ▲/▼ en la Pizarra.
 - Guardado `scs_save_v7`.
+
+## Fase 7 — Pretemporada obligatoria, atributos, ojeadores y salud
+
+- **Pretemporada obligatoria**: hay que cerrarla antes de empezar la liga (los amistosos y el cuadrangular siguen siendo opcionales).
+- **Mercado con ventanas**: verano (pretemporada + hasta J4) e invierno (J19–J22). Fuera de ventana solo se fichan agentes libres.
+- **15 atributos** (control, tiro, pase, regate, entrada, anticipación, interceptación, despeje, blocaje, desplazamiento, velocidad, fuerza, agilidad, resistencia, mental). De ellos salen técnico, táctico, físico, mental, penaltis, faltas y portero. Penaltis y faltas directas se lanzan con el mejor especialista. Ficha del jugador con 📋.
+- **Ojeo** (🔭): ojeadores con viajes de 3/6/9 meses por regiones del mapamundi, con filtro por atributo/mínimo/posición; observación de jugadores concretos; búsqueda por nombre. Sin información solo se ven datos personales (MED "?") y no se puede fichar; los rivales a los que te enfrentas quedan conocidos.
+- **Nacionalidad**: el Athletic Club solo admite jugadores españoles (y su cantera es nacional); la directiva puede pedir un jugador de una nacionalidad concreta (objetivo de expansión).
+- **Academias internacionales** por región (nivel 0–3) que aportan promesas cada temporada.
+- **Enfermería**: Médico/Fisio acortan lesiones y Psicólogo bajas por salud mental (un tratamiento por baja). Las bajas mentales dependen del nivel mental, la forma y la fatiga.
+- **Objetivos individuales** de entrenamiento por jugador o por posición (p. ej. delanteros → tiro).
+- Guardado v8 (las partidas anteriores no son compatibles).
