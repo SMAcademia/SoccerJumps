@@ -255,3 +255,10 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 - Roles por posición: POR (líbero, portero), CEN (marcador, abierto, muro defensivo, con toque), LD/LI (invertido, carrilero), CAD/CAI (carrilero, carrilero ofensivo), MCD (contención, entre centrales), MC (todocampista, organizador, enganche, con llegada), MCO (organizador, 10 clásico, rematador, anárquico), MD/MI (invertido, carrilero), ED/EI (extremo, extremo interior, anárquico), DC (killer de área, falso 9, anárquico, caída a las bandas). En tus jugadores puedes elegir el rol de cada posición (de momento es descriptivo).
 - Los 15 atributos básicos se muestran en un **gráfico de red de araña** (verde ≥80, rojo <50).
 - Nuevas posiciones finas: Carrilero (CAD/CAI) y Medio banda (MD/MI), que corresponden a los huecos "Carrilero Largo" y "Mediocentro Ala" de las formaciones.
+
+## Fase 35 — Los roles afectan al rendimiento
+- Cada rol tiene un **perfil** (cuánto aporta a ataque, medio y defensa) y **atributos clave**. El rol de cada jugador, por defecto, es el que mejor encaja con sus atributos; en tus jugadores puedes cambiarlo desde la ficha.
+- **Aptitud** (número junto al rol) = media de sus atributos clave. Modifica el rendimiento del jugador entre −4% y +4%.
+- **Perfil:** un rol ofensivo (killer de área, extremo, carrilero ofensivo, rematador…) aumenta el peso del jugador en el ataque del equipo y lo reduce en defensa; uno de construcción (falso 9, organizador, central con toque…) lo desplaza al medio; uno defensivo (muro, contención, marcador…) a la defensa. El efecto es de ±12% de la contribución del jugador por cada fase.
+- La ficha muestra A/M/D con ▲/▼ según el perfil del rol.
+- Supuestos: Mediapunta Enganche → "10 clásico", Mediocentro Ala → "Medio carrilero", Extremo Abierto → "Extremo", Extremo Interior → "Extremo interior" (para los huecos de las formaciones).

@@ -168,7 +168,22 @@ const FPG={POR:"POR",CEN:"DEF",LAT:"DEF",CAR:"DEF",MCD:"MED",MC:"MED",MP:"MED",M
 const FPN={CEN:"Central",LAT:"Lateral",CAR:"Carrilero",MCD:"Mediocentro defensivo",MC:"Mediocentro",MP:"Mediocentro ofensivo",MLA:"Medio banda",EXT:"Extremo",DC:"Delantero centro"};
 const POSROLES={POR:["Portero líbero","Portero"],CEN:["Marcador central","Central abierto","Muro defensivo","Central con toque"],LAT:["Lateral invertido","Lateral-carrilero"],CAR:["Carrilero","Carrilero ofensivo"],MCD:["Contención","Entre centrales"],MC:["Todocampista","Organizador","Enganche","Con llegada"],MP:["Organizador","10 clásico","Rematador","Anárquico"],MLA:["Medio invertido","Medio carrilero"],EXT:["Extremo","Extremo interior","Anárquico"],DC:["Killer de área","Falso 9","Anárquico","Caída a las bandas"]};
 const posCode=(q,sd)=>({POR:"POR",CEN:"CEN",MCD:"MCD",MC:"MC",MP:"MCO",DC:"DC",LAT:"L"+sd,CAR:"CA"+sd,MLA:"M"+sd,EXT:"E"+sd})[q]||q;
-const roleOf=(p,q)=>{const R=POSROLES[q]||[""];const i=p.rls&&p.rls[q]!=null?p.rls[q]:hsh(String(p.id)+q)%R.length;return{i,n:R[i%R.length]};};
+const ROLEDEF={
+ POR:[{m:[1.3,1,1],k:["pas","ant","vel"]},{m:[.8,1,1.1],k:["blo","dsp","des"]}],
+ CEN:[{m:[.9,.9,1.12],k:["ent","fue","ant"]},{m:[1,1.15,1],k:["vel","res","int"]},{m:[.7,.85,1.2],k:["des","fue","men"]},{m:[1.4,1.3,.95],k:["pas","con","int"]}],
+ LAT:[{m:[.9,1.3,1],k:["pas","int","con"]},{m:[1.3,.9,.95],k:["vel","res","reg"]}],
+ CAR:[{m:[1.1,1,1],k:["vel","res","pas"]},{m:[1.4,.9,.8],k:["vel","reg","tir"]}],
+ MCD:[{m:[.6,.9,1.2],k:["ent","ant","int"]},{m:[.5,.8,1.2],k:["des","ant","fue"]}],
+ MC:[{m:[1,1.1,1.1],k:["res","ent","pas"]},{m:[1.1,1.3,.7],k:["pas","con","int"]},{m:[1.25,1.15,.6],k:["pas","reg","con"]},{m:[1.35,.9,.85],k:["tir","vel","res"]}],
+ MP:[{m:[1.1,1.25,.7],k:["pas","con","int"]},{m:[1.3,1.1,.5],k:["pas","reg","con"]},{m:[1.4,.8,.5],k:["tir","vel","reg"]},{m:[1.25,.9,.45],k:["reg","agi","men"]}],
+ MLA:[{m:[1,1.25,.9],k:["pas","con","int"]},{m:[1.25,1,1],k:["vel","res","reg"]}],
+ EXT:[{m:[1.1,.9,.7],k:["vel","reg","agi"]},{m:[1.15,1.1,.6],k:["tir","pas","reg"]},{m:[1.25,.9,.4],k:["reg","agi","men"]}],
+ DC:[{m:[1.25,.6,.3],k:["tir","fue","vel"]},{m:[.95,1.4,.4],k:["pas","con","reg"]},{m:[1.15,.9,.35],k:["reg","agi","men"]},{m:[1,1.2,.5],k:["vel","pas","reg"]}]};
+const roleApt=(p,q,i)=>{const a=p.ad,d=ROLEDEF[q]&&ROLEDEF[q][i];if(!a||!d)return 70;return d.k.reduce((t,k)=>t+(a[k]||60),0)/d.k.length;};
+const roleOf=(p,q)=>{const R=POSROLES[q]||[""];let i=p.rls&&p.rls[q]!=null?p.rls[q]:-1;
+  if(i<0||i>=R.length){let best=-1,bs=-1;for(let j=0;j<R.length;j++){const v=roleApt(p,q,j)+(hsh(String(p.id)+q+j)%100)/100;if(v>bs){bs=v;best=j;}}i=best;}
+  const d=ROLEDEF[q]?ROLEDEF[q][i]:null;return{i,n:R[i],apt:Math.round(roleApt(p,q,i)),m:d?d.m:[1,1,1]};};
+const slotQ=r=>r===0?"POR":RF[r];
 const CLUS=[["LAT","CAR"],["MC","MLA"]];const sameCl=(a,b)=>CLUS.some(c=>c.includes(a)&&c.includes(b));
 function finePos(p){if(p.fp)return p.fp;const a=p.ad,h=hsh(String(p.id));let r;
   if(p.p==="POR")r="POR";
@@ -500,8 +515,9 @@ function calc(c,slots,o){
     if(s.out){outs++;continue;}
     const p=c.ros.find(x=>x.id===s.pid),R=ROLES[s.r];
     const fi=fitG(p,R.g,s.r,s.x);if(fi<.97)oop++;
-    const e=p.o*fi*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
-    sa+=e*R.a;wa+=R.a;sm+=e*R.m;wm+=R.m;sd+=e*R.d;wd+=R.d;
+    const rd=roleOf(p,slotQ(s.r)||"POR"),ap=clamp(1+(rd.apt-70)*.0015,.96,1.04);
+    const e=p.o*fi*ap*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
+    sa+=e*(1+.12*(rd.m[0]-1))*R.a;wa+=R.a;sm+=e*(1+.12*(rd.m[1]-1))*R.m;wm+=R.m;sd+=e*(1+.12*(rd.m[2]-1))*R.d;wd+=R.d;
     if(R.g==="POR")gk=e;
     if(R.g==="DEF"){dy+=s.y;dn++;}
   }
@@ -2366,11 +2382,11 @@ let YTP=null;
 function vsBlock(p){const vf=p.vf||{},n=finePos(p),Q=Object.keys(FPN).filter(q=>q!==n),sd=sideOf(p),od=sd==="I"?"D":"I";
   const wk=q=>{const t=Math.ceil(vSeas(p,q));return t<=0?"dominada":t===1?"1 sem.":t+" sem.";};
   const known=[n,...Q.filter(q=>(vf[q]||0)>0)];
-  const roles=known.map(q=>{const R=POSROLES[q],cur=roleOf(p,q).i;return `<div style="font-size:11px;margin:3px 0"><b class="c">${posCode(q,sd)}</b> ${q===n?'<span class="g">natural</span>':`<span class="m">${Math.round(vf[q])}%</span>`}<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">${R.map((r,i)=>`<button type="button" class="${i===cur?"p":""}" data-a="rolc" data-id="${p.id}" data-q="${q}" data-r="${i}" style="font-size:10px;padding:3px 6px">${r}</button>`).join("")}</div></div>`;}).join("");
+  const roles=known.map(q=>{const R=POSROLES[q],cur=roleOf(p,q).i;return `<div style="font-size:11px;margin:3px 0"><b class="c">${posCode(q,sd)}</b> ${q===n?'<span class="g">natural</span>':`<span class="m">${Math.round(vf[q])}%</span>`}<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">${R.map((r,i)=>`<button type="button" class="${i===cur?"p":""}" data-a="rolc" data-id="${p.id}" data-q="${q}" data-r="${i}" style="font-size:10px;padding:3px 6px">${r} <span class="m">${roleApt(p,q,i)|0}</span></button>`).join("")}</div></div>`;}).join("");
   return `<div class="y" style="margin-top:4px">🔄 Posiciones y roles <span class="m">(suma, no resta)</span></div><div style="font-size:11px;margin:4px 0">${posCode(n,sd)} ${FPN[n]} <span class="g">natural</span>${SIDEPOS.includes(n)?` · lado ${sd==="I"?"izquierdo":"derecho"}${(p.sf||0)>0?` (${od==="I"?"izq.":"der."} ${Math.round(p.sf)}%)`:""}`:""}</div>${roles}
    <div class="y" style="margin-top:6px;font-size:11px">Entrenar posición</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px">${Q.map(q=>`<button type="button" class="${p.vt===q?"p":""}" data-a="vtr" data-id="${p.id}" data-g="${q}" ${(vf[q]||0)>=100?"disabled":""} style="font-size:11px">${p.vt===q?"🏋️ ":""}${posCode(q,sd)}<br><span class="m" style="font-size:9px">${(vf[q]||0)>=100?"dominada":wk(q)}</span></button>`).join("")}<button type="button" class="${p.vt==="SIDE"?"p":""}" data-a="vtr" data-id="${p.id}" data-g="SIDE" ${(p.sf||0)>=100?"disabled":""} style="font-size:11px">${p.vt==="SIDE"?"🏋️ ":""}Lado ${od==="I"?"izq.":"der."}<br><span class="m" style="font-size:9px">${(p.sf||0)>=100?"ambidiestro":wk("SIDE")}</span></button>${p.vt?`<button type="button" data-a="vtr" data-id="${p.id}" data-g="stop">Parar</button>`:""}</div>
-   <div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":posCode(p.vt,sd)+" · "+FPN[p.vt]}. Avanza cada semana de liga.`:"Las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
+   <div class="m" style="font-size:10px">Número del rol = aptitud según sus atributos. A/M/D: aporta más (▲) o menos (▼) a ataque, medio o defensa.</div><div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":posCode(p.vt,sd)+" · "+FPN[p.vt]}. Avanza cada semana de liga.`:"Las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
 const ytSum=y=>{const b=y.tb||{},t=Object.keys(b).filter(g=>Math.round(b[g])>0).map(g=>`${YTN[g].split(" ")[1].slice(0,3)} +${Math.round(b[g])}`).join(" ");
   return (y.tp&&y.tps===S.sea||t)?`<br><span class="m" style="font-size:9px">${y.tp&&y.tps===S.sea?"🏋️ "+YTN[y.tp]:"sin plan"}${t?" · "+t:""}</span>`:"";};
 function ytPanel(y){const act=y.tp&&y.tps===S.sea,pc=y.pc===S.sea;
@@ -2758,8 +2774,9 @@ function radar(a){const N=AK.length,cx=150,cy=140,R=92,pt=(i,v)=>{const t=-Math.
     return `<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="${an}" font-size="9" fill="${c}">${ANS[k]} <tspan font-weight="700">${a[k]}</tspan></text>`;}).join("");
   const dots=AK.map((k,i)=>{const[x,y]=pt(i,clamp(a[k],0,100));return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#00f3ff"/>`;}).join("");
   return `<svg viewBox="0 0 300 285" style="width:100%;max-width:320px;display:block;margin:4px auto"><g fill="none" stroke="#1e293b" stroke-width="1">${[25,50,75,100].map(v=>`<polygon points="${ring(v)}"/>`).join("")}${AK.map((_,i)=>{const[x,y]=pt(i,100);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;}).join("")}</g><polygon points="${poly}" fill="rgba(0,243,255,.22)" stroke="#00f3ff" stroke-width="1.6"/>${dots}${lab}</svg>`;}
+const roleFx=m=>["A","M","D"].map((l,i)=>`${l}${m[i]>=1.15?"▲":m[i]<=.85?"▼":"·"}`).join(" ");
 function posInfo(p){const n=finePos(p),sd=sideOf(p),vf=p.vf||{},hasSd=SIDEPOS.includes(n);
-  const line=(q,pc)=>`<div style="font-size:11px;margin-top:2px"><b class="c">${posCode(q,sd)}</b> ${FPN[q]}${pc!=null?` <span class="m">${Math.round(pc)}%</span>`:` <span class="g">natural</span>`} · <span class="y">${roleOf(p,q).n}</span></div>`;
+  const line=(q,pc)=>`<div style="font-size:11px;margin-top:2px"><b class="c">${posCode(q,sd)}</b> ${FPN[q]}${pc!=null?` <span class="m">${Math.round(pc)}%</span>`:` <span class="g">natural</span>`} · <span class="y">${roleOf(p,q).n}</span> <span class="m">apt. ${roleOf(p,q).apt} · ${roleFx(roleOf(p,q).m)}</span></div>`;
   const ex=Object.keys(vf).filter(q=>FPN[q]&&q!==n&&vf[q]>0).sort((a,b)=>vf[b]-vf[a]);
   return `<div style="margin:6px 0;padding:6px 8px;background:#0a1226;border-radius:8px"><div style="font-size:11px" class="m">Posición y rol${hasSd?` · lado ${sd==="I"?"izquierdo":"derecho"}${(p.sf||0)>=100?" (ambidiestro)":(p.sf||0)>0?` (${sd==="I"?"der.":"izq."} ${Math.round(p.sf)}%)`:""}`:""}</div>${line(n)}${ex.map(q=>line(q,vf[q])).join("")}</div>`;}
 function pcard(p){
