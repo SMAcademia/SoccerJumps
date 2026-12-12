@@ -173,3 +173,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - Juveniles entran con 14–16 años y están hasta los 18.
 - Suben al primer equipo desde los 16 años (15 en 3ª RFEF) o al filial (15 si el filial está en 3ª RFEF).
 - Al cumplir 19 pasan automáticamente al filial (si hay hueco) o salen de la cantera.
+
+### Fase 19 · Todos los grupos RFEF
+- 1ª RFEF: 2 grupos de 20 (40 clubes reales). 2ª RFEF: 5 grupos de 18 (90 clubes reales). 3ª RFEF: grupo canario.
+- Ascensos: Segunda ⇄ 1ª RFEF (bajan 4, suben 2 por grupo); 1ª ⇄ 2ª RFEF (bajan 4 por grupo; suben los 5 campeones y los 3 mejores segundos); 2ª ⇄ 3ª RFEF (bajan los 4 peores colistas, suben 4). Los grupos se reequilibran solos y los clubes canarios prefieren el Grupo IV.
+- Filiales de clubes de Primera/Segunda dependen de su primer equipo (un club puede tener varios). Las partidas antiguas se migran solas.

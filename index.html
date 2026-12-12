@@ -217,10 +217,10 @@ const FLG={ESP:"ES",FRA:"FR",POR:"PT",ITA:"IT",GER:"DE",NED:"NL",BEL:"BE",ENG:"E
  AUS:"AU",NZL:"NZ",FIJ:"FJ",PNG:"PG"};
 const fl=n=>{const c=FLG[n];if(!c)return"";if(c==="ENG")return"\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";if(c==="SCO")return"\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}";return String.fromCodePoint(...[...c].map(ch=>127397+ch.charCodeAt(0)));};
 const fln=n=>(fl(n)?fl(n)+" ":"")+n;
-const TIERI={1:0,2:1,4:2,5:3,6:4},PYR=[1,2,4,5,6],LFT=[1,1,.3,.12,.05],SXT=[1,1,.3,.15,.08],OBT=[1,1,.45,.2,.1];
+const TIERS=[[1],[2],[4,7],[5,8,9,10,11],[6]],TIERI={1:0,2:1,4:2,7:2,5:3,8:3,9:3,10:3,11:3,6:4},PYR=[1,2,4,7,5,8,9,10,11,6],LFT=[1,1,.3,.12,.05],SXT=[1,1,.3,.15,.08],OBT=[1,1,.45,.2,.1];
 const tier=d=>TIERI[d]!=null?TIERI[d]:1,lf=d=>LFT[tier(d)],sxf=d=>SXT[tier(d)],obx=()=>OBT[tier(me().div)];
-const dvn=d=>({1:"1ª",2:"2ª",4:"1ª RFEF",5:"2ª RFEF",6:"3ª RFEF"})[d]||"";
-const dvf=d=>({1:"1ª División",2:"2ª División",4:"1ª RFEF",5:"2ª RFEF",6:"3ª RFEF (Canarias)"})[d]||"";
+const dvn=d=>({1:"1ª",2:"2ª",4:"1ª RFEF G1",7:"1ª RFEF G2",5:"2ª RFEF G1",8:"2ª RFEF G2",9:"2ª RFEF G3",10:"2ª RFEF G4",11:"2ª RFEF G5",6:"3ª RFEF"})[d]||"";
+const dvf=d=>({1:"1ª División",2:"2ª División",4:"1ª RFEF · Grupo 1",7:"1ª RFEF · Grupo 2",5:"2ª RFEF · Grupo I",8:"2ª RFEF · Grupo II",9:"2ª RFEF · Grupo III",10:"2ª RFEF · Grupo IV",11:"2ª RFEF · Grupo V",6:"3ª RFEF (Canarias)"})[d]||"";
 const GK0=d=>({1:82,2:73,4:68,5:63,6:58})[d]||73;
 const tdist=k=>Math.abs(tier(k.div)-tier(me().div));
 const RFN=["UD Telde","CD Marino","UD San Fernando","CD Mensajero","UD Tamaraceite","CD Buzanada","UD Vecindario","CD Laguna","UD Realejos","CD Atlético Paso","UD Güímar","CD Ibarra","UD Gáldar","UD Las Zocas","UD Santa Brígida","UD Lanzarote","CD Arucas","UD Agüimes","CD Tenisca","UD Puerto del Rosario",
@@ -228,18 +228,27 @@ const RFN=["UD Telde","CD Marino","UD San Fernando","CD Mensajero","UD Tamaracei
  "UD San Mateo","CD Arguineguín","UD Playa del Inglés","CD Jinámar","UD La Isleta","CD Escaleritas","UD Guanarteme","CD Schamann","UD Corralejo","CD Gran Tarajal","UD Morro Jable","CD Antigua","UD Tuineje","CD Garachico","UD Puerto de la Cruz","CD Los Cristianos","UD Adeje","CD Santa Úrsula"];
 const RFX=["UD Firgas","CD Tejeda","UD Artenara","CD San Bartolomé","UD Tinajo","CD Betancuria","UD Pájara","CD Vallehermoso","UD Agulo","CD Hermigua","UD Alajeró","CD Vilaflor","UD El Rosario","CD Tegueste","UD Buenavista","CD Los Silos","UD Guía de Isora","CD Fasnia","UD Arico","CD San Miguel","UD Barlovento","CD Puntagorda","UD Garafía","CD Mazo","UD La Oliva","CD Pájara Norte","UD Santa Lucía","CD Tunte","UD Mácher","CD Femés"];
 const RFCOL=["#16a34a","#dc2626","#2563eb","#eab308","#9333ea","#0891b2","#ea580c","#be123c","#0d9488","#4f46e5","#65a30d","#db2777"];
-const rf0=()=>DB.length+FOR.length,hid0=()=>rf0()+56;
+const rf0=()=>DB.length+FOR.length,hid0=()=>rf0()+rfDefs().length;
 function rfDef(n,div,used){
-  const bs={4:[57,63],5:[52,58],6:[47,53]}[div],town=n.replace(/^(UD|CD|CF|AD|SD)\s+/,"");
+  const KT={2:4,3:5,4:6}[tier(div)],bs={4:[57,63],5:[52,58],6:[47,53]}[KT],town=n.replace(/^(UD|CD|CF|AD|SD)\s+/,"");
   const L=town.normalize("NFD").replace(/[^A-Za-z]/g,"").toUpperCase();let g=L.slice(0,3);
   for(let a=2;used.has(g)&&a<L.length;a++)g=L[0]+L[1]+L[a];
   if(used.has(g)){let k=1;while(used.has(g.slice(0,2)+k))k++;g=g.slice(0,2)+k;}
   used.add(g);let h=0;for(const ch of n)h+=ch.charCodeAt(0);
-  return{n,s:g,col:RFCOL[h%RFCOL.length],std:"Campo Municipal de "+town,div,base:rnd(bs[0],bs[1]),cash:+({4:9,5:3.6,6:1.4}[div]*(.75+Math.random()*.5)).toFixed(1),pres:+({4:.5,5:.4,6:.32}[div]+rnd(0,8)/100).toFixed(2),coach:`${pick(NOM)} ${pick(APE)}`};
+  return{n,s:g,col:RFCOL[h%RFCOL.length],std:"Campo Municipal de "+town,div,base:rnd(bs[0],bs[1]),cash:+({4:9,5:3.6,6:1.4}[KT]*(.75+Math.random()*.5)).toFixed(1),pres:+({4:.5,5:.4,6:.32}[KT]+rnd(0,8)/100).toFixed(2),coach:`${pick(NOM)} ${pick(APE)}`};
 }
-const FILC=[["Real Madrid Castilla","RMC","Real Madrid",4],["Villarreal CF B","VLB","Villarreal CF",4],["Atlético Madrileño","ATL","Atlético Madrid",4],
- ["Sevilla Atlético","SEA","Sevilla FC",5],["Betis Deportivo","BED","Real Betis",5],["Las Palmas Atlético","LPT","UD Las Palmas",5],["CD Tenerife B","TNB","CD Tenerife",5],
- ["UD Las Palmas C","LPC","UD Las Palmas",6],["CD Tenerife C","TNC","CD Tenerife",6]];
+const RFG={
+4:["AD Mérida","Arenas Club","Bilbao Athletic","Barakaldo CF","CD Coria","CD Extremadura","CD Lugo","CD Mirandés","CP Cacereño","Cultural Leonesa","Pontevedra CF","Racing Club Ferrol","Deportivo Fabril","Real Avilés Industrial","Real Unión Club","SD Ponferradina","UD Logroñés","UD Ourense","Unionistas de Salamanca","Zamora CF"],
+7:["AD Alcorcón","Águilas FC","Algeciras CF","Antequera CF","Atlético Madrileño","CD Teruel","CE Europa","CF Rayo Majadahonda","FC Cartagena","Gimnàstic de Tarragona","Hércules de Alicante CF","Juventud de Torremolinos CF","Real Jaén CF","Real Madrid Castilla","Real Murcia CF","Real Zaragoza","SD Huesca","UD Ibiza","UE Sant Andreu","Villarreal CF B"],
+5:["Deportivo Alavés B","SD Amorebieta","CD Basconia","SD Eibar B","SD Gernika Club","Club Portugalete","Sestao River Club","Arosa SC","Bergantiños FC","SD Compostela","Coruxo FC","Ourense CF","UD Llanera","Marino de Luanco","Real Oviedo Vetusta","Gimnástica de Torrelavega","Rayo Cantabria","Atlético Astorga CF"],
+8:["Barça Atlètic","RCD Espanyol B","Girona FC B","CE Manresa","UE Olot","Reus FC Reddis","Terrassa FC","CD Arnedo","SD Logroñés","UD Logroñés B","Náxara CD","UD Barbastro","CF Calamocha","CD Ebro","Utebo FC","CA Osasuna Promesas","Peña Sport FC","CD Tudelano"],
+9:["CD Alcoyano","CD Castellón B","UD Castellonense","Elche Ilicitano CF","CF Intercity","CF La Nucía","Orihuela CF","Valencia Mestalla","CD Cieza","CF Lorca Deportiva","Deportiva Minera","Real Murcia Imperial","UCAM Murcia CF","Yeclano Deportivo","CD Atlético Baleares","RCD Mallorca B","SCR Peña Deportiva","UD Poblense"],
+10:["Atlético Antoniano","Atlético Central","Atlético Sanluqueño CF","Betis Deportivo","CD Ciudad de Lucena","CD Estepona","Linares Deportivo","Marbella FC","CP Mijas-Las Lagunas","Salerm Puente Genil","RC Recreativo de Huelva","Sevilla Atlético","Xerez CD","Las Palmas Atlético","UD Tamaraceite","CD Tenerife B","CD Badajoz","CD Don Benito"],
+11:["Real Ávila CF","Gimnástica Segoviana CF","CD Numancia de Soria","Salamanca CF UDS","Atlético Tordesillas","Real Valladolid Promesas","RSD Alcalá","Atlético Madrid C","Getafe CF B","CDA Navalcarnero","Real Madrid C","UD San Sebastián de los Reyes","Atlético Albacete","Calvo Sotelo de Puertollano","UB Conquense","CD Guadalajara","CF Talavera de la Reina","CD Atlético Paso"],
+6:["UD San Fernando","Real Unión de Tenerife","CD San Miguel","CF Panadería Pulido San Mateo","CD Marino","CD Mensajero","Unión Sur Yaiza","Estrella CF","UD Los Llanos de Aridane","UD Villa de Santa Brígida","San Bartolomé CF","UD Lanzarote","UD Playas de Sotavento","UD Añaza","CD Laguna","SD Villaverde Norte","UD Las Palmas C","CD Tenerife C"]};
+const FILM={"Bilbao Athletic":"Athletic Club","Deportivo Alavés B":"Deportivo Alavés","SD Eibar B":"SD Eibar","Real Oviedo Vetusta":"Real Oviedo","Barça Atlètic":"FC Barcelona","RCD Espanyol B":"RCD Espanyol","Girona FC B":"Girona FC","CA Osasuna Promesas":"CA Osasuna","CD Castellón B":"CD Castellón","Elche Ilicitano CF":"Elche CF","Valencia Mestalla":"Valencia CF","RCD Mallorca B":"RCD Mallorca","Betis Deportivo":"Real Betis","Sevilla Atlético":"Sevilla FC","Las Palmas Atlético":"UD Las Palmas","CD Tenerife B":"CD Tenerife","Real Valladolid Promesas":"Real Valladolid","Atlético Madrid C":"Atlético Madrid","Getafe CF B":"Getafe CF","Real Madrid C":"Real Madrid","Real Madrid Castilla":"Real Madrid","Villarreal CF B":"Villarreal CF","Atlético Madrileño":"Atlético Madrid","Deportivo Fabril":"Deportivo La Coruña","UD Las Palmas C":"UD Las Palmas","CD Tenerife C":"CD Tenerife"};
+const RFCA=new Set(["UD Tamaraceite","Las Palmas Atlético","CD Tenerife B","UD Las Palmas C","CD Tenerife C"]);
+const FILC=(()=>{const cnt={},out=[],us=new Set(DB.map(c=>c[1]));Object.keys(RFG).forEach(dv=>RFG[dv].forEach(n=>{const pn=FILM[n],pi=DB.findIndex(c=>c[0]===pn);if(pn&&pi>=0){const k=cnt[pn]=(cnt[pn]||0);cnt[pn]++;let sg=DB[pi][1][0]+DB[pi][1][2]+"234"[k],z=0;while(us.has(sg))sg=DB[pi][1].slice(0,2)+"ABCDEFGH"[z++]+"234"[k];us.add(sg);out.push([n,sg,pn,+dv]);}}));return out;})();
 const FILD={"Celta Fortuna":"RC Celta","Real Sociedad B":"Real Sociedad"};
 const pBase=i=>Math.round(DB[i][6].map(x=>+x.split("|")[2]).sort((a,b)=>b-a).slice(0,11).reduce((a,b)=>a+b,0)/11);
 const filBase=pb=>clamp(pb-20,52,61);
@@ -247,30 +256,65 @@ function mkFilial(base){
   const out=[];[["POR",2],["DEF",7],["MED",6],["DEL",5]].forEach(([p,n])=>{for(let k=0;k<n;k++){const q=genP(p,base-6,base+3,17,22);q.pot=Math.min(94,q.o+rnd(5,16));q.nat=Math.random()<.85?"ESP":q.nat;out.push(q);}});return out;
 }
 let RFDc=null;
-function rfDefs(){if(RFDc)return RFDc;const used=new Set([...DB.map(c=>c[1]),...FOR.map(f=>f[1]),...FILC.map(f=>f[1])]);const R4=["AD Alcorcón","Águilas FC","Algeciras CF","Antequera CF","CD Teruel","CE Europa","CF Rayo Majadahonda","FC Cartagena","Gimnàstic de Tarragona","Hércules de Alicante CF","Juventud de Torremolinos CF","Real Jaén CF","Real Murcia CF","Real Zaragoza","SD Huesca","UD Ibiza","UE Sant Andreu"];
-  const R5=["Atlético Antoniano","Atlético Central","Atlético Sanluqueño CF","CD Ciudad de Lucena","CD Estepona","Linares Deportivo","Marbella FC","CP Mijas-Las Lagunas","Salerm Puente Genil","RC Recreativo de Huelva","Xerez CD","CD Badajoz","CD Don Benito","UD Tamaraceite"];
-  const R6=["UD San Fernando","Real Unión de Tenerife","CD San Miguel","CF Panadería Pulido San Mateo","CD Marino","CD Mensajero","Unión Sur Yaiza","Estrella CF","UD Los Llanos de Aridane","UD Villa de Santa Brígida","San Bartolomé CF","UD Lanzarote","UD Playas de Sotavento","UD Añaza","CD Laguna","SD Villaverde Norte"];
-  const dupn=new Set(["UD San Fernando","CD Marino","CD Mensajero","UD Lanzarote","CD Laguna","UD Santa Brígida","CD Los Llanos","CD San Bartolomé","CD Yaiza"]);let xi=0;const fixl=a=>a.map(n=>dupn.has(n)?RFX[xi++]:n);
-  const L4=R4.map(n=>rfDef(n,4,used)),L5=R5.map(n=>rfDef(n,5,used)),L6=R6.map(n=>rfDef(n,6,used));
-  const fd=([n,sg,pn,dv])=>{used.add(sg);const pi=DB.findIndex(c=>c[0]===pn),pb=pBase(pi);return{n,s:sg,col:DB[pi][2],std:"Ciudad Deportiva "+pn,div:dv,base:filBase(pb),cash:2,pres:.4,coach:`${pick(NOM)} ${pick(APE)}`,par:pn};};
-  const F=d=>FILC.filter(f=>f[3]===d).map(fd);
-  RFDc=[...L4,...F(4),...L5,...F(5),...L6,...F(6)];return RFDc;}
+function rfDefs(){if(RFDc)return RFDc;const used=new Set([...DB.map(c=>c[1]),...FOR.map(f=>f[1]),...FILC.map(f=>f[1])]);
+  const fm={};FILC.forEach(f=>fm[f[0]]=f);const out=[];
+  [4,7,5,8,9,10,11,6].forEach(dv=>RFG[dv].forEach(n=>{
+    const f=fm[n];let d;
+    if(f){const pi=DB.findIndex(c=>c[0]===f[2]),pb=pBase(pi);used.add(f[1]);d={n,s:f[1],col:DB[pi][2],std:"Ciudad Deportiva "+f[2],div:dv,base:filBase(pb),cash:2,pres:.4,coach:`${pick(NOM)} ${pick(APE)}`,par:f[2]};}
+    else d=rfDef(n,dv,used);
+    if(RFCA.has(n)||dv===6)d.ca=1;out.push(d);}));
+  RFDc=out;return RFDc;}
 function mkSquadRF(base){const r=mkSquad(base);r.forEach(p=>{p.nat=Math.random()<.88?"ESP":pick(NATS);});return r;}
-function mkRfClub(i,d){const k={i,n:d.n,s:d.s,col:d.col,cash:d.cash,pres:d.pres,std:d.std,coach:d.coach,div:d.div,pts:0,pj:0,gf:0,gc:0,ros:d.par?mkFilial(d.base):mkSquadRF(d.base)};if(d.par)k.par=DB.findIndex(c=>c[0]===d.par);return k;}
+function mkRfClub(i,d){const k={i,n:d.n,s:d.s,col:d.col,cash:d.cash,pres:d.pres,std:d.std,coach:d.coach,div:d.div,pts:0,pj:0,gf:0,gc:0,ros:d.par?mkFilial(d.base):mkSquadRF(d.base)};if(d.par)k.par=DB.findIndex(c=>c[0]===d.par);if(d.ca)k.ca=1;return k;}
 function mkHidden(i0){
   const skip=new Set([...Object.keys(FILD),...Object.values(FILD),...FILC.map(f=>f[2])]),out=[];
   DB.forEach((c,i)=>{if(skip.has(c[0]))return;out.push({i:i0+out.length,n:c[0]+" B",s:c[1].slice(0,2)+"B",col:c[2],cash:0,pres:.3,std:"Ciudad Deportiva",coach:"—",div:0,par:i,pts:0,pj:0,gf:0,gc:0,ros:mkFilial(filBase(pBase(i)))});});
   return out;
 }
 function setPar(clubs){clubs.forEach(k=>{const pn=FILD[k.n];if(pn&&k.par==null)k.par=DB.findIndex(c=>c[0]===pn);});}
-function addOfix(s,d){
-  PYR.filter(x=>x!==d).forEach(x=>{const ids=shuf(s.clubs.filter(c=>c.div===x).map(c=>c.i));if(ids.length<2)return;
+function rfMoves(T,blk){
+  const mv=[],notes=[],G=t=>TIERS[t],ppg=x=>x.pts/Math.max(1,x.pj);
+  const ok=g=>T[g]&&T[g].length>=8;
+  /* Segunda <-> 1ª RFEF: bajan 4, suben 2 de cada grupo */
+  if(G(2).every(ok)){const dn=T[2].slice(-4),up=[];G(2).forEach(g=>T[g].filter(x=>!blk(x,2)).slice(0,2).forEach(x=>up.push(x)));
+   dn.forEach(x=>mv.push([x,4]));up.forEach(x=>mv.push([x,2]));notes.push([1,2,up,dn]);}
+  /* 1ª RFEF <-> 2ª RFEF: bajan 4 de cada grupo; suben los 5 campeones y 3 mejores segundos */
+  if(G(2).every(ok)&&G(3).every(ok)){const dn=[];G(2).forEach(g=>T[g].slice(-4).forEach(x=>dn.push(x)));
+   const ch=[],rest=[];G(3).forEach(g=>{const t=T[g].filter(x=>!blk(x,4));if(t[0])ch.push(t[0]);rest.push(...t.slice(1,3));});
+   const up=[...ch,...rest.sort((a,b)=>ppg(b)-ppg(a)).slice(0,Math.max(0,dn.length-ch.length))];
+   dn.forEach(x=>mv.push([x,5]));up.forEach(x=>mv.push([x,4]));notes.push([2,3,up,dn]);}
+  /* 2ª RFEF <-> 3ª RFEF: bajan los 4 peores colistas, suben los 4 primeros canarios */
+  if(G(3).every(ok)&&ok(6)){const dn=G(3).map(g=>T[g][T[g].length-1]).sort((a,b)=>ppg(a)-ppg(b)).slice(0,4),up=T[6].filter(x=>!blk(x,5)).slice(0,4);
+   dn.forEach(x=>mv.push([x,6]));up.forEach(x=>mv.push([x,5]));notes.push([3,4,up,dn]);}
+  return{mv,notes};
+}
+function assignGroups(mv){
+  [2,3].forEach(t=>{const gs=TIERS[t],dep={};gs.forEach(g=>dep[g]=0);
+    mv.forEach(([x])=>{if(dep[x.div]!=null)dep[x.div]++;});
+    mv.filter(m=>tier(m[1])===t).sort(()=>Math.random()-.5).forEach(m=>{const x=m[0];
+      let g=(t===3&&x.ca&&dep[10]>0)?10:gs.slice().sort((a,b)=>dep[b]-dep[a]+(Math.random()-.5)*.1)[0];
+      dep[g]--;m[1]=g;});});
+}
+function addOfix(s,d,only){
+  PYR.filter(x=>x!==d&&(!only||only.includes(x))).forEach(x=>{const ids=shuf(s.clubs.filter(c=>c.div===x).map(c=>c.i));if(ids.length<2)return;
     mkFix(ids.length).forEach((rd,j)=>{const k=(s.oi||0)+j;(s.ofix[k]=s.ofix[k]||[]).push(...rd.map(([a,b])=>[ids[a],ids[b]]));});});
 }
+function rfMig2(s){
+  if(!s||!s.clubs||s.rfv===2)return s;
+  if(s.clubs.length<=rf0()){s.rfv=2;return s;}
+  try{const old=s.clubs.slice(rf0()),meN=s.clubs[s.me].n,R=rf0(),oldBy={};old.forEach(k=>{if(k.par!=null)oldBy[k.n]=k;});
+    s.clubs.length=R;rfDefs().forEach((d,k)=>{const c=mkRfClub(R+k,d);if(c.par!=null&&oldBy[c.n]&&oldBy[c.n].ros)c.ros=oldBy[c.n].ros;s.clubs.push(c);});
+    mkHidden(s.clubs.length).forEach(k=>s.clubs.push(k));setPar(s.clubs);
+    if(s.me>=R){const k=s.clubs.find(x=>x.n===meN&&!x.par);s.me=k?k.i:s.clubs.findIndex(x=>x.n==="UD Las Palmas");setFixOn(s);}
+    else{s.ofix=(s.ofix||[]).map(rd=>rd.filter(([a,b])=>a<R&&b<R));addOfix(s,s.clubs[s.me].div,[4,7,5,8,9,10,11,6]);}
+    s.rfv=2;}catch(e){}
+  return s;
+}
+function setFixOn(s){const d=s.clubs[s.me].div,ids=shuf(s.clubs.filter(c=>c.div===d).map(c=>c.i));s.fix=mkFix(ids.length).map(rd=>rd.map(([a,b])=>[ids[a],ids[b]]));s.ofix=[];s.oi=0;s.md=1;addOfix(s,d);}
 function rfMig(s){
   if(!s||!s.clubs||s.clubs.some(c=>c.div===4)||s.clubs.length!==rf0())return s;
   try{rfDefs().forEach((d,k)=>s.clubs.push(mkRfClub(rf0()+k,d)));mkHidden(s.clubs.length).forEach(k=>s.clubs.push(k));setPar(s.clubs);
-    s.ofix=s.ofix||[];s.oi=s.oi||0;addOfix(s,s.clubs[s.me].div);}catch(e){}
+    s.ofix=s.ofix||[];s.oi=s.oi||0;addOfix(s,s.clubs[s.me].div);s.rfv=2;}catch(e){}
   return s;
 }
 const qstr=c=>{if(c.qv===S.sea&&c.qs!=null)return c.qs;const o=c.ros.map(p=>p.o).sort((a,b)=>b-a).slice(0,14);c.qs=o.reduce((a,b)=>a+b,0)/Math.max(1,o.length);c.qv=S.sea;return c.qs;};
@@ -385,7 +429,7 @@ function econMig(s){
   s.ks=1;return s;
 }
 function fbMig(s){if(s&&s.mktS&&s.staff&&!s.staff.some(q=>q.r===FBN)&&!s.mktS.some(q=>q.r===FBN)){const lv=rnd(1,3);s.mktS.push({id:id(),r:FBN,n:`${pick(NOM)} ${pick(APE)}`,lv,b:"★".repeat(lv)+"☆".repeat(3-lv),c:+(KV*(lv*.9+.3)).toFixed(1),w:+(.03*lv).toFixed(3)});}return s;}
-function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.v===11&&s.obras&&s.obras.Residencia==null)s.obras.Residencia=0;return s&&s.v===11?fbMig(rfMig(econMig(s))):null;}catch(e){return null;}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.v===11&&s.obras&&s.obras.Residencia==null)s.obras.Residencia=0;return s&&s.v===11?fbMig(rfMig2(rfMig(econMig(s)))):null;}catch(e){return null;}}
 
 /* ============ ALINEACIONES ============ */
 function autoSlots(c,form,skipBad){
@@ -450,8 +494,8 @@ function init(){
 }
 function paintSel(){
   const t=d=>`<button type="button" class="${SELD===d?"p":""}" data-a="dv" data-d="${d}">${d==="c"?"➕ Crear club":dvf(d)}</button>`;
-  const INF={1:"Bajan los 3 últimos de Primera.",2:"Los 2 primeros suben directos y del 3º al 6º juegan el play-off. Bajan los 4 últimos a 1ª RFEF.",4:"1ª RFEF: suben los 4 primeros a Segunda; bajan los 4 últimos a 2ª RFEF. Plantillas inventadas.",5:"2ª RFEF: suben los 4 primeros a 1ª RFEF; bajan los 4 últimos a 3ª RFEF. Plantillas inventadas.",6:"3ª RFEF (grupo canario): suben los 4 primeros; los 4 últimos desaparecen de la pirámide y tu carrera termina. Plantillas inventadas."};
-  $("tsel").innerHTML=`<div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">${t(6)}${t(5)}${t(4)}${t(2)}${t(1)}${t("c")}</div>`+(INF[SELD]?`<div class="m" style="font-size:11px;margin-bottom:6px">${INF[SELD]}</div>`:"");
+  const INF={1:"Bajan los 3 últimos de Primera.",2:"Los 2 primeros suben directos y del 3º al 6º juegan el play-off. Bajan los 4 últimos a 1ª RFEF.",4:"1ª RFEF Grupo 1 (Noroeste): suben los 2 primeros a Segunda; bajan los 4 últimos a 2ª RFEF. Plantillas inventadas.",7:"1ª RFEF Grupo 2 (Sur y Este): suben los 2 primeros a Segunda; bajan los 4 últimos a 2ª RFEF. Plantillas inventadas.",5:"2ª RFEF Grupo I (Norte): el campeón y los mejores segundos suben a 1ª RFEF; los peores últimos bajan a 3ª. Plantillas inventadas.",8:"2ª RFEF Grupo II (Noreste). Ascenso: campeón y mejores segundos.",9:"2ª RFEF Grupo III (Levante y Baleares). Ascenso: campeón y mejores segundos.",10:"2ª RFEF Grupo IV (Sur y Canarias). Ascenso: campeón y mejores segundos.",11:"2ª RFEF Grupo V (Centro). Ascenso: campeón y mejores segundos.",6:"3ª RFEF (grupo canario): suben los 4 primeros; los 4 últimos desaparecen de la pirámide y tu carrera termina. Plantillas inventadas."};
+  $("tsel").innerHTML=`<div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">${t(6)}${t(5)}${t(8)}${t(9)}${t(10)}${t(11)}${t(4)}${t(7)}${t(2)}${t(1)}${t("c")}</div>`+(INF[SELD]?`<div class="m" style="font-size:11px;margin-bottom:6px">${INF[SELD]}</div>`:"");
   if(SELD==="c"){
     const opt=d=>DB.map((c,i)=>[c,i]).filter(([c])=>c[7]===d&&!FILD[c[0]]).map(([c,i])=>`<option value="${i}">${c[0]}</option>`).join("");
     $("tgrid").innerHTML=`<div class="card" style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px"><strong class="c">➕ Crea tu club</strong>
@@ -503,7 +547,7 @@ function start(idx,cust){
     const k=clubs[idx],o=k.ros.map(p=>p.o).sort((a,b)=>b-a).slice(0,11),base=Math.round(o.reduce((a,b)=>a+b,0)/11);
     k.n=cust.n;k.s=cust.s;k.col=cust.col;k.coach="Tú";k.ros=mkSquad(base);k.cash=k.div<4?Math.max(6*KV,k.cash):k.cash;k.custom=true;
   }
-  S={v:11,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
+  S={v:11,rfv:2,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
      ks:1,staff:[{id:id(),r:"2º Entrenador",n:"Carlos Mendoza",lv:1,w:+(.03*sxf(clubs[idx].div)).toFixed(3),b:"★☆☆"}],sty:{plan:0,mind:1,press:1},tix:1,tixm:{},mer:[{lv:1,t:1},{lv:0,t:1},{lv:0,t:1},{lv:0,t:1},{lv:0,t:1}],hype:.5,cm:0,awh:[],mo:-1,mktP:[],mktS:[],canLvl:1,youths:[],
      obras:initObras(clubs[idx]),tv:null,tvo:[],offers:[],kn:{},scouts:[{id:id(),n:`${pick(NOM)} ${pick(APE)}`,lv:1,task:null}],spool:[],acads:{},fx:[],conf:60,ss:newSS(),board:[],pre:null,pf:0,loans:[],reqMd:0,fwhy:"",obraAct:null,logs:[cust?`Nace ${cust.n}. Tienes 10 temporadas para llegar a lo más alto.`:"Bienvenido al club. Tienes 10 temporadas por delante."],hof:[],ev:[],cup:null,cl:null,clq:null,
      fix:[],ofix:[],oi:0,fed:FED.map(f=>({n:f[0],s:f[1],col:f[2],std:f[3]})),obj:1,fin:0,over:false,last:null};
@@ -1349,12 +1393,8 @@ function endSeason(){
   notes.push(`🎟️ Play-off: ${s1.txt} · ${s2.txt} · final ${fin.txt}.`);
   notes.push(`🔽 Bajan de Primera: ${down1.map(x=>x.n).join(", ")}.`);
   const mvl=[];promo.forEach(x=>mvl.push([x,1]));down1.forEach(x=>mvl.push([x,2]));
-  for(let k=1;k<PYR.length-1;k++){
-    const U=PYR[k],L=PYR[k+1];if(T[L].length<8)continue;
-    const dn=T[U].slice(-4),upL=T[L].filter(x=>!blk(x,U)).slice(0,4);
-    dn.forEach(x=>mvl.push([x,L]));upL.forEach(x=>mvl.push([x,U]));
-    if(d===U||d===L||(U===2&&d>=2&&d<=4))notes.push(`↕️ ${dvn(U)} ⇄ ${dvn(L)}: suben ${upL.map(x=>x.n).join(", ")}; bajan ${dn.map(x=>x.n).join(", ")}.`);
-  }
+  const rf=rfMoves(T,blk);rf.mv.forEach(m=>mvl.push(m));assignGroups(mvl);
+  rf.notes.forEach(([U,L,up,dn])=>{if(tier(d)===U||tier(d)===L)notes.push(`↕️ ${["1ª","2ª","1ª RFEF","2ª RFEF","3ª RFEF"][U]} ⇄ ${["1ª","2ª","1ª RFEF","2ª RFEF","3ª RFEF"][L]}: suben ${up.map(x=>x.n).join(", ")}; bajan ${dn.map(x=>x.n).join(", ")}.`);});
   /* (los ascensos de filiales ya excluyen los puestos de su primer equipo) */
   const out6=T[6].length>=8?T[6].slice(-4):[],me6=out6.some(x=>x.i===S.me);
   let mv="stay",fired=false;
@@ -1366,11 +1406,11 @@ function endSeason(){
   if(!fired&&S.conf<12&&!objOk){fired=true;mv="out";S.fwhy="board";}
   mvl.forEach(([x,t])=>{x.pres=+clamp(x.pres+(tier(t)<tier(x.div)?.03:-.03),.25,1.8).toFixed(2);x.div=t;});
   S.clubs.forEach(k=>{if(k.par==null||!k.div)return;const p=S.clubs[k.par];
-    while(tier(k.div)<=tier(p.div)){const i=PYR.indexOf(k.div);if(i<0||i>=PYR.length-1)break;const L=PYR[i+1],q=S.clubs.filter(z=>z.div===L&&z.par==null).sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc)))[0];if(!q)break;q.div=k.div;k.div=L;}});
+    while(tier(k.div)<=tier(p.div)){const Ti=tier(k.div)+1;if(Ti>4)break;const q=S.clubs.filter(z=>z.div>0&&tier(z.div)===Ti&&z.par==null).sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc)))[0];if(!q)break;const t0=q.div;q.div=k.div;k.div=t0;}});
   if(out6.length&&!me6){
     const used=new Set(S.clubs.map(k=>k.n)),sg=new Set(S.clubs.map(k=>k.s)),ins=[];
     out6.forEach(x=>{let n=RFX.find(z=>!used.has(z))||("UD Nuevo "+rnd(10,99));used.add(n);const dd=rfDef(n,6,sg);S.clubs[x.i]=mkRfClub(x.i,dd);ins.push(dd.n);});
-    if(d>=5)notes.push(`⬇️ Desaparecen de 3ª RFEF: ${out6.map(x=>x.n).join(", ")}. Entran ${ins.join(", ")}.`);
+    if(tier(d)>=3)notes.push(`⬇️ Desaparecen de 3ª RFEF: ${out6.map(x=>x.n).join(", ")}. Entran ${ins.join(", ")}.`);
   }
   if(me6)notes.push("⬇️ Tu club desciende a categoría regional y sale de la pirámide.");
   else if(fired)notes.push("🪓 La directiva te destituye: has perdido su confianza.");
@@ -2046,7 +2086,7 @@ function canView(v){
   const c=me(),up=S.canLvl*4;
   v.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong class="g">🌱 Cantera Nv.${S.canLvl}/5</strong><div><button type="button" data-a="scy">🔍 Ojeo (€2.4M)</button> <button type="button" data-a="upy" ${S.canLvl>=5?"disabled":""}>⬆️ Subir Nivel ${S.canLvl>=5?"(MÁX)":`(€${up}M)`}</button></div></div>
   <table style="margin-top:8px"><tr><th>Juvenil</th><th>Dem</th><th>Edad</th><th>MED</th><th>Pot</th><th></th></tr>${S.youths.map(y=>`<tr><td>${y.n}</td><td>${y.p}</td><td>${y.a}</td><td class="c">${y.o}</td><td class="g">${y.pot}</td><td style="white-space:nowrap">${yOk(y)?`<button type="button" class="p" data-a="ngs" data-kind="youth" data-p="${y.id}">1er equipo</button>`:`<span class="m">${yMin()} años</span>`}${filsOf().filter(f=>y.a>=minAge(f.div)).map(f=>` <button type="button" data-a="yfl" data-f="${f.i}" data-y="${y.id}">${f.s||"Fil"}</button>`).join("")}</td></tr>`).join("")||'<tr><td colspan="6" class="m">Sin juveniles. Haz un ojeo.</td></tr>'}</table>
-  <div style="font-size:10px;margin-top:8px" class="m">Los juveniles mejoran cada temporada hasta su potencial. Los juveniles están hasta los ${JMAX} años. Pueden subir al primer equipo desde los ${yMin()} años (${me().div===6?"3ª RFEF: 15":"16"}) o al filial, si lo tienes. Al cumplir ${JMAX+1} pasan al filial o salen.</div></div>`;
+  <div style="font-size:10px;margin-top:8px" class="m">Los juveniles mejoran cada temporada hasta su potencial. Los juveniles están hasta los ${JMAX} años. Pueden subir al primer equipo desde los ${yMin()} años (${tier(me().div)===4?"3ª RFEF: 15":"16"}) o al filial, si lo tienes. Al cumplir ${JMAX+1} pasan al filial o salen.</div></div>`;
 }
 function stadiumSVG(c){
   const o=S.obras,col=c.col||"#00f3ff",G=o.Gradas,B=S.obraAct&&S.obraAct.k;
@@ -2101,11 +2141,11 @@ function stdView(v,c){
 }
 function ligView(v){
   const d=LGV||me().div,ord=tableOrder(d),n=ord.length;
-  const zone=pos=>d===1?(pos>n-3?"#ef4444":""):d===2?(pos<=2?"#00ff87":pos<=6?"#facc15":pos>n-4?"#ef4444":""):(pos<=4?"#00ff87":pos>n-4?"#ef4444":"");
+  const TT=tier(d),zone=pos=>d===1?(pos>n-3?"#ef4444":""):d===2?(pos<=2?"#00ff87":pos<=6?"#facc15":pos>n-4?"#ef4444":""):TT===2?(pos<=2?"#00ff87":pos>n-4?"#ef4444":""):TT===3?(pos===1?"#00ff87":pos<=3?"#facc15":pos>n-1?"#ef4444":""):(pos<=4?"#00ff87":pos>n-4?"#ef4444":"");
   const sc=S.clubs.filter(k=>k.div===d).flatMap(k=>k.ros.filter(p=>p.g>0).map(p=>({n:p.n,s:k.s,g:p.g}))).sort((a,b)=>b.g-a.g).slice(0,6);
   v.innerHTML=`<div class="row"><div class="col"><div class="card"><div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">${PYR.map(x=>`<button type="button" class="${d===x?"p":""}" data-a="lg" data-d="${x}" style="font-size:11px">${dvn(x)}</button>`).join("")}</div><strong class="c">🏆 Clasificación T${Math.min(10,S.sea)}</strong><table><tr><th>#</th><th>Club</th><th>PJ</th><th>DG</th><th>PTS</th></tr>
    ${ord.map((c,i)=>`<tr style="${c.i===S.me?"background:rgba(0,243,255,.12);":""}"><td style="border-left:3px solid ${zone(i+1)||"transparent"}">${i+1}</td><td>${c.n}${c.par===S.me?" 🧒":""}</td><td>${c.pj}</td><td>${c.gf-c.gc}</td><td class="g">${c.pts}</td></tr>`).join("")}</table>
-   <div class="m" style="font-size:10px;margin-top:6px">${d===1?"🔴 descenso":d===2?"🟢 ascenso directo · 🟡 play-off · 🔴 descenso":"🟢 ascenso · 🔴 descenso"}</div></div></div>
+   <div class="m" style="font-size:10px;margin-top:6px">${d===1?"🔴 descenso":d===2?"🟢 ascenso directo · 🟡 play-off · 🔴 descenso":tier(d)===3?"🟢 campeón sube · 🟡 opta a subir como mejor segundo · 🔴 último puede descender":"🟢 ascenso · 🔴 descenso"}</div></div></div>
    <div class="col"><div class="card"><strong class="y">🏛️ Palmarés (10 Temp)</strong>${S.hof.length?S.hof.map(h=>`<div style="font-size:12px;padding:4px 0">T${h.s} (${dvn(h.d)}): 🏆 ${h.c} (Tú: ${h.p}º)${h.cup?`<br><span class="m">Copa: ${h.cup}${h.cl?` · UCL: ${h.cl}`:""}</span>`:""}</div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Aún no hay temporadas completas.</div>'}</div>
    <div class="card"><strong class="k">👟 Goleadores</strong>${sc.length?sc.map((p,i)=>`<div style="font-size:12px;padding:3px 0">${i+1}. ${p.n} <span class="m">(${p.s})</span> <b class="g">${p.g}</b></div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Sin goles todavía.</div>'}</div></div></div>`;
 }
@@ -2335,7 +2375,7 @@ function searchP(q){
 const FBN="Entrenador Fútbol Base";
 const regOf=k=>REG[k]?k:(Object.keys(REGC).find(r=>REGC[r].includes(k))||"EU");
 const acName=k=>REG[k]?REG[k].n+" (región)":fl(k)+" "+(CNM[k]||k);
-const JMAX=18,minAge=d=>d===6?15:16,yMin=()=>minAge(me().div),yOk=y=>y.a>=yMin();
+const JMAX=18,minAge=d=>tier(d)===4?15:16,yMin=()=>minAge(me().div),yOk=y=>y.a>=yMin();
 function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
 function acadYouth(k,l){
   if(S.youths.length>=16)return;
