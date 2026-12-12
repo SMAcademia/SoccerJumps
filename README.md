@@ -168,3 +168,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - 1ª RFEF: 17 clubes reales del Grupo 2 + filiales (Castilla, Villarreal B, Atlético Madrileño).
 - 2ª RFEF: Grupo IV real (Andalucía, Extremadura, Canarias) con Betis Deportivo, Sevilla Atlético, Las Palmas Atlético y Tenerife B como filiales.
 - 3ª RFEF Canarias: Grupo 12 real; UD Las Palmas C y CD Tenerife C dependientes. Un club puede tener varios filiales.
+
+### Fase 18 · Cantera
+- Juveniles entran con 14–16 años y están hasta los 18.
+- Suben al primer equipo desde los 16 años (15 en 3ª RFEF) o al filial (15 si el filial está en 3ª RFEF).
+- Al cumplir 19 pasan automáticamente al filial (si hay hueco) o salen de la cantera.

@@ -532,7 +532,7 @@ function addYouth(free){
   if(S.youths.length>=cap){if(!free)toast(`Cantera llena (${cap})`);return;}
   if(!free){if(c.cash<2.4)return toast("Falta presupuesto");c.cash=+(c.cash-2.4).toFixed(2);}
   const CA=S.obras.Cantera||0,o=rnd(58+S.canLvl*2+CA,66+S.canLvl*2+CA),bonus=Math.round(ef("Ojeador Cantera")*4);
-  S.youths.push({id:id(),nat:NATREQ[c.n]||pick(NATS),n:`${pick(NOM)} ${pick(APE)}`,p:pick(["POR","DEF","MED","DEL"]),a:rnd(15,17),o,pot:Math.min(94,rnd(o+10,82+S.canLvl*3+CA*2)+bonus)});
+  S.youths.push({id:id(),nat:NATREQ[c.n]||pick(NATS),n:`${pick(NOM)} ${pick(APE)}`,p:pick(["POR","DEF","MED","DEL"]),a:rnd(14,16),o,pot:Math.min(94,rnd(o+10,82+S.canLvl*3+CA*2)+bonus)});
   if(!free)render();
 }
 function fixAI(c){
@@ -1397,9 +1397,12 @@ function endSeason(){
   while(c.ros.length<MINS){const q=genP(pick(["DEF","MED","MED","DEL"]),70,76,19,26);c.ros.push(q);notes.push(`✍️ La plantilla quedó corta: se incorpora a ${q.n} (${q.p} ${q.o}) como agente libre.`);}
   /* cantera */
   const out=[];
-  S.youths.forEach(y=>{y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0));if(y.a>21){out.push(y.n);}});
-  S.youths=S.youths.filter(y=>y.a<=21);
-  if(out.length)notes.push(`🌱 Salen de la cantera por edad: ${out.join(", ")}.`);
+  S.youths.forEach(y=>{y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0));if(y.a>JMAX){out.push(y);}});
+  S.youths=S.youths.filter(y=>y.a<=JMAX);
+  if(out.length){const fl0=filsOf().sort((a,b)=>(b.div>0)-(a.div>0))[0],mv=[],gone=[];
+   out.forEach(y=>{if(fl0&&fl0.ros.length<26){const p=y2p(y);p.ct=mkCt(p);fl0.ros.push(p);mv.push(y.n);}else gone.push(y.n);});
+   if(mv.length)notes.push(`🧒 Pasan de juveniles al ${fl0.n}: ${mv.join(", ")}.`);
+   if(gone.length)notes.push(`🌱 Salen de la cantera al cumplir ${JMAX+1} años: ${gone.join(", ")}.`);}
   for(let k=0;k<S.canLvl;k++)addYouth(1);
   Object.entries(S.acads).forEach(([r,l])=>{for(let k=0;k<(l?1+(l>=3?1:0)+(l>=2&&has(FBN)?1:0):0);k++)acadYouth(r,l);});
   /* huecos de la plantilla: se rehace el XI */
@@ -1587,7 +1590,7 @@ const ngLog=t=>{NG.log.unshift(t);if(NG.log.length>5)NG.log.length=5;};
 function ngTerms(p,kind){
  if(kind==="renew"){const t=ct(p);return{...t};}
  const t=mkCt(p),m=mktSal(p);t.sal=+(m*(kind==="youth"?.8:.9)).toFixed(4);t.yrs=p.a<=21?4:p.a>=31?2:3;t.clause=Math.round((p.val||calcVal(p))*2.2);t.img=10;return t;}
-function ngStart(kind,pid,fixK){
+function ngStart(kind,pid,fixK){if(arguments[0]==="youth"){const y=S.youths.find(x=>x.id===arguments[1]);if(y&&!yOk(y))return toast(`Debe tener ${yMin()} años para subir al primer equipo`);}
  const c=me();let p,k=null;
  if(kind==="renew")p=c.ros.find(x=>x.id===pid);
  else if(kind==="youth")p=S.youths.find(x=>x.id===pid);
@@ -2042,8 +2045,8 @@ function trnViewBase(v){
 function canView(v){
   const c=me(),up=S.canLvl*4;
   v.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong class="g">🌱 Cantera Nv.${S.canLvl}/5</strong><div><button type="button" data-a="scy">🔍 Ojeo (€2.4M)</button> <button type="button" data-a="upy" ${S.canLvl>=5?"disabled":""}>⬆️ Subir Nivel ${S.canLvl>=5?"(MÁX)":`(€${up}M)`}</button></div></div>
-  <table style="margin-top:8px"><tr><th>Juvenil</th><th>Dem</th><th>Edad</th><th>MED</th><th>Pot</th><th></th></tr>${S.youths.map(y=>`<tr><td>${y.n}</td><td>${y.p}</td><td>${y.a}</td><td class="c">${y.o}</td><td class="g">${y.pot}</td><td><button type="button" class="p" data-a="ngs" data-kind="youth" data-p="${y.id}">Subir</button></td></tr>`).join("")||'<tr><td colspan="6" class="m">Sin juveniles. Haz un ojeo.</td></tr>'}</table>
-  <div style="font-size:10px;margin-top:8px" class="m">Los juveniles mejoran cada temporada hasta su potencial. A los 22 años salen de la cantera si no los subes al primer equipo.</div></div>`;
+  <table style="margin-top:8px"><tr><th>Juvenil</th><th>Dem</th><th>Edad</th><th>MED</th><th>Pot</th><th></th></tr>${S.youths.map(y=>`<tr><td>${y.n}</td><td>${y.p}</td><td>${y.a}</td><td class="c">${y.o}</td><td class="g">${y.pot}</td><td style="white-space:nowrap">${yOk(y)?`<button type="button" class="p" data-a="ngs" data-kind="youth" data-p="${y.id}">1er equipo</button>`:`<span class="m">${yMin()} años</span>`}${filsOf().filter(f=>y.a>=minAge(f.div)).map(f=>` <button type="button" data-a="yfl" data-f="${f.i}" data-y="${y.id}">${f.s||"Fil"}</button>`).join("")}</td></tr>`).join("")||'<tr><td colspan="6" class="m">Sin juveniles. Haz un ojeo.</td></tr>'}</table>
+  <div style="font-size:10px;margin-top:8px" class="m">Los juveniles mejoran cada temporada hasta su potencial. Los juveniles están hasta los ${JMAX} años. Pueden subir al primer equipo desde los ${yMin()} años (${me().div===6?"3ª RFEF: 15":"16"}) o al filial, si lo tienes. Al cumplir ${JMAX+1} pasan al filial o salen.</div></div>`;
 }
 function stadiumSVG(c){
   const o=S.obras,col=c.col||"#00f3ff",G=o.Gradas,B=S.obraAct&&S.obraAct.k;
@@ -2332,12 +2335,14 @@ function searchP(q){
 const FBN="Entrenador Fútbol Base";
 const regOf=k=>REG[k]?k:(Object.keys(REGC).find(r=>REGC[r].includes(k))||"EU");
 const acName=k=>REG[k]?REG[k].n+" (región)":fl(k)+" "+(CNM[k]||k);
+const JMAX=18,minAge=d=>d===6?15:16,yMin=()=>minAge(me().div),yOk=y=>y.a>=yMin();
+function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
 function acadYouth(k,l){
   if(S.youths.length>=16)return;
   const fb=has(FBN);if(!fb&&Math.random()<.4)return;
   const reg=regOf(k),R=REG[reg],nat=REG[k]?pick(R.nats):k,pool=NNM[k];
   const fn=pool?pool[0]:R.fn,ln=pool?pool[1]:R.ln,o=rnd(55+l*2,63+l*3),bon=fb?Math.round(ef(FBN)*3):-3;
-  S.youths.push({id:id(),nat,n:`${pick(fn)} ${pick(ln)}`,p:pick(["POR","DEF","MED","MED","DEL"]),a:rnd(15,17),o,pot:Math.max(o+4,Math.min(94,rnd(o+12,80+l*4)+bon)),ac:k});
+  S.youths.push({id:id(),nat,n:`${pick(fn)} ${pick(ln)}`,p:pick(["POR","DEF","MED","MED","DEL"]),a:rnd(14,16),o,pot:Math.max(o+4,Math.min(94,rnd(o+12,80+l*4)+bon)),ac:k});
 }
 function healthTick(c){
   c.ros.forEach(p=>{
@@ -2664,6 +2669,8 @@ const ACT={
  fdn:d=>{const c=me(),f=S.clubs[+d.f];if(!f||f.par!==S.me)return;const p=c.ros.find(x=>x.id===d.p);if(!p||p.loan)return;if(c.ros.length<=MINS)return toast("Plantilla mínima");
    if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1)return toast("Necesitas al menos un portero");
    c.ros=c.ros.filter(x=>x.id!==p.id);if(S.slots.some(s=>s.pid===p.id))S.slots=autoSlots(c,S.form,true);f.ros.push(p);log(`🧒 ${p.n} baja al filial.`);toast(`${p.n} baja al filial`);save();render();},
+ yfl:d=>{const f=S.clubs[+d.f],y=S.youths.find(x=>x.id===d.y);if(!f||f.par!==S.me||!y)return;if(y.a<minAge(f.div))return toast(`Debe tener ${minAge(f.div)} años`);if(f.ros.length>=26)return toast("Filial completo");
+   const p=y2p(y);p.ct=mkCt(p);f.ros.push(p);S.youths=S.youths.filter(x=>x.id!==y.id);log(`🧒 ${p.n} (${p.a}) asciende de juveniles al ${f.n}.`);toast(`${p.n} sube al ${f.n}`);save();render();},
  acr:d=>{AC.r=d.r;render();},
  acs:d=>{AC.c=d.c;render();},
  trt:d=>{
@@ -2684,7 +2691,7 @@ const ACT={
  scy:()=>addYouth(0),
  upy:()=>{const c=me(),cost=S.canLvl*4;if(S.canLvl>=5)return;if(c.cash<cost)return toast("Falta presupuesto");c.cash=+(c.cash-cost).toFixed(2);S.canLvl++;toast(`Cantera Nv.${S.canLvl}`);save();render();},
  pry:d=>{
-   const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y)return;
+   const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y)return;if(!yOk(y))return toast(`Debe tener ${yMin()} años`);
    if(c.ros.length>=MAXS)return toast("Plantilla completa");
    const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fm=0;p.val=calcVal(p);p.ct=mkCt(p);p.mor=72;p.fo=1;
    c.ros.push(p);S.youths=S.youths.filter(x=>x.id!==y.id);S.ss.prom++;S.ss.nats.push(y.nat||"ESP");log(`🌱 ${p.n} (${p.a}) asciende al primer equipo.`);save();render();
