@@ -603,17 +603,19 @@ function newMatch(hi,ai){
     return{c,isMe,eo:isMe?0:(S.clq&&S.clq.includes(ci)?rnd(76,93):rnd(84,98)),slots:(isMe?S.slots:autoSlots(c,"4-3-3",true)).map(s=>({...s})),form:(isMe?1:(c.sf||1))*(1+(()=>{let f=(Math.random()-.5)*.08;if(isMe&&f<0)f*=1-.35*ef("Psicólogo");return f;})()),gl:0,subs:3,played:new Set((isMe?S.slots:[]).map(s=>s.pid)),yc:{},mo:{},mi:{},cd:[],st0:new Set((isMe?S.slots:[]).map(s=>s.pid))};};
   const h=mk(hi),a=mk(ai);
   if(h.isMe)h.att=attend(h.c,S.tix,a.c);
-  return{min:0,end:90+rnd(1,4),h,a,ev:[],goals:[],done:false,ball:{x:.5,y:.5,tx:.5,ty:.5},flash:0,half:false,paused:false};
+  const nS=()=>({sh:0,sot:0,L:0,C:0,R:0,fl:0});
+  return{min:0,end:90+rnd(1,4),h,a,ev:[],goals:[],st:{h:nS(),a:nS()},ps:{},pos:0,done:false,ball:{x:.5,y:.5,tx:.5,ty:.5},flash:0,half:false,paused:false};
 }
 const stat=(m,sd)=>{const t=m[sd],ot=m[sd==="h"?"a":"h"];return calc(t.c,t.slots,{min:m.min,me:t.isMe,home:sd==="h",form:t.form,eo:t.eo,att:t.att,mu:t.isMe?muOf(S.sty.plan,cst(ot.c)):0,late:(t.isMe&&m.min>=70&&t.gl<ot.gl)?.02*ef("Psicólogo"):0});};
 function nm(t,pid){return t.c.ros.find(x=>x.id===pid).n;}
 function step(m){
   m.min++;const ev=[];
-  const H=stat(m,"h"),A=stat(m,"a"),ph=.5+(H.M/(H.M+A.M)-.5)*.72;
+  const H=stat(m,"h"),A=stat(m,"a"),ph=.5+(H.M/(H.M+A.M)-.5)*.72;m.pos=(m.pos||0)+ph;
   for(const[sd,T,O,pp]of[["h",H,A,ph],["a",A,H,1-ph]]){
     const t=m[sd],ot=m[sd==="h"?"a":"h"];
     const ld=t.gl-ot.gl,dmp=ld>=2?[.72,.35,.12,.06][Math.min(3,ld-2)]:ld<=-2?Math.min(1.25,1+.06*(-ld-1)):1;
     if(Math.random()<.068*2*pp*dmp*((t.gl+ot.gl)>=7?.35:(t.gl+ot.gl)>=5?.7:1))chance(m,sd,t,ot,T,O,ev);
+    if(Math.random()<.125)m.st[sd].fl++;
     /* tarjetas */
     if(Math.random()<.011){
       const cand=t.slots.filter(s=>!s.out&&ROLES[s.r].g!=="POR");const s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
@@ -652,17 +654,21 @@ function chance(m,sd,t,ot,T,O,ev){
   const spk=s=>{const p=t.c.ros.find(x=>x.id===s.pid);return p.at?p.at[sp]:p.o;};
   const sh=sp?[...att].sort((a,b)=>spk(b)-spk(a))[0]:wpick(att,s=>ROLES[s.r].a*t.c.ros.find(x=>x.id===s.pid).o+.01);
   const shP=t.c.ros.find(x=>x.id===sh.pid);
+  const psO=pid=>m.ps[pid]=m.ps[pid]||{sh:0,sot:0,g:0,a:0,sv:0},S1=m.st[sd],P1=psO(shP.id),gkS=ot.slots.find(s=>ROLES[s.r].g==="POR"&&!s.out);
+  {const fx=((FORMS[t.isMe?S.form:"4-3-3"]||[])[t.slots.indexOf(sh)]||[50])[0],sd2=Math.random()<.3?pick(["L","C","R"]):(fx<36?"L":fx>64?"R":"C");S1.sh++;S1[sd2]++;P1.sh++;}
   m.ball.tx=sd==="h"?.93:.07;m.ball.ty=.5+(Math.random()-.5)*.2;
   const pg=sp?(sp==="pen"?clamp(.74+(spk(sh)-70)*.005-(O.G-76)*.004,.45,.93):clamp(.07+(spk(sh)-70)*.004-(O.G-76)*.002,.02,.25)):clamp(.2*Math.exp(((T.A-O.D)/KSC-(O.G-GK0(ot.c.div))/60)*.62),.03,.5);
   const gkN=nm(ot,ot.slots.find(s=>ROLES[s.r].g==="POR"&&!s.out)?.pid||ot.slots[0].pid);
   if(Math.random()<pg){
+    S1.sot++;P1.sot++;P1.g++;
     t.gl++;if(m.pre){}else if(m.x)shP.cg=(shP.cg||0)+1;else shP.g++;
     let as="",aid=null;
-    if(Math.random()<.65){const c2=t.slots.filter(s=>!s.out&&s.pid!==sh.pid&&ROLES[s.r].g!=="POR");const a=wpick(c2,s=>ROLES[s.r].m*t.c.ros.find(x=>x.id===s.pid).o);as=` (asistencia de ${nm(t,a.pid)})`;aid=a.pid;if(!m.pre){const ap=t.c.ros.find(x=>x.id===aid);ap.as=(ap.as||0)+1;}}
+    if(Math.random()<.65){const c2=t.slots.filter(s=>!s.out&&s.pid!==sh.pid&&ROLES[s.r].g!=="POR");const a=wpick(c2,s=>ROLES[s.r].m*t.c.ros.find(x=>x.id===s.pid).o);as=` (asistencia de ${nm(t,a.pid)})`;aid=a.pid;psO(aid).a++;if(!m.pre){const ap=t.c.ros.find(x=>x.id===aid);ap.as=(ap.as||0)+1;}}
     m.goals.push({min:m.min,sd,n:shP.n,pid:shP.id,as:aid});m.flash=45;
     ev.push({t:"g",min:m.min,sd,tx:`⚽ ¡GOOOL de ${t.c.s}! ${shP.n}${sp==="pen"?" (penalti)":sp==="fal"?" (falta)":""}${as}. ${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s}`});
   }else{
     const r=Math.random();
+    if(sp||r<.5){S1.sot++;P1.sot++;if(gkS)psO(gkS.pid).sv++;}
     const tx=sp?`🧤 ${gkN} detiene ${sp==="pen"?"el penalti":"la falta"} de ${shP.n}.`:r<.5?`🧤 ${gkN} para el disparo de ${shP.n}.`:r<.8?`💨 ${shP.n} se va fuera por poco.`:r<.9?`🧱 Poste de ${shP.n}.`:`🛡 Bloqueo defensivo ante ${shP.n}.`;
     ev.push({t:"c",min:m.min,sd,tx});
   }
@@ -1521,8 +1527,46 @@ function runTimer(){clearInterval(TMR);TMR=setInterval(tick,TICK[SPD]);}
 function tick(){
   if(!M||M.paused)return;
   const ev=step(M);paintMatch(ev);
-  if(M.done){clearInterval(TMR);$("bend").classList.remove("hide");$("bpp").disabled=true;$("bsp").disabled=true;$("bsb").disabled=true;}
+  if(M.done){clearInterval(TMR);$("bend").classList.remove("hide");$("bpp").disabled=true;$("bsp").disabled=true;$("bsb").disabled=true;MSV="res";setTimeout(()=>{if(M&&M.done&&$("bend"))showMatchStats();},M.skip?0:1400);}
   else if(!M.skip&&ev.some(e=>e.t==="h")){M.paused=true;$("bpp").textContent="▶ Segunda parte";}
+}
+let MSV="res";
+function matchStats(m){
+  if(m.fs)return m.fs;
+  const out={t:{}};let best=null;
+  ["h","a"].forEach(sd=>{const t=m[sd],ot=m[sd==="h"?"a":"h"],S0=m.st[sd];
+    const yc=t.cd.filter(x=>x[1]==="y").length,rc=t.cd.filter(x=>x[1]==="r").length;
+    const rows=[...new Set([...t.played,...t.slots.map(x=>x.pid),...Object.keys(t.mi).map(Number)])].map(pid=>{const p=t.c.ros.find(x=>x.id===pid);if(!p)return null;
+      const st0=!(pid in t.mi),a0=st0?0:t.mi[pid],b0=t.mo[pid]!=null?t.mo[pid]:m.end,mn=Math.max(0,b0-a0),ps=m.ps[pid]||{sh:0,sot:0,g:0,a:0,sv:0};
+      const cy=t.cd.filter(x=>x[0]===pid&&x[1]==="y").length,cr=t.cd.filter(x=>x[0]===pid&&x[1]==="r").length;
+      const def=p.p==="POR"||p.p==="DEF",res=t.gl>ot.gl?.35:t.gl<ot.gl?-.25:0,cs=ot.gl===0?(def?.6:.15):(ot.gl>=3&&def?-.4:0);
+      let r=6+res+cs+ps.g*1.1+ps.a*.7+ps.sot*.12-(ps.sh-ps.sot)*.04+ps.sv*.4-cy*.3-cr*1.5-(mn<30?(30-mn)*.02:0)+(Math.random()*.7-.35);
+      r=+Math.max(3,Math.min(10,r)).toFixed(1);
+      const row={p,pid,mn,...ps,cy,cr,r,st:st0,sd};if(!best||r>best.r||(r===best.r&&row.g>best.g))best=row;return row;}).filter(Boolean);
+    const go={POR:0,DEF:1,MED:2,DEL:3};
+    rows.sort((x,y)=>(y.st-x.st)||(go[x.p.p]-go[y.p.p])||(y.r-x.r));
+    out.t[sd]={sh:S0.sh,sot:S0.sot,L:S0.L,C:S0.C,R:S0.R,fl:Math.max(S0.fl,yc+rc),yc,rc,sb:Object.keys(t.mi).length,rows};});
+  const tp=Math.max(1,m.min);out.ph=Math.round(100*m.pos/tp);out.mvp=best;m.fs=out;return out;
+}
+function showMatchStats(){
+  const m=M;if(!m||!m.done)return;const F=matchStats(m),h=m.h.c,a=m.a.c,H=F.t.h,A=F.t.a;
+  const row=(lb,x,y,pc)=>{const tot=(x+y)||1,px=pc?x:Math.round(100*x/tot);return`<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b class="c">${x}${pc?"%":""}</b><span class="m" style="font-size:11px">${lb}</span><b class="k">${y}${pc?"%":""}</b></div><div style="display:flex;height:5px;border-radius:3px;overflow:hidden;background:#1e293b"><i style="width:${px}%;background:#00f3ff"></i><i style="width:${100-px}%;background:#ff3860"></i></div></div>`;};
+  const tab=(k,t)=>`<button type="button" class="${MSV===k?"p":""}" data-a="mst" data-v="${k}" style="flex:1;font-size:12px">${t}</button>`;
+  let body="";
+  if(MSV==="res"){
+    const mv=F.mvp;
+    body=`${mv?`<div class="card" style="text-align:center;border-color:#facc15"><div class="y" style="font-size:11px">⭐ MVP DEL PARTIDO</div><div style="margin:4px 0">${crest(mv.sd==="h"?h:a,34)}</div><strong>${mv.p.n}</strong> <span class="m" style="font-size:11px">· ${mv.p.p} · ${(mv.sd==="h"?h:a).n}</span><div style="font-size:12px;margin-top:3px"><b class="y">${mv.r.toFixed(1)}</b>${mv.g?` · ⚽ ${mv.g}`:""}${mv.a?` · 🅰️ ${mv.a}`:""}${mv.sv?` · 🧤 ${mv.sv}`:""}</div></div>`:""}
+    ${row("Posesión",F.ph,100-F.ph,1)}${row("Tiros",H.sh,A.sh)}${row("Tiros a puerta",H.sot,A.sot)}${row("Ataques por la izquierda",H.L,A.L)}${row("Ataques por el centro",H.C,A.C)}${row("Ataques por la derecha",H.R,A.R)}${row("Faltas",H.fl,A.fl)}${row("Tarjetas amarillas",H.yc,A.yc)}${row("Tarjetas rojas",H.rc,A.rc)}${row("Cambios",H.sb,A.sb)}`;
+  }else{
+    const T=MSV==="h"?H:A,cl=MSV==="h"?h:a;
+    body=`<div style="overflow-x:auto"><table style="font-size:11px"><tr><th>Jugador</th><th>Min</th><th>⚽</th><th>🅰️</th><th>Tiros</th><th>Puerta</th><th>🧤</th><th>Nota</th></tr>${T.rows.map(r=>`<tr${F.mvp&&F.mvp.pid===r.pid?' style="background:rgba(250,204,21,.12)"':""}><td style="white-space:nowrap">${r.st?"":"↪ "}${r.p.n.split(" ").slice(-1)[0]} <span class="m">${r.p.p}</span>${r.cy?" 🟨":""}${r.cr?" 🟥":""}</td><td>${r.mn}'</td><td>${r.g||"·"}</td><td>${r.a||"·"}</td><td>${r.sh||"·"}</td><td>${r.sot||"·"}</td><td>${r.p.p==="POR"?r.sv:"·"}</td><td><b class="${r.r>=7.5?"g":r.r<5.5?"k":"y"}">${r.r.toFixed(1)}</b></td></tr>`).join("")}</table></div>`;
+  }
+  $("mod").innerHTML=`<div class="mcard"><div style="text-align:center" class="y"><small>${(m.x||m.pre)?(m.x||m.pre).label+" · ":""}Final</small></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:center"><div style="flex:1">${crest(h,40)}<br><strong class="c" style="font-size:12px">${h.n}</strong></div><div class="sc">${m.h.gl} - ${m.a.gl}</div><div style="flex:1">${crest(a,40)}<br><strong class="k" style="font-size:12px">${a.n}</strong></div></div>
+   <div style="display:flex;gap:6px;margin:10px 0">${tab("res","📊 Resumen")}${tab("h","🏠 "+h.s)}${tab("a","✈️ "+a.s)}</div>
+   <div style="max-height:56vh;overflow:auto">${body}</div>
+   <button type="button" class="p" data-a="mend" style="width:100%;margin-top:10px">Continuar</button></div>`;
+  $("mod").classList.remove("hide");
 }
 function paintMatch(ev){
   const mn=M.min>90?`90+${M.min-90}`:M.min;
@@ -2803,6 +2847,7 @@ const ACT={
  mk:()=>{if(!M)return;M.skip=true;M.paused=false;SPD=3;runTimer();$("bpp").textContent="⏸ Pausa";},
  msub:subPanel,
  mdo:doUserSub,
+ mst:d=>{MSV=d.v;showMatchStats();},
  mend:finishMatch
 };
 document.addEventListener("click",e=>{
