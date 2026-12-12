@@ -140,3 +140,6 @@ Agente del club y futbolista usan ilustraciones propias incrustadas en el HTML (
 
 ### Avatares por nacionalidad
 Hay 6 agentes y 6 futbolistas ilustrados. El jugador sale según su nacionalidad (África, Latinoamérica, Mediterráneo, norte de Europa, Asia) y el agente del club según su procedencia; tu agente es siempre el mismo. Las caras con sonrisa abierta redibujan la boca al cambiar de expresión.
+
+### Avatar de entrenador
+Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 con traje y 10 casual) y vista previa de expresiones. Se puede cambiar después desde Oficina → 🧑‍💼 Mi entrenador. El avatar elegido se guarda en la partida y el agente o jugador rival nunca repite el tuyo.
