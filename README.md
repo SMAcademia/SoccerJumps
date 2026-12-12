@@ -211,3 +211,6 @@ Negociaciones: los botones − y + cambian la cantidad con un paso según su mag
 Negociaciones: al tocar la cantidad (subrayada) se puede escribir el valor exacto (acepta coma decimal); se ajusta a los límites de cada campo.
 
 Oficina: la tarjeta Directiva y la de Objetivos se unifican en una sola, con cuadrícula de dos columnas (clasificación destacada, fichaje, cantera, gasto, ingresos, expansión) y el último balance en mosaico.
+
+## Fase 25 — Palmarés personal
+Nueva pestaña 🏆 Palmarés con dos vistas: Temporada actual (clasificación, puntos, liga, Copa, Europa, goleador, asistente, portería, objetivos) e Histórico (trofeos, trayectoria total y lista de temporadas con puesto, registro, Copa, Europa, ascensos/descensos y premios).
