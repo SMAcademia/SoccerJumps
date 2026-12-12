@@ -198,3 +198,6 @@ Cambios: máximo 5 por partido en 3 ventanas (el descanso no cuenta; varios camb
 
 ## Fase 23 — Comité de Disciplina
 Roja directa: el comité decide 2 o más partidos según la acción (entrada violenta 2, juego peligroso 2, insultos 3, agresión 4-5). Doble amarilla: 1 partido. Acumulación de amarillas: 5 en liga y 2 en Copa/Europa (1 partido). Las sanciones de liga y de Copa/Europa son independientes y se cumplen en su competición. Se muestran en la pantalla de estadísticas y en el registro.
+
+## Fase 24 — Ruedas de prensa
+Tras cada partido oficial, en la pantalla de estadísticas hay un botón 🎤 Rueda de prensa: 3 preguntas según resultado, MVP, expulsados, peor jugador y líneas, con 3 respuestas predefinidas. Afectan a la moral de toda la plantilla, de una línea (portería, defensa, medio, ataque) o de jugadores concretos, y a veces a la directiva o la afición. Se muestra un resumen de efectos.
