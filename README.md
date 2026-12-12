@@ -187,4 +187,4 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 ### Fase 21 · Escudos originales y estadios por categoría
 - Escudos generados por código (8 formas, 8 patrones y 4 adornos según el club, con sus colores y siglas). Son originales, no copian escudos reales. Aparecen en la cabecera, la tabla, el partido y el estadio.
 - Estadios: Segunda y Primera empiezan con instalaciones profesionales; 1ª–3ª RFEF con instalaciones más modestas (césped artificial o natural según el club, iluminación básica).
-- Cada categoría exige unas instalaciones mínimas; al ascender se hacen obras obligatorias que se descuentan de la caja. Las partidas antiguas se ajustan al mínimo de su categoría.
+- Cada categoría exige unas instalaciones mínimas; para ascender hay que cumplir los requisitos de la categoría superior: las obras no son automáticas y, si al acabar la temporada no se cumplen, el club cede su plaza de ascenso (sube el siguiente). Las partidas antiguas se ajustan al mínimo de su categoría.

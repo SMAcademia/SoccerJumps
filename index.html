@@ -357,9 +357,9 @@ function initObras(c){const o=initObras0(c),t=tier(c.div),r=OBREQ[t]||{};Object.
  if(t>=2){let h=0;for(const ch of c.n)h=(h*31+ch.charCodeAt(0))>>>0;const nat=(h%100)<(t===2?55:t===3?35:20);o.Cesped=Math.max(r.Cesped||1,nat?2:1);if(t>=3){o.Gradas=1;o.Luces=1;o.VIP=Math.min(o.VIP,1);}}
  return o;}
 function obMig(s){if(!s||s.obv===2||!s.obras||!s.clubs||!s.clubs[s.me])return s;const r=OBREQ[tier(s.clubs[s.me].div)]||{};Object.keys(r).forEach(k=>{s.obras[k]=Math.max(s.obras[k]||0,r[k]);});s.obv=2;return s;}
-function obligate(c,notes){const r=OBREQ[tier(c.div)]||{},ms=[];let cost=0;
- Object.entries(r).forEach(([k,lv])=>{const cur=S.obras[k]||0;if(cur<lv){for(let l=cur;l<lv;l++)cost+=obCost(k,l)*.16;S.obras[k]=lv;ms.push(`${OBNM[k]||k} Nv.${lv}`);}});
- if(ms.length){cost=+cost.toFixed(1);c.cash=+(c.cash-cost).toFixed(2);notes.push(`🏗️ La nueva categoría exige adecuar el estadio: ${ms.join(", ")}. Obras obligatorias: €${cost}M.`);log(`🏗️ Obras obligatorias por el ascenso (€${cost}M).`);}}
+const obNeed=to=>Object.entries(OBREQ[tier(to)]||{}).filter(([k,lv])=>(S.obras[k]||0)<lv);
+const obTxt=a=>a.map(([k,lv])=>`${OBNM[k]||k} Nv.${lv}`).join(", ");
+const upZone=d=>({0:0,1:6,2:2,3:1,4:4})[tier(d)]||0,upDiv=d=>TIERS[Math.max(0,tier(d)-1)][0];
 function initObras0(c){const p=c.pres;return{Gradas:p>=1.4?3:p>=1.1?2:1,Luces:p>=1.2?2:1,VIP:p>=1.25?2:1,Cesped:p>=1.15?2:1,
  Aparca:p>=1.45?3:p>=1.2?2:p>=.95?1:0,Fanzone:p>=1.3?2:p>=1.1?1:0,PMR:p>=1.4?2:p>=1.15?1:0,Gimnasio:p>=1.35?2:p>=1.0?1:0,Cantera:p>=1.3?2:p>=1.05?1:0,Residencia:p>=1.3?1:0};}
 const NOM=["Hugo","Martín","Lucas","Leo","Pablo","Álvaro","Adrián","Enzo","Diego","Iker","Yeray","Ayoze","Dani","Marc","Nacho","Rubén","Aitor","Jonay","Samu","Borja"];
@@ -1413,7 +1413,8 @@ function endSeason(){
   if(S.cl&&S.cl.champ!==null)notes.push(`⭐ Champions League: campeón ${cn(S.cl.champ)}.`);
   if(S.el&&S.el.champ!==null)notes.push(`🟠 Europa League: campeón ${cn(S.el.champ)}.`);
   S.clq=t1.slice(0,4).map(x=>x.i);S.elq=t1.slice(4,6).map(x=>x.i);
-  const blk=(x,to)=>x.par!=null&&tier(to)<=tier(S.clubs[x.par].div);
+  const blk=(x,to)=>(x.par!=null&&tier(to)<=tier(S.clubs[x.par].div))||(x.i===S.me&&obNeed(to).length>0);
+  {const rk=T[d]?T[d].findIndex(x=>x.i===S.me)+1:0,nd=obNeed(upDiv(d));if(tier(d)>=1&&rk>0&&rk<=upZone(d)&&nd.length&&!(tier(d)===3&&rk>1))notes.push(`🏗️ Tu estadio no cumple los requisitos de ${dvf(upDiv(d))} (${obTxt(nd)}): tu club cede su plaza de ascenso.`);}
   const t2e=t2.filter(x=>!blk(x,1)),up=t2e.slice(0,2),po=t2e.slice(2,6),down1=t1.slice(-3);
   filsOf().filter(k=>k.div>0).forEach(myF=>{const fo=T[myF.div];notes.push(`🧒 ${myF.n}: ${fo.findIndex(x=>x.i===myF.i)+1}º en ${dvn(myF.div)}.`);});
   const s1=poMatch(po[0],po[3]),s2=poMatch(po[1],po[2]),fin=poMatch(s1.w,s2.w);
@@ -1434,7 +1435,6 @@ function endSeason(){
   if(mv==="down"){notes.push(`🔽 Tu club desciende a ${dvf(to)}.`);log(`🔽 Descenso a ${dvf(to)}.`);}
   if(!fired&&S.conf<12&&!objOk){fired=true;mv="out";S.fwhy="board";}
   mvl.forEach(([x,t])=>{x.pres=+clamp(x.pres+(tier(t)<tier(x.div)?.03:-.03),.25,1.8).toFixed(2);x.div=t;});
-  if(mv==="up"&&!fired)obligate(c,notes);
   S.clubs.forEach(k=>{if(k.par==null||!k.div)return;const p=S.clubs[k.par];
     while(tier(k.div)<=tier(p.div)){const Ti=tier(k.div)+1;if(Ti>4)break;const q=S.clubs.filter(z=>z.div>0&&tier(z.div)===Ti&&z.par==null).sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc)))[0];if(!q)break;const t0=q.div;q.div=k.div;k.div=t0;}});
   if(out6.length&&!me6){
@@ -2026,6 +2026,7 @@ function inboxMsgs(){
   if(NATREQ[c.n])m.push({id:"nat",ic:"🛡️",from:"Directiva",sub:`${c.n} solo admite jugadores ${NATREQ[c.n]}`,pv:"Norma del club",u:false,body:"Por política del club, solo puedes fichar jugadores de esa nacionalidad.",ac:""});
   m.push({id:"win",ic:"🔁",from:"Secretario técnico",sub:"Mercado de fichajes",pv:winTxt().replace(/<[^>]+>/g,"").slice(0,60),u:false,body:winTxt(),ac:`<button type="button" data-a="go" data-t="mkt">Ir a Mercado</button>`});
   if(c.cash<4)m.push({id:"cash",ic:"💰",from:"Director financiero",sub:"Caja baja",pv:`€${c.cash.toFixed(1)}M`,u:true,body:"Sube juveniles de La Cantera o amplía Palcos VIP para equilibrar las cuentas.",ac:`<button type="button" data-a="go" data-t="std">Ir a Estadio</button>`});
+  {const nd=obNeed(upDiv(c.div)),rk=tableOrder().findIndex(x=>x.i===S.me)+1;if(tier(c.div)>=1&&nd.length&&rk>0&&rk<=upZone(c.div)+2&&S.md>=NR()*.35)m.push({id:"obr",ic:"🏗️",from:"Federación",sub:`Requisitos de ${dvf(upDiv(c.div))}`,pv:obTxt(nd),u:true,body:"Estás en zona de ascenso, pero tu estadio no cumple lo exigido. Termina las obras antes de que acabe la temporada o tendrás que ceder tu plaza.",ac:`<button type="button" data-a="go" data-t="std">Ir a Estadio</button>`});}
   if(c.ros.length>=MAXS-1)m.push({id:"full",ic:"👥",from:"Secretario técnico",sub:"Plantilla casi llena",pv:`${c.ros.length}/${MAXS}`,u:false,body:"Vende a algún suplente para poder fichar.",ac:`<button type="button" data-a="go" data-t="mkt">Ir a Mercado</button>`});
   const nb=S.cal.br.find(b=>b>=S.md);if(nb&&nb-S.md<=1)m.push({id:"intl",ic:"🌍",from:"Federación",sub:`Parón de selecciones antes de la J${nb}`,pv:"Tus internacionales pueden perderse un partido",u:false,body:"Los jugadores convocados no estarán disponibles.",ac:""});
   return m;
@@ -2189,7 +2190,7 @@ function stdView(v,c){
   const o=S.obras,tot=Object.values(o).reduce((a,b)=>a+b,0);
   const tn=tot<=9?"Campo municipal":tot<=16?"Estadio modesto":tot<=24?"Estadio consolidado":tot<=32?"Gran estadio":"Coliseo";
   v.innerHTML=`<div class="row"><div class="col"><div class="card" style="text-align:center"><div>${crest(c,54)}</div><strong class="c">🏟️ ${c.std}</strong> <span class="y" style="font-size:11px">· ${tn}</span>
-   ${stadiumSVG(c)}${S.obraAct?`<div style="font-size:11px;margin-top:6px" class="y">${S.obraAct.k}: faltan ${S.obraAct.left} jornada(s)</div>`:""}</div></div>
+   ${stadiumSVG(c)}${S.obraAct?`<div style="font-size:11px;margin-top:6px" class="y">${S.obraAct.k}: faltan ${S.obraAct.left} jornada(s)</div>`:""}</div>${tier(c.div)>=1?`<div class="card" style="margin-top:8px"><strong class="y">📋 Requisitos para ascender a ${dvf(upDiv(c.div))}</strong><div style="font-size:12px;margin-top:6px">${Object.entries(OBREQ[tier(upDiv(c.div))]||{}).map(([k,lv])=>`<div class="${(S.obras[k]||0)>=lv?"g":"k"}">${(S.obras[k]||0)>=lv?"✓":"✗"} ${OBNM[k]||k} Nv.${lv} (tienes Nv.${S.obras[k]||0})</div>`).join("")||"<span class=\"m\">Sin requisitos especiales.</span>"}</div><div class="m" style="font-size:10px;margin-top:6px">Si no los cumples al acabar la temporada, cedes tu plaza de ascenso.</div></div>`:""}</div>
    <div class="col"><div class="card">${Object.entries(o).map(([k,lv])=>{const cost=obCost(k,lv);return`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #1e293b;font-size:12px"><span><strong>${OBNM[k]||k}</strong> Nv.${lv}/4${OBLV[k]&&OBLV[k][lv]?` <span class="y" style="font-size:10px">· ${OBLV[k][lv]}</span>`:""}${(OBREQ[tier(c.div)]||{})[k]?` <span class="${lv>=OBREQ[tier(c.div)][k]?"g":"k"}" style="font-size:10px">· exigido Nv.${OBREQ[tier(c.div)][k]}</span>`:""}<br><span class="m" style="font-size:10px">${OBRAS[k]}</span></span>${lv<4?`<button type="button" data-a="bld" data-k="${k}" ${S.obraAct||c.cash<cost?"disabled":""}>${lv?"Ampliar":"Construir"} €${cost}M</button>`:'<span class="g">MÁX</span>'}</div>`;}).join("")}
    <div style="font-size:10px;margin-top:8px" class="m">Cada obra tarda 3 jornadas y solo puede haber una a la vez. Gimnasio y campo auxiliar mejoran la evolución de jugadores y canteranos al acabar la temporada.</div></div></div></div>`;
 }
