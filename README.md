@@ -284,3 +284,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 40 — Posiciones exactas en la lista de Dirección del equipo
 - La columna "Dem" pasa a "Pos": los titulares muestran la posición del hueco en que juegan (CAI, MCD, MCO, ED…) y, si no coincide con la natural, "(nat. XX)". Los suplentes muestran su posición natural.
 - Debajo, en pequeño, las posiciones ya aprendidas (≥60 %) y el otro lado si lo domina.
+
+## Fase 41 — Dirección del equipo durante el partido
+- Nuevo botón 📋 Equipo en el partido (pausa el juego): cambia de sistema (se reubican los jugadores que siguen en el campo; con un expulsado se elimina un hueco de su misma línea) y cambia la posición/rol de cualquier jugador. Es gratis y no gasta cambios ni ventanas.
+- Para meter a un suplente se usa 🔁 Cambios y después se recoloca con 📋 Equipo (p. ej. sale un DEL, entra un MED y se coloca de MC).

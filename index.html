@@ -731,7 +731,7 @@ function chance(m,sd,t,ot,T,O,ev){
   const sh=sp?[...att].sort((a,b)=>spk(b)-spk(a))[0]:wpick(att,s=>slotW(s).a*t.c.ros.find(x=>x.id===s.pid).o+.01);
   const shP=t.c.ros.find(x=>x.id===sh.pid);
   const psO=pid=>m.ps[pid]=m.ps[pid]||{sh:0,sot:0,g:0,a:0,sv:0},S1=m.st[sd],P1=psO(shP.id),gkS=ot.slots.find(s=>ROLES[s.r].g==="POR"&&!s.out);
-  {const fx=((FORMS[t.isMe?S.form:"4-3-3"]||[])[t.slots.indexOf(sh)]||[50])[0],sd2=Math.random()<.3?pick(["L","C","R"]):(fx<36?"L":fx>64?"R":"C");S1.sh++;S1[sd2]++;P1.sh++;}
+  {const fx=((FORMS[t.isMe?(t.fnm||S.form):"4-3-3"]||[])[t.slots.indexOf(sh)]||[50])[0],sd2=Math.random()<.3?pick(["L","C","R"]):(fx<36?"L":fx>64?"R":"C");S1.sh++;S1[sd2]++;P1.sh++;}
   m.ball.tx=sd==="h"?.93:.07;m.ball.ty=.5+(Math.random()-.5)*.2;
   const pg=sp?(sp==="pen"?clamp(.74+(spk(sh)-70)*.005-(O.G-76)*.004,.45,.93):clamp(.07+(spk(sh)-70)*.004-(O.G-76)*.002,.02,.25)):clamp(.2*Math.exp(((T.A-O.D)/KSC-(O.G-GK0(ot.c.div))/60)*.62),.03,.5);
   const gkN=nm(ot,ot.slots.find(s=>ROLES[s.r].g==="POR"&&!s.out)?.pid||ot.slots[0].pid);
@@ -1630,7 +1630,7 @@ function openMatch(){
   <div id="mlog" style="max-height:160px;overflow:auto"></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
    <button type="button" id="bpp" data-a="mp">⏸ Pausa</button><button type="button" id="bsp" data-a="ms">⏩ x1</button>
-   <button type="button" data-a="mk">⏭ Saltar</button><button type="button" id="bsb" data-a="msub">🔁 Cambios (${subsLeft(M,M.h.isMe?M.h:M.a)})</button><button type="button" data-a="mtac">🎯 Táctica</button></div>
+   <button type="button" data-a="mk">⏭ Saltar</button><button type="button" id="bsb" data-a="msub">🔁 Cambios (${subsLeft(M,M.h.isMe?M.h:M.a)})</button><button type="button" data-a="mtac">🎯 Táctica</button><button type="button" data-a="mdir">📋 Equipo</button></div>
   <div id="msp" class="hide card" style="margin-top:8px"></div>
   <button type="button" class="p hide" id="bend" data-a="mend" style="width:100%;margin-top:10px">Continuar</button></div>`;
   $("mod").classList.remove("hide");
@@ -1804,7 +1804,7 @@ function draw(){
 }
 function subPanel(){
   const t=M.h.isMe?M.h:M.a,p=$("msp");
-  if(!p.classList.contains("hide")&&p.dataset.k!=="t"){p.classList.add("hide");return;}
+  if(!p.classList.contains("hide")&&p.dataset.k==="s"){p.classList.add("hide");return;}
   p.dataset.k="s";
   if(M.done)return;
   if(subsLeft(M,t)<=0)return toast(`Ya has hecho los ${M.pre?7:5} cambios`);
@@ -1816,6 +1816,41 @@ function subPanel(){
   SB=[{}];subRender();p.classList.remove("hide");
 }
 let SB=[];
+/* ---- Dirección del equipo durante el partido ---- */
+function dirPanel(){
+  const p=$("msp");if(!M||M.done)return;
+  if(!p.classList.contains("hide")&&p.dataset.k==="d"){p.classList.add("hide");return;}
+  p.dataset.k="d";p.classList.remove("hide");M.paused=true;$("bpp").textContent="▶ Reanudar";dirRender();
+}
+function dirRender(){
+  const t=M.h.isMe?M.h:M.a,p=$("msp"),cur=t.fnm||S.form,on=t.slots.filter(s=>!s.out).length;
+  const opts=s=>Object.keys(POSROLES).map(q=>`<optgroup label="${FPN[q]||"Portero"}">${POSROLES[q].map((n,i)=>`<option value="${q}:${i}" ${slotPos(s)===q&&slotRI(s)===i?"selected":""}>${posCode(q,slotSide(s.x)==="D"?"D":"I")} · ${n}</option>`).join("")}</optgroup>`).join("");
+  p.innerHTML=`<div class="y" style="font-size:12px">📋 Dirección del equipo · ${on} en el campo</div>
+  <div style="display:flex;gap:6px;margin:6px 0"><select id="mdfs" style="flex:1;background:#090d16;color:#00f3ff;padding:5px">${Object.keys(FORMS).map(f=>`<option ${f===cur?"selected":""}>${f}</option>`).join("")}</select><button type="button" class="p" data-a="mdf">Aplicar sistema</button></div>
+  ${t.slots.map((s,i)=>({s,i})).filter(x=>!x.s.out).map(({s,i})=>{const q=t.c.ros.find(x=>x.id===s.pid);return `<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:11px"><span style="flex:1;min-width:0">${q.n} <span class="m">${q.o} · ${posCode(finePos(q),sideOf(q))}</span></span><select data-mdp="${i}" style="max-width:150px;background:#090d16;color:#00ff87;padding:4px;font-size:11px">${opts(s)}</select></div>`;}).join("")}
+  <div class="m" style="font-size:10px;margin-top:4px">Cambiar sistema o posición/rol es gratis (no gasta cambios). Para meter a un suplente usa 🔁 Cambios y luego recoloca aquí.</div>`;
+  p.querySelectorAll("select[data-mdp]").forEach(e=>e.onchange=()=>dirPos(+e.dataset.mdp,e.value));
+}
+function dirEv(tx){const e={t:"x",min:M.min,sd:M.h.isMe?"h":"a",tx};M.ev.push(e);paintMatch([e]);}
+function dirPos(i,val){
+  const t=M.h.isMe?M.h:M.a,s=t.slots[i],[q,r]=val.split(":");if(!s||s.out)return;
+  const L=FORMS[t.fnm||S.form]||[],ref=L.find(z=>slotQ(z[2])===q);
+  s.q=q;s.rr=+r;s.r=REP[q];if(ref){s.x=ref[0];s.y=ref[1];}
+  const pl=t.c.ros.find(x=>x.id===s.pid);dirEv(`📋 ${pl.n} pasa a ${posCode(q,slotSide(s.x)==="D"?"D":"I")} · ${POSROLES[q][+r]}.`);dirRender();
+}
+function dirForm(){
+  const t=M.h.isMe?M.h:M.a,name=$("mdfs").value,L=(FORMS[name]||[]).slice();if(!L.length)return;
+  const on=t.slots.filter(s=>!s.out),outs=t.slots.filter(s=>s.out);
+  /* quita huecos del nuevo sistema: el de la misma línea que cada expulsado/baja */
+  outs.forEach(o=>{const g=ROLES[o.r].g;let k=-1;for(let i=L.length-1;i>=0;i--){if(ROLES[L[i][2]].g===g&&g!=="POR"){k=i;break;}}if(k<0)for(let i=L.length-1;i>=0;i--){if(ROLES[L[i][2]].g!=="POR"){k=i;break;}}if(k>=0)L.splice(k,1);});
+  if(L.length!==on.length)return toast("No se puede aplicar ese sistema ahora");
+  const go={POR:0,DEF:1,MED:2,DEL:3},used=new Set(),ns=new Array(L.length),order=L.map((z,i)=>i).sort((a,b)=>go[ROLES[L[a][2]].g]-go[ROLES[L[b][2]].g]);
+  for(const i of order){const[x,y,r]=L[i],g=ROLES[r].g;let best=null,bs=-1;
+    for(const s of on){if(used.has(s.pid))continue;const pl=t.c.ros.find(q=>q.id===s.pid),v=pl.o*fitG(pl,g,slotPos({r}),x);if(v>bs){bs=v;best=s;}}
+    used.add(best.pid);ns[i]={x,y,r,q:slotPos({r}),rr:OLD2ROLE[r],pid:best.pid};}
+  t.slots=ns.concat(outs);t.fnm=name;
+  dirEv(`📋 Nuevo sistema: ${name}.`);dirRender();
+}
 function subRead(){SB=SB.map((r,k)=>({o:$("so"+k)?+$("so"+k).value:r.o,i:$("si"+k)?$("si"+k).value:r.i}));}
 function subRender(){
   const t=M.h.isMe?M.h:M.a,p=$("msp"),xi=new Set(t.slots.map(s=>s.pid));
@@ -3257,6 +3292,7 @@ const ACT={
  ms:()=>{SPD=SPD%3+1;$("bsp").textContent=["","⏩ x1","⏩ x3","⏩ x8"][SPD];runTimer();},
  mk:()=>{if(!M)return;M.skip=true;M.paused=false;SPD=3;runTimer();$("bpp").textContent="⏸ Pausa";},
  msub:subPanel,
+ mdir:dirPanel,mdf:dirForm,
  mdo:doUserSub,
  mst:d=>{MSV=d.v;showMatchStats();},
  msadd:subAdd,msdel:subDel,prs:pressStart,prso:d=>pressPick(d.i),prsn:pressNext,
