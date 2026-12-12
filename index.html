@@ -370,7 +370,7 @@ const PRIZE20=[14,10,8,6,4.5,4,3,2.6,2.2,2,1.6,1.4,1.2,1,.8,.7,.6,.5,.4,.3];
 const NATA=new Set(["ESP","FRA","ARG","BRA","ENG","POR","GER","NED"]),NATB=new Set(["BEL","ITA","URU","CRO","COL","MAR","USA","MEX","JPN","KOR","SEN","NGA","TUR","SUI","DEN","NOR","SWE","AUT","CIV","CMR","GHA","SRB","POL","UKR"]);
 const NATS=["ESP","ESP","ESP","ESP","FRA","ARG","BRA","POR","COL","URU","MAR","NGA","ENG","GER"];
 let SW={on:false,a:null,b:null};
-let S=null,TAB="inb",OPEN="",SEL=0,M=null,TMR=null,RAF=0,SPD=1;
+let INBALL=false,S=null,TAB="inb",OPEN="",SEL=0,M=null,TMR=null,RAF=0,SPD=1;
 
 /* ============ UTILIDADES ============ */
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[rnd(0,a.length-1)],id=()=>Math.random().toString(36).slice(2,9);
@@ -2181,7 +2181,7 @@ function inboxMsgs(){
       ac:`<button type="button" class="p" data-a="ptp" ${hoy?"":"disabled"}>${hoy?"▶ Jugar hoy":"Programado"}</button><button type="button" data-a="ptq">🚫 Abandonar torneo</button>`});}
   }
   const pos=tableOrder().findIndex(x=>x.i===S.me)+1;
-  (S.inb||[]).forEach(x=>m.push({...x,ac:`<button type="button" data-a="dis" data-id="${x.id}">Archivar</button>`}));
+  (S.inb||[]).forEach(x=>m.push({...x,ac:(x.ac||"")+`<button type="button" data-a="dis" data-id="${x.id}">Archivar</button>`}));
   (S.bids||[]).forEach(b=>{const p=c.ros.find(x=>x.id===b.pid),k=S.clubs[b.club];if(!p||!k)return;
    m.push({id:b.id,ic:"📨",from:k.n,sub:b.type==="buy"?`${k.n} ofrece €${b.fee}M por ${p.n}`:`${k.n} pide la cesión de ${p.n}`,pv:`Caduca el ${fmtD(dayT(b.exp))}`,u:true,
    body:b.type==="buy"?`${k.n} (${k.div===3?"club europeo":dvf(k.div)}) ofrece <b>€${b.fee}M</b> por ${p.n} (${p.p} ${p.o}). Valor de mercado: €${p.val}M.`:`${k.n} quiere a ${p.n} cedido 1 temporada y asumiría el <b>${b.pct}%</b> de su salario${b.opt?`, con opción de compra de €${b.opt}M`:""}.`,
@@ -2211,7 +2211,7 @@ function inbView(v,c){
    <div class="m" style="font-size:12px;margin-top:6px">Usa los botones de arriba para jugar o avanzar de día.</div></div>`;
   const row=x=>`<div class="mail ${x.u?"u":""}" data-a="mail" data-id="${x.id}"><div class="ic">${x.ic}</div><div style="flex:1;min-width:0"><div class="from">${x.from}${x.u?' <span class="k">● urgente</span>':""}</div><div class="sub">${x.sub}</div>${OPEN===x.id?`<div class="bd">${x.body}</div>${x.ac?`<div class="ac">${x.ac}</div>`:""}`:`<div class="pv">${x.pv}</div>`}</div></div>`;
   const ur=ms.filter(x=>x.u),ot=ms.filter(x=>!x.u);
-  v.innerHTML=hero+`<div class="card" style="padding:4px 12px"><strong class="k" style="font-size:12px;display:block;margin:8px 0 0">📥 BUZÓN</strong>${ms.length?ur.concat(ot).map(row).join(""):'<div class="m" style="padding:14px 0;font-size:13px">No tienes mensajes. ✅</div>'}</div>
+  v.innerHTML=hero+`<div class="card" style="padding:4px 12px"><strong class="k" style="font-size:12px;display:block;margin:8px 0 0">📥 BUZÓN</strong>${ms.length?(()=>{const all=ur.concat(ot),top=all.slice(0,4),rest=all.slice(4),ex=INBALL||rest.some(x=>x.id===OPEN);return top.map(row).join("")+(rest.length?`<button type="button" data-a="inbm" style="width:100%;margin:8px 0">${ex?"▴ Ocultar":"▾ Ver "+rest.length+" mensaje"+(rest.length>1?"s":"")+" más"}</button>`+(ex?rest.map(row).join(""):""):"");})():'<div class="m" style="padding:14px 0;font-size:13px">No tienes mensajes. ✅</div>'}</div>
    <div class="card" style="padding:4px 12px"><strong class="y" style="font-size:12px;display:block;margin:8px 0 4px">📰 NOTICIAS</strong>${S.logs.slice(0,8).map(l=>`<div style="font-size:12px;padding:7px 0;border-bottom:1px solid #1e293b">${l}</div>`).join("")}</div>
    <div style="display:flex;gap:8px"><button type="button" data-a="saveb">💾 Guardar</button><button type="button" data-a="avo">🧑‍💼 Mi entrenador</button><button type="button" data-a="new">🔄 Nuevo juego</button></div>`;
 }
@@ -2818,6 +2818,7 @@ const ACT={
  plc:d=>{if(M)return;PLT={p:d.p,tab:"dep"};plCard();},
  plt:d=>{PLT.tab=d.tab;plCard();},
  rcl:d=>{const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||!p.loan||p.loan.dir!=="out")return;if(!winOpen())return toast("El mercado está cerrado");const pen=p.loan.pen;if(c.cash<pen)return toast("Falta presupuesto");c.cash=+(c.cash-pen).toFixed(2);delete p.loan;log(`↩️ Recuperas a ${p.n} pagando €${pen}M de penalización.`);toast("Jugador recuperado");save();render();plCard();},
+ inbm:()=>{INBALL=!INBALL;render();},
  dis:d=>{S.inb=(S.inb||[]).filter(x=>x.id!==d.id);render();},
  menu:()=>{$("tabs").classList.toggle("open");$("bk").classList.toggle("open");},
  stc:d=>{STC=d.d;render();},sts:d=>{STS=d.d;render();},
