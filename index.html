@@ -715,6 +715,15 @@ function switchClub(i){
   setFix();setComps();S.obj=calcObj();genMkt();addYouth(1);addYouth(1);genTv();S.ss=newSS();S.fx=[];S.conf=60;S.loans=[];S.pf=0;S.reqMd=0;genBoard();genPre();
   log(`🔀 Nuevo reto: ahora entrenas al ${nw.n}.`);save();render();
 }
+function hireP(){const w=Math.min(3,(S.hof||[]).filter(h=>h.me).length),t=S.trs||{},cu=Math.min(3,(t.cop||0)+(t.cl||0)+(t.eur||0));return clamp(.55+.08*w+.04*cu,.4,.9);}
+function firedJobs(to){
+  const bt=tier(to),c0=me(),sh=a=>a.sort(()=>Math.random()-.5);
+  const pool=S.clubs.filter(k=>k.i!==S.me&&k.par==null&&k.div>0&&k.div!==3&&(tier(k.div)>bt||(tier(k.div)===bt&&k.pres<c0.pres)));
+  const eq=pool.filter(k=>tier(k.div)===bt),n1=pool.filter(k=>tier(k.div)===bt+1),n2=pool.filter(k=>tier(k.div)>bt+1);
+  let r=[...sh(eq).slice(0,rnd(0,1)),...sh(n1).slice(0,rnd(1,2)),...sh(n2).slice(0,rnd(0,1))];
+  r=[...new Set(r)];if(!r.length&&pool.length)r=sh(pool).slice(0,1);
+  return r.slice(0,3).map(k=>({i:k.i,lv:tier(k.div)-bt}));
+}
 function genOffers(good){
   const c=me(),pool=S.clubs.filter(k=>k.div===c.div&&k.i!==S.me&&k.par==null);
   const rank=[...pool,c].sort((a,b)=>b.pres-a.pres);
@@ -1506,9 +1515,11 @@ function endSeason(){
   S.slots=autoSlots(c,S.form,true);
   S.tr={tac:0,tec:0,fis:0,por:0};S.tixm={};S.cm=0;S.mo=-1;
   if(S.tv){if(S.tv.bon&&objOk){c.cash=+(c.cash+S.tv.bon).toFixed(2);notes.push(`📺 Prima de ${S.tv.n} por cumplir el objetivo: €${S.tv.bon}M.`);}S.tv.left--;if(S.tv.left<=0){S.tv=null;}}
+  S.jobs=null;
+  if(fired&&S.fwhy==="board"&&S.sea<MAXSEA){const jb=firedJobs(to);if(jb.length&&Math.random()<hireP()){S.jobs=jb;fired=false;notes.push(`🔥 La directiva te destituye, pero ${jb.length} club${jb.length>1?"es":""} de menor nivel quiere${jb.length>1?"n":""} contratarte.`);log("🔥 Destituido. Otros clubes te ofrecen un banquillo.");}}
   const done=S.sea>=MAXSEA||fired;
   {const q=(S.pal||[])[(S.pal||[]).length-1];if(q&&q.s===S.sea){q.mv=mv;q.ok=objOk;q.prize=prize;}}
-  S.fin={sea:S.sea,pos,champ:champ.n,objOk,obj:S.obj,prize,div:d,mv,top:top&&top.g>0?`${top.n} (${top.cs}) ${top.g} goles`:"—",notes,last:done||fired};
+  S.fin={sea:S.sea,pos,champ:champ.n,objOk,obj:S.obj,prize,div:d,mv,top:top&&top.g>0?`${top.n} (${top.cs}) ${top.g} goles`:"—",notes,last:done||fired,jobs:!!S.jobs};
   log(`🏁 T${S.sea} terminada: ${pos}º (${objOk?"objetivo cumplido":"objetivo fallado"}). Premio €${prize}M.${S.fdc?` Fondo de solidaridad de la liga: €${S.fdc}M.`:""}`);
   S.sea++;S.md=1;
   if(done){S.over=true;if(!fired)S.sea=MAXSEA;S.md=NR()+1;S.fired=fired;}else{setFix();setComps();S.obj=calcObj();genMkt();S.ss=newSS();S.pf=0;genBoard();genPre();if(!S.tv)genTv();S.offers=genOffers(objOk&&pos<=Math.ceil(ord.length*.5));if(S.offers.length)notes.push(`🧳 Has recibido ${S.offers.length} oferta(s) para entrenar a otros clubes (pestaña 💼 Club).`);}
@@ -1520,8 +1531,8 @@ function openSeasonModal(){
   const final=f.last?`<div class="card" style="margin-top:10px"><strong class="g">🏁 ${S.fired?(S.fwhy==="board"?"Fin de la carrera: destituido por la directiva":"Fin de la carrera: tu club desaparece de la pirámide"):"Fin de la carrera"}</strong><div style="font-size:13px;margin-top:6px">Títulos de liga: <b class="y">${wins}</b><br>Mejor puesto: <b>${Math.min(...S.hof.map(h=>h.p))}º</b> · Media: <b>${(S.hof.reduce((a,h)=>a+h.p,0)/S.hof.length).toFixed(1)}º</b></div></div>`:"";
   $("mod").innerHTML=`<div class="mcard"><h3 style="margin:0 0 8px" class="c">Temporada ${f.sea} · Resumen</h3>
   <div style="font-size:13px;line-height:1.6">🏆 Campeón: <b class="y">${f.champ}</b><br>${dvf(f.div)}<br>Tu puesto: <b class="${f.objOk?"g":"k"}">${f.pos}º</b> (objetivo: ${f.obj}º ${f.objOk?"✔":"✘"})<br>💰 Premios: <b class="g">€${f.prize}M</b><br>👟 Pichichi: ${f.top}</div>
-  ${f.notes.length?`<ul style="font-size:12px">${f.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`:""}${final}
-  <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="p" data-a="close">${f.last?"Ver palmarés":"Siguiente temporada"}</button>${f.last?'<button type="button" data-a="new">🔄 Nuevo juego</button>':""}</div></div>`;
+  ${f.notes.length?`<ul style="font-size:12px">${f.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`:""}${final}${S.jobs?`<div class="card" style="margin-top:10px;border-color:#00ff87"><strong class="g">🧳 Ofertas para seguir entrenando</strong><div class="m" style="font-size:11px;margin:4px 0">Elige un club para continuar tu carrera o retírate.</div>${S.jobs.map(j=>{const k=S.clubs[j.i];return`<div style="padding:7px 0;border-top:1px solid #1e293b;font-size:12px"><b>${k.n}</b> <span class="k">${j.lv>0?"▼ "+(j.lv>1?"mucho más modesto":"categoría inferior"):"▼ más modesto"}</span><br>${dvf(k.div)} · presupuesto €${k.cash.toFixed(0)}M · estadio ${k.std}<div style="margin-top:5px"><button type="button" class="p" data-a="job" data-i="${j.i}">Aceptar</button></div></div>`;}).join("")}</div>`:""}
+  <div style="display:flex;gap:8px;margin-top:12px">${S.jobs?'<button type="button" data-a="retire">🏁 Retirarme</button>':`<button type="button" class="p" data-a="close">${f.last?"Ver palmarés":"Siguiente temporada"}</button>${f.last?'<button type="button" data-a="new">🔄 Nuevo juego</button>':""}`}</div></div>`;
   $("mod").classList.remove("hide");
 }
 
@@ -2897,6 +2908,8 @@ const ACT={
  ln:d=>takeLoan(.5,+d.y),
  lr:d=>repayLoan(+d.i),
  tvp:d=>{pickTv(+d.i);render();},
+ job:d=>{if(!S.jobs||!S.jobs.some(j=>j.i===+d.i))return;S.jobs=null;S.fwhy=null;S.fin=0;switchClub(+d.i);$("mod").classList.add("hide");TAB="inb";render();},
+ retire:()=>{S.jobs=null;S.over=true;S.fired=true;S.fwhy="board";S.md=NR()+1;S.fin&&(S.fin.last=true);save();openSeasonModal();},
  acc:d=>{if(S.md!==1||S.over)return;switchClub(+d.i);},
  rej:d=>{S.offers=S.offers.filter(o=>o.i!==+d.i);save();render();},
  sty:d=>{S.sty[d.k]=+d.v;save();const p=$("msp");if(M&&!M.done&&p&&p.dataset&&p.dataset.k==="t")p.innerHTML=tacCard();else render();},
@@ -2913,7 +2926,7 @@ const ACT={
    const n=clean($("cn").value)||"Mi Club",sg=(clean($("cs").value)||n.slice(0,3)).toUpperCase().slice(0,3),col=$("cc").value||"#00f3ff";
    start(+$("cr").value,{n,s:sg,col});
  },
- cont:()=>{S=load();$("sel").classList.add("hide");$("app").classList.remove("hide");TAB="inb";SEL=0;render();if(S.over)openSeasonModal();},
+ cont:()=>{S=load();$("sel").classList.add("hide");$("app").classList.remove("hide");TAB="inb";SEL=0;render();if(S.over||S.jobs)openSeasonModal();},
  play,
  sl:d=>{const pid=S.slots[+d.i].pid;if(SW.on)swPick(pid);else{SEL=+d.i;render();}},
  fsave:()=>{const n=(prompt("Nombre del sistema (ej. 4-4-2 mi rombo):","")||"").trim().slice(0,28);if(!n)return;if(FORMS_BASE.includes(n))return toast("Ese nombre es de un sistema predefinido");if(FORMS[n]&&!confirm("Ya existe «"+n+"». ¿Sobrescribir?"))return;

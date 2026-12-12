@@ -216,3 +216,6 @@ Oficina: la tarjeta Directiva y la de Objetivos se unifican en una sola, con cua
 Nueva pestaña 🏆 Palmarés con dos vistas: Temporada actual (clasificación, puntos, liga, Copa, Europa, goleador, asistente, portería, objetivos) e Histórico (trofeos, trayectoria total y lista de temporadas con puesto, registro, Copa, Europa, ascensos/descensos y premios).
 
 La carrera dura ahora 15 temporadas (constante MAXSEA).
+
+## Fase 26 — Segunda oportunidad tras la destitución
+Si la directiva te destituye (y quedan temporadas), puede que otros clubes te contraten: la probabilidad sube con tus títulos y trofeos. Las ofertas son de clubes de categoría inferior o de menor prestigio (hasta 3). Eliges uno y continúas la carrera, o te retiras. Si nadie te llama, la carrera termina como antes.
