@@ -136,4 +136,4 @@ Próxima fase: Copa del Rey y Champions League.
 - Pantalla de negociación con dos avatares que cambian de expresión según la tensión y la respuesta.
 
 ## Avatares ilustrados (Fase 16)
-Agente del club y futbolista usan ilustraciones propias incrustadas en el HTML (`AVIMG`, `avImg`). Las expresiones (neutral, feliz, preocupado, enfadado, triste) se generan deformando cejas, ojos y boca con parches SVG y efectos de cómic (destellos, gota, vena, lágrima). El avatar del entrenador sigue con el dibujo anterior.
+Agente del club y futbolista usan ilustraciones propias incrustadas en el HTML (`AVIMG`, `avImg`). Las expresiones (neutral, feliz, preocupado, enfadado, triste) se generan deformando cejas, ojos y boca con parches SVG y efectos de cómic (destellos, gota, vena, lágrima). Tu lado usa el agente tal cual; el agente del club es el mismo dibujo con el traje en el color del club.

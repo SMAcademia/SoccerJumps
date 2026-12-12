@@ -1554,7 +1554,7 @@ function avImgDefs(){
  '</defs></svg>';
 }
 /* kind: "agent" | "player"; mood: neutral|happy|worry|angry|sad; flip: espejo horizontal */
-function avImg(mood,kind,flip,sz){
+function avImg(mood,kind,flip,sz,suit){
  var g=AVG[kind]||AVG.player,e=AVE[mood]||AVE.neutral,id="avx"+(++AVN),U="#avI_"+kind;
  sz=sz||132;
  var o='<svg viewBox="0 0 1010 1030" width="'+sz+'" height="'+Math.round(sz*1.02)+'" style="display:block;overflow:visible"'+(flip?' class="avf"':'')+'>';
@@ -1585,6 +1585,7 @@ function avImg(mood,kind,flip,sz){
   var m=g.mo,s=e.mo;
   o+='<g mask="url(#'+id+'m)"><g transform="translate('+m[0]+' '+(m[1]+s[2])+') scale('+s[0]+' '+s[1]+') translate('+(-m[0])+' '+(-m[1])+')"><use href="'+U+'"/></g></g>';
  }
+ if(suit)o+='<rect x="0" y="650" width="1010" height="380" fill="'+suit+'" opacity=".75" style="mix-blend-mode:color"/>';
  o+='</g>';
  if(e.tint)o+='<ellipse cx="'+(g.mo[0]-5)+'" cy="'+(g.mo[1]-95)+'" rx="125" ry="165" fill="url(#'+id+'t)" opacity="'+(e.tint*1.5)+'" style="mix-blend-mode:multiply"/>';
  o+='</g>';
@@ -1599,7 +1600,7 @@ function avImg(mood,kind,flip,sz){
 }
 
 try{document.body.insertAdjacentHTML('afterbegin',avImgDefs())}catch(e){}
-function avSvg(mood,shirt,seed,flip,kind){if(kind==="agent"||kind==="player")return avImg(mood,kind,flip,118);const coach=kind==="coach",agent=false,cas=false;
+function avSvg(mood,shirt,seed,flip,kind){if(kind==="coach")return avImg(mood,"agent",flip,118);if(kind==="agent"||kind==="player")return avImg(mood,kind,flip,118,kind==="agent"?shirt:null);const coach=kind==="coach",agent=false,cas=false;
  const h=hsh(seed||"x"),HC=["#1b1b2f","#c0392b","#f1c40f","#2e86de","#8e44ad","#16a085","#e67e22","#ecf0f1"],SK=["#ffe0c2","#f2c28f","#d9a066","#a96c3f"],IR=["#2e86de","#16a085","#8e44ad","#c0392b","#e67e22"];
  const hc=agent?["#1b1b2f","#3a2d28","#6b7280"][h%3]:HC[h%HC.length],sk=SK[(h>>>3)%SK.length],ir=IR[(h>>>5)%IR.length],st=agent?1:(h>>>7)%3,O="#10172a";
  if(cas)shirt=["#ef4444","#22c55e","#f59e0b","#6366f1","#14b8a6","#e879f9"][h%6];
