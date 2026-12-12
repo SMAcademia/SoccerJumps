@@ -249,3 +249,9 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 - **Rendimiento:** fuera de su posición (o lado sin aprender, −10%) el jugador rinde menos y, además, cada titular fuera de su rol resta un 0,8% al equipo en ataque, medio y defensa (máx. −12%). Al 100% de una posición rinde como en la natural. Dentro del mismo grupo, sin entrenarla, −7%.
 - **Valor:** cada posición dominada (≥60%) y el ser ambidiestro encarecen al jugador (+10% por posición, máx. +50%), y con él su salario. Un 14% de los jugadores nacen con 1-2 posiciones ya dominadas y algo más de nivel; un 10% son ambidiestros.
 - Los canteranos conservan lo aprendido al subir al primer equipo.
+
+## Fase 34 — Posiciones, roles y gráfico de araña en la ficha
+- La ficha de jugador (modal) muestra su **posición natural** con código (POR, CEN, LD/LI, CAD/CAI, MCD, MC, MCO, MD/MI, ED/EI, DC), su **rol** y las posiciones aprendidas con su %. 
+- Roles por posición: POR (líbero, portero), CEN (marcador, abierto, muro defensivo, con toque), LD/LI (invertido, carrilero), CAD/CAI (carrilero, carrilero ofensivo), MCD (contención, entre centrales), MC (todocampista, organizador, enganche, con llegada), MCO (organizador, 10 clásico, rematador, anárquico), MD/MI (invertido, carrilero), ED/EI (extremo, extremo interior, anárquico), DC (killer de área, falso 9, anárquico, caída a las bandas). En tus jugadores puedes elegir el rol de cada posición (de momento es descriptivo).
+- Los 15 atributos básicos se muestran en un **gráfico de red de araña** (verde ≥80, rojo <50).
+- Nuevas posiciones finas: Carrilero (CAD/CAI) y Medio banda (MD/MI), que corresponden a los huecos "Carrilero Largo" y "Mediocentro Ala" de las formaciones.

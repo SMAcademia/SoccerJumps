@@ -163,20 +163,24 @@ const ROLES=[
  {n:"Mediocentro Ala",g:"MED",a:.45,m:.6,d:.25}
 ];
 /* Penalización por jugar fuera de su demarcación: FIT[demarcación del jugador][grupo del hueco] */
-const RF=[0,"CEN","LAT","MCD","MC","MP","EXT","EXT","DC","DC","MC"];
-const FPG={POR:"POR",CEN:"DEF",LAT:"DEF",MCD:"MED",MC:"MED",MP:"MED",EXT:"DEL",DC:"DEL"};
-const FPN={CEN:"Central",LAT:"Lateral",MCD:"Pivote",MC:"Interior",MP:"Mediapunta",EXT:"Extremo",DC:"Delantero centro"};
+const RF=[0,"CEN","CAR","MCD","MC","MP","EXT","EXT","DC","DC","MLA"];
+const FPG={POR:"POR",CEN:"DEF",LAT:"DEF",CAR:"DEF",MCD:"MED",MC:"MED",MP:"MED",MLA:"MED",EXT:"DEL",DC:"DEL"};
+const FPN={CEN:"Central",LAT:"Lateral",CAR:"Carrilero",MCD:"Mediocentro defensivo",MC:"Mediocentro",MP:"Mediocentro ofensivo",MLA:"Medio banda",EXT:"Extremo",DC:"Delantero centro"};
+const POSROLES={POR:["Portero líbero","Portero"],CEN:["Marcador central","Central abierto","Muro defensivo","Central con toque"],LAT:["Lateral invertido","Lateral-carrilero"],CAR:["Carrilero","Carrilero ofensivo"],MCD:["Contención","Entre centrales"],MC:["Todocampista","Organizador","Enganche","Con llegada"],MP:["Organizador","10 clásico","Rematador","Anárquico"],MLA:["Medio invertido","Medio carrilero"],EXT:["Extremo","Extremo interior","Anárquico"],DC:["Killer de área","Falso 9","Anárquico","Caída a las bandas"]};
+const posCode=(q,sd)=>({POR:"POR",CEN:"CEN",MCD:"MCD",MC:"MC",MP:"MCO",DC:"DC",LAT:"L"+sd,CAR:"CA"+sd,MLA:"M"+sd,EXT:"E"+sd})[q]||q;
+const roleOf=(p,q)=>{const R=POSROLES[q]||[""];const i=p.rls&&p.rls[q]!=null?p.rls[q]:hsh(String(p.id)+q)%R.length;return{i,n:R[i%R.length]};};
+const CLUS=[["LAT","CAR"],["MC","MLA"]];const sameCl=(a,b)=>CLUS.some(c=>c.includes(a)&&c.includes(b));
 function finePos(p){if(p.fp)return p.fp;const a=p.ad,h=hsh(String(p.id));let r;
   if(p.p==="POR")r="POR";
-  else if(p.p==="DEF")r=a?((a.vel+a.res)/2>(a.fue+a.ant)/2-5?"LAT":"CEN"):(h%3===0?"LAT":"CEN");
-  else if(p.p==="MED"){if(a){const m={MCD:(a.des+a.ent+a.ant)/3+3,MP:(a.reg+a.tir)/2+2,MC:(a.pas+a.int)/2};r=Object.keys(m).sort((x,y)=>m[y]-m[x])[0];}else r=["MCD","MC","MC","MP"][h%4];}
+  else if(p.p==="DEF"){if(a){const w=(a.vel+a.res)/2>(a.fue+a.ant)/2-5;r=!w?"CEN":(((a.tir+a.reg+a.pas)/3>(a.ant+a.int+a.ent)/3-2||h%3===0)?"CAR":"LAT");}else r=h%3===0?"LAT":h%7===1?"CAR":"CEN";}
+  else if(p.p==="MED"){if(a){const m={MCD:(a.des+a.ent+a.ant)/3+3,MP:(a.reg+a.tir)/2+2,MC:(a.pas+a.int)/2,MLA:(a.vel+a.agi)/2-6};r=h%6===0?"MLA":Object.keys(m).filter(k=>k!=="MLA").sort((x,y)=>m[y]-m[x])[0];}else r=["MCD","MC","MC","MP","MLA"][h%5];}
   else r=a?((a.vel+a.agi+a.reg)/3>(a.tir+a.fue)/2?"EXT":"DC"):(h%2?"EXT":"DC");
   p.fp=r;return r;}
 const slotSide=x=>x<45?"I":x>55?"D":"C";
 const sideOf=p=>{if(!p.sd)p.sd=hsh(String(p.id)+"s")%100<36?"I":"D";return p.sd;};
-const SIDEPOS=["LAT","EXT"];
+const SIDEPOS=["LAT","CAR","MLA","EXT"];
 const fitG=(p,g,r,x)=>{const b0=FIT[p.p][g];if(r==null||!RF[r])return b0;const q=RF[r];let f;
-  if(q===finePos(p))f=b0;else{const b=b0*(p.p===g?.93:1),v=p.vf&&p.vf[q];f=v?b+(1-b)*Math.min(100,v)/100:b;}
+  if(q===finePos(p))f=b0;else if(sameCl(q,finePos(p)))f=b0*.985;else{const b=b0*(p.p===g?.93:1),v=p.vf&&p.vf[q];f=v?b+(1-b)*Math.min(100,v)/100:b;}
   if(x!=null&&SIDEPOS.includes(q)){const sd=slotSide(x);if(sd!=="C"&&sideOf(p)!==sd)f*=.9+.1*Math.min(100,p.sf||0)/100;}
   return f;};
 const FIT={POR:{POR:1,DEF:.3,MED:.25,DEL:.2},DEF:{POR:.25,DEF:1,MED:.9,DEL:.72},MED:{POR:.25,DEF:.9,MED:1,DEL:.9},DEL:{POR:.25,DEF:.72,MED:.9,DEL:1}};
@@ -2360,11 +2364,13 @@ function trnViewBase(v){
 }
 let YTP=null;
 function vsBlock(p){const vf=p.vf||{},n=finePos(p),Q=Object.keys(FPN).filter(q=>q!==n),sd=sideOf(p),od=sd==="I"?"D":"I";
-  const learned=Q.filter(q=>(vf[q]||0)>0).map(q=>` · ${FPN[q]} <b class="${vf[q]>=60?"g":"m"}">${Math.round(vf[q])}%</b>`).join("");
   const wk=q=>{const t=Math.ceil(vSeas(p,q));return t<=0?"dominada":t===1?"1 sem.":t+" sem.";};
-  return `<div class="y" style="margin-top:4px">🔄 Polivalencia <span class="m">(suma posiciones, no resta)</span></div><div style="font-size:11px;margin:4px 0">${FPN[n]||n} <span class="g">natural</span> · lado ${sd==="I"?"izquierdo":"derecho"}${(p.sf||0)>0?` (${od==="I"?"izq.":"der."} ${Math.round(p.sf)}%)`:""}${learned}</div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${Q.map(q=>`<button type="button" class="${p.vt===q?"p":""}" data-a="vtr" data-id="${p.id}" data-g="${q}" ${(vf[q]||0)>=100?"disabled":""} style="font-size:11px">${p.vt===q?"🏋️ ":""}${FPN[q]}<br><span class="m" style="font-size:9px">${wk(q)}</span></button>`).join("")}<button type="button" class="${p.vt==="SIDE"?"p":""}" data-a="vtr" data-id="${p.id}" data-g="SIDE" ${(p.sf||0)>=100?"disabled":""} style="font-size:11px">${p.vt==="SIDE"?"🏋️ ":""}Lado ${od==="I"?"izq.":"der."}<br><span class="m" style="font-size:9px">${(p.sf||0)>=100?"ambidiestro":wk("SIDE")}</span></button>${p.vt?`<button type="button" data-a="vtr" data-id="${p.id}" data-g="stop">Parar</button>`:""}</div>
-   <div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":FPN[p.vt].toLowerCase()}. Avanza cada semana de liga.`:"Elige qué trabajar: las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
+  const known=[n,...Q.filter(q=>(vf[q]||0)>0)];
+  const roles=known.map(q=>{const R=POSROLES[q],cur=roleOf(p,q).i;return `<div style="font-size:11px;margin:3px 0"><b class="c">${posCode(q,sd)}</b> ${q===n?'<span class="g">natural</span>':`<span class="m">${Math.round(vf[q])}%</span>`}<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">${R.map((r,i)=>`<button type="button" class="${i===cur?"p":""}" data-a="rolc" data-id="${p.id}" data-q="${q}" data-r="${i}" style="font-size:10px;padding:3px 6px">${r}</button>`).join("")}</div></div>`;}).join("");
+  return `<div class="y" style="margin-top:4px">🔄 Posiciones y roles <span class="m">(suma, no resta)</span></div><div style="font-size:11px;margin:4px 0">${posCode(n,sd)} ${FPN[n]} <span class="g">natural</span>${SIDEPOS.includes(n)?` · lado ${sd==="I"?"izquierdo":"derecho"}${(p.sf||0)>0?` (${od==="I"?"izq.":"der."} ${Math.round(p.sf)}%)`:""}`:""}</div>${roles}
+   <div class="y" style="margin-top:6px;font-size:11px">Entrenar posición</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px">${Q.map(q=>`<button type="button" class="${p.vt===q?"p":""}" data-a="vtr" data-id="${p.id}" data-g="${q}" ${(vf[q]||0)>=100?"disabled":""} style="font-size:11px">${p.vt===q?"🏋️ ":""}${posCode(q,sd)}<br><span class="m" style="font-size:9px">${(vf[q]||0)>=100?"dominada":wk(q)}</span></button>`).join("")}<button type="button" class="${p.vt==="SIDE"?"p":""}" data-a="vtr" data-id="${p.id}" data-g="SIDE" ${(p.sf||0)>=100?"disabled":""} style="font-size:11px">${p.vt==="SIDE"?"🏋️ ":""}Lado ${od==="I"?"izq.":"der."}<br><span class="m" style="font-size:9px">${(p.sf||0)>=100?"ambidiestro":wk("SIDE")}</span></button>${p.vt?`<button type="button" data-a="vtr" data-id="${p.id}" data-g="stop">Parar</button>`:""}</div>
+   <div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":posCode(p.vt,sd)+" · "+FPN[p.vt]}. Avanza cada semana de liga.`:"Las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
 const ytSum=y=>{const b=y.tb||{},t=Object.keys(b).filter(g=>Math.round(b[g])>0).map(g=>`${YTN[g].split(" ")[1].slice(0,3)} +${Math.round(b[g])}`).join(" ");
   return (y.tp&&y.tps===S.sea||t)?`<br><span class="m" style="font-size:9px">${y.tp&&y.tps===S.sea?"🏋️ "+YTN[y.tp]:"sin plan"}${t?" · "+t:""}</span>`:"";};
 function ytPanel(y){const act=y.tp&&y.tps===S.sea,pc=y.pc===S.sea;
@@ -2698,11 +2704,13 @@ const FBN="Entrenador Fútbol Base";
 const regOf=k=>REG[k]?k:(Object.keys(REGC).find(r=>REGC[r].includes(k))||"EU");
 const acName=k=>REG[k]?REG[k].n+" (región)":fl(k)+" "+(CNM[k]||k);
 const JMAX=18,minAge=d=>tier(d)===4?15:16,yMin=()=>minAge(me().div),yOk=y=>y.a>=yMin();
-function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fp=finePos(y);p.sd=sideOf(y);if(y.sf)p.sf=y.sf;if(y.vf){p.vf={...y.vf};}if(y.vt)p.vt=y.vt;if(y.tb){for(const g in YTG){const b=Math.round(y.tb[g]||0);if(b)YTG[g].forEach(k=>{p.ad[k]=clamp(p.ad[k]+b,15,97);});}p.at=derive(p.ad);}p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
+function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fp=finePos(y);p.sd=sideOf(y);if(y.rls)p.rls={...y.rls};if(y.sf)p.sf=y.sf;if(y.vf){p.vf={...y.vf};}if(y.vt)p.vt=y.vt;if(y.tb){for(const g in YTG){const b=Math.round(y.tb[g]||0);if(b)YTG[g].forEach(k=>{p.ad[k]=clamp(p.ad[k]+b,15,97);});}p.at=derive(p.ad);}p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
 const YTG={tec:["con","tir","pas","reg"],fis:["vel","fue","agi","res"],men:["men","ant","int"],por:["blo","dsp","des"]};
 const YTN={tec:"⚽ Técnica",fis:"🏃 Físico",men:"🧠 Mental",por:"🧤 Portería"};
 const VD={"CEN-LAT":1.2,"CEN-MCD":1.4,"LAT-MCD":1.8,"LAT-MC":2.1,"LAT-EXT":1.6,"CEN-MC":2.3,"LAT-MP":2.4,"CEN-MP":3,"CEN-EXT":3.5,"LAT-DC":3.5,"CEN-DC":4.2,"MCD-MC":1.2,"MCD-MP":2,"MCD-EXT":2.9,"MCD-DC":3.6,"MC-MP":1.1,"MC-EXT":1.8,"MC-DC":2.3,"MP-EXT":1.3,"MP-DC":1.5,"EXT-DC":1.9};
-const vDist=(a,b)=>a===b?0:a==="POR"||b==="POR"?6:(VD[a+"-"+b]||VD[b+"-"+a]||3);
+const VAL={CAR:["LAT",.9],MLA:["MC",1]};
+const vDist=(a,b)=>{if(a===b)return 0;if(a==="POR"||b==="POR")return 6;const x=VAL[a]||[a,0],y=VAL[b]||[b,0];
+  const base=x[0]===y[0]?0:(VD[x[0]+"-"+y[0]]||VD[y[0]+"-"+x[0]]||3);return Math.max(.9,base+.5*(x[1]+y[1]));};
 const vWeeks=(p,q)=>{const d=q==="SIDE"?1.5:vDist(finePos(p),q),age=p.a,am=age<=22?.7:age<=26?1:age<=30?1.25:1.5;
   let w=Math.min(38,Math.max(3,38*Math.pow(d/4.2,1.6)*am));if(S.youths.includes(p))w/=1+.4*ef(FBN);return w;};
 const vRate=(p,q)=>100/vWeeks(p,q)*(p.inj>0?.5:1);
@@ -2742,11 +2750,23 @@ function focusTick(c){
     });
   });
 }
+const ANS={con:"Con",tir:"Tir",pas:"Pas",reg:"Reg",ent:"Ent",ant:"Ant",int:"Int",des:"Des",blo:"Blo",dsp:"Dsp",vel:"Vel",fue:"Fue",agi:"Agi",res:"Res",men:"Men"};
+function radar(a){const N=AK.length,cx=150,cy=140,R=92,pt=(i,v)=>{const t=-Math.PI/2+i*2*Math.PI/N,r=R*v/100;return[cx+r*Math.cos(t),cy+r*Math.sin(t)];};
+  const ring=v=>AK.map((_,i)=>pt(i,v).map(n=>n.toFixed(1)).join(",")).join(" ");
+  const poly=AK.map((k,i)=>pt(i,clamp(a[k],0,100)).map(n=>n.toFixed(1)).join(",")).join(" ");
+  const lab=AK.map((k,i)=>{const t=-Math.PI/2+i*2*Math.PI/N,x=cx+(R+14)*Math.cos(t),y=cy+(R+14)*Math.sin(t),an=Math.cos(t)>.3?"start":Math.cos(t)<-.3?"end":"middle",c=a[k]>=80?"#4ade80":a[k]<50?"#f87171":"#cbd5e1";
+    return `<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="${an}" font-size="9" fill="${c}">${ANS[k]} <tspan font-weight="700">${a[k]}</tspan></text>`;}).join("");
+  const dots=AK.map((k,i)=>{const[x,y]=pt(i,clamp(a[k],0,100));return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#00f3ff"/>`;}).join("");
+  return `<svg viewBox="0 0 300 285" style="width:100%;max-width:320px;display:block;margin:4px auto"><g fill="none" stroke="#1e293b" stroke-width="1">${[25,50,75,100].map(v=>`<polygon points="${ring(v)}"/>`).join("")}${AK.map((_,i)=>{const[x,y]=pt(i,100);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;}).join("")}</g><polygon points="${poly}" fill="rgba(0,243,255,.22)" stroke="#00f3ff" stroke-width="1.6"/>${dots}${lab}</svg>`;}
+function posInfo(p){const n=finePos(p),sd=sideOf(p),vf=p.vf||{},hasSd=SIDEPOS.includes(n);
+  const line=(q,pc)=>`<div style="font-size:11px;margin-top:2px"><b class="c">${posCode(q,sd)}</b> ${FPN[q]}${pc!=null?` <span class="m">${Math.round(pc)}%</span>`:` <span class="g">natural</span>`} · <span class="y">${roleOf(p,q).n}</span></div>`;
+  const ex=Object.keys(vf).filter(q=>FPN[q]&&q!==n&&vf[q]>0).sort((a,b)=>vf[b]-vf[a]);
+  return `<div style="margin:6px 0;padding:6px 8px;background:#0a1226;border-radius:8px"><div style="font-size:11px" class="m">Posición y rol${hasSd?` · lado ${sd==="I"?"izquierdo":"derecho"}${(p.sf||0)>=100?" (ambidiestro)":(p.sf||0)>0?` (${sd==="I"?"der.":"izq."} ${Math.round(p.sf)}%)`:""}`:""}</div>${line(n)}${ex.map(q=>line(q,vf[q])).join("")}</div>`;}
 function pcard(p){
   const k=knw(p),own=me().ros.some(x=>x.id===p.id),a=p.ad,d=p.at;
   const bar=(l,v)=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;margin:2px 0"><span style="width:92px">${l}</span><div class="bar" style="flex:1"><i style="width:${v}%"></i></div><b style="width:24px;text-align:right">${v}</b></div>`;
-  $("mod").innerHTML=`<div class="mcard"><h3 class="c" style="margin:0 0 4px">${p.n}</h3><div style="font-size:12px" class="m">${p.p} · ${p.a} años · ${p.nat}${p.from?` · ${p.from}`:""}</div>`+
-   (k>=2||own?`<div style="font-size:12px;margin:6px 0">MED <b class="c">${p.o}</b>${p.pot?` · Pot ${p.pot}`:""} · Forma ${((p.fm||0)>0?"+":"")}${((p.fm||0)*100).toFixed(0)}%</div>${AK.map(x=>bar(AN[x],a[x])).join("")}<div style="font-size:11px;margin-top:6px" class="y">Técnico ${d.tec} · Táctico ${d.tac} · Físico ${d.fis} · Mental ${d.men} · Penaltis ${d.pen} · Faltas ${d.fal}${p.p==="POR"?` · Portero ${d.por}`:""}</div>`
+  $("mod").innerHTML=`<div class="mcard"><h3 class="c" style="margin:0 0 4px">${p.n}</h3><div style="font-size:12px" class="m">${p.p} · ${p.a} años · ${p.nat}${p.from?` · ${p.from}`:""}</div>`+(k>=2||own?posInfo(p):"")+
+   (k>=2||own?`<div style="font-size:12px;margin:6px 0">MED <b class="c">${p.o}</b>${p.pot?` · Pot ${p.pot}`:""} · Forma ${((p.fm||0)>0?"+":"")}${((p.fm||0)*100).toFixed(0)}%</div>${radar(a)}<div style="font-size:11px;margin-top:6px" class="y">Técnico ${d.tec} · Táctico ${d.tac} · Físico ${d.fis} · Mental ${d.men} · Penaltis ${d.pen} · Faltas ${d.fal}${p.p==="POR"?` · Portero ${d.por}`:""}</div>`
    :k>=1?`<div style="font-size:12px;margin:6px 0">MED <b class="c">${p.o}</b></div><div class="m" style="font-size:11px">Lo has visto jugar, pero faltan observaciones para conocer sus atributos.</div>`
    :`<div class="m" style="font-size:12px;margin:8px 0">Sin información deportiva. Envía a un ojeador a observarlo.</div>`)+
    `<button type="button" data-a="pcl" style="margin-top:10px">Cerrar</button></div>`;
@@ -3133,6 +3153,7 @@ const ACT={
  },
  rvp:d=>{S.sty.plan=+d.v;const m=(S.inb||[]).find(x=>x.ac&&x.ac.includes('data-a="rvp" data-k="'+d.k+'"'));if(m){m.ac=rvAc(d.k,+d.v,+d.b);m.pv="Plan aplicado: "+PLANS[+d.v].n;}log(`🎯 Estrategia cambiada a ${PLANS[+d.v].n}.`);save();render();},
  ytp:d=>{YTP=YTP===d.y?null:d.y;render();},
+ rolc:d=>{const c=me(),p=c.ros.find(x=>x.id===d.id)||S.youths.find(x=>x.id===d.id);if(!p||!POSROLES[d.q])return;p.rls=p.rls||{};p.rls[d.q]=+d.r;save();render();},
  vtr:d=>{const c=me(),p=c.ros.find(x=>x.id===d.id)||S.youths.find(x=>x.id===d.id);if(!p||p.loan)return;
   if(d.g==="stop"){p.vt=null;}else if(d.g==="SIDE"){p.vt="SIDE";log(`🔄 ${p.n} empieza a trabajar el otro lado.`);}
   else if(FPN[d.g]&&d.g!==finePos(p)){p.vt=d.g;log(`🔄 ${p.n} empieza a trabajar la posición de ${FPN[d.g].toLowerCase()}.`);}
