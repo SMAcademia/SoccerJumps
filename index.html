@@ -600,7 +600,7 @@ function fixAI(c){
 /* ============ MOTOR DE PARTIDO ============ */
 function newMatch(hi,ai){
   const mk=ci=>{const c=S.clubs[ci],isMe=ci===S.me;
-    return{c,isMe,eo:isMe?0:(S.clq&&S.clq.includes(ci)?rnd(76,93):rnd(84,98)),slots:(isMe?S.slots:autoSlots(c,"4-3-3",true)).map(s=>({...s})),form:(isMe?1:(c.sf||1))*(1+(()=>{let f=(Math.random()-.5)*.08;if(isMe&&f<0)f*=1-.35*ef("Psicólogo");return f;})()),gl:0,subs:3,played:new Set((isMe?S.slots:[]).map(s=>s.pid)),yc:{},mo:{},mi:{},cd:[],st0:new Set((isMe?S.slots:[]).map(s=>s.pid))};};
+    return{c,isMe,eo:isMe?0:(S.clq&&S.clq.includes(ci)?rnd(76,93):rnd(84,98)),slots:(isMe?S.slots:autoSlots(c,"4-3-3",true)).map(s=>({...s})),form:(isMe?1:(c.sf||1))*(1+(()=>{let f=(Math.random()-.5)*.08;if(isMe&&f<0)f*=1-.35*ef("Psicólogo");return f;})()),gl:0,subs:5,wl:[],played:new Set((isMe?S.slots:[]).map(s=>s.pid)),yc:{},mo:{},mi:{},cd:[],st0:new Set((isMe?S.slots:[]).map(s=>s.pid))};};
   const h=mk(hi),a=mk(ai);
   if(h.isMe)h.att=attend(h.c,S.tix,a.c);
   const nS=()=>({sh:0,sot:0,L:0,C:0,R:0,fl:0});
@@ -616,7 +616,8 @@ function step(m){
     const ld=t.gl-ot.gl,dmp=ld>=2?[.72,.35,.12,.06][Math.min(3,ld-2)]:ld<=-2?Math.min(1.25,1+.06*(-ld-1)):1;
     if(Math.random()<.068*2*pp*dmp*((t.gl+ot.gl)>=7?.35:(t.gl+ot.gl)>=5?.7:1))chance(m,sd,t,ot,T,O,ev);
     if(Math.random()<.125)m.st[sd].fl++;
-    if(!t.isMe&&t.subs>0&&m.min>=55&&m.min<=m.end-3&&Math.random()<(t.gl<ot.gl?.12:.07)){
+    if(!t.isMe&&canSub(m,t)&&m.min>=55&&m.min<=m.end-3&&Math.random()<(t.gl<ot.gl?.1:.06)){
+     for(let nn=rnd(1,m.pre?3:2);nn>0&&canSub(m,t);nn--){
       const xi=new Set(t.slots.map(x=>x.pid)),bn=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id)&&!(q.id in t.mo));
       const cs=t.slots.filter(x=>!x.out&&ROLES[x.r].g!=="POR").map(x=>({x,p:t.c.ros.find(q=>q.id===x.pid)})).filter(o=>o.p&&!(m.min>80&&t.gl>ot.gl&&0));
       if(bn.length&&cs.length){
@@ -624,6 +625,7 @@ function step(m){
         const o=cs[0],g=ROLES[o.x.r].g,sm=bn.filter(q=>q.p===o.p.p),q=(sm.length?sm:bn).sort((u,v)=>v.o-u.o)[0];
         doSub(m,sd,o.x,q);ev.push({t:"x",min:m.min,sd,tx:`🔁 Cambio en ${t.c.s}: entra ${q.n}, sale ${o.p.n}.`});
       }
+     }
     }
     /* tarjetas */
     if(Math.random()<.011){
@@ -641,7 +643,7 @@ function step(m){
       p.inj=Math.max(1,Math.round(rnd(1,5)*inj7()));
       ev.push({t:"i",min:m.min,sd,tx:`🚑 Lesión de ${p.n}: baja ${p.inj} jornada(s).`});
       const sub=bestSub(t,s);
-      if(sub&&t.subs>0){doSub(m,sd,s,sub);ev.push({t:"x",min:m.min,sd,tx:`🔁 Entra ${sub.n} por la lesión.`});}else{s.out=true;ev.push({t:"x",min:m.min,sd,tx:"⚠ Sin cambios: juegas con uno menos."});}
+      if(sub&&subsLeft(m,t)>0){doSub(m,sd,s,sub);ev.push({t:"x",min:m.min,sd,tx:`🔁 Entra ${sub.n} por la lesión.`});}else{s.out=true;ev.push({t:"x",min:m.min,sd,tx:"⚠ Sin cambios: juegas con uno menos."});}
     }
   }
   if(m.min===45&&!m.half){m.half=true;ev.push({t:"h",min:45,sd:"h",tx:`⏸ Descanso: ${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s}`});}
@@ -653,10 +655,12 @@ function step(m){
 }
 function bestSub(t,slot){
   const g=ROLES[slot.r].g,xi=new Set(t.slots.map(s=>s.pid));let best=null,bs=-1;
-  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id))continue;const v=q.o*FIT[q.p][g];if(v>bs){bs=v;best=q;}}
+  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id)||q.id in t.mo)continue;const v=q.o*FIT[q.p][g];if(v>bs){bs=v;best=q;}}
   return best;
 }
-function doSub(m,sd,slot,q){const t=m[sd];t.mo[slot.pid]=m.min;t.mi[q.id]=m.min;slot.pid=q.id;t.subs--;t.played.add(q.id);}
+const subsLeft=(m,t)=>(m.pre?7:5)-Object.keys(t.mi).length;
+const canSub=(m,t)=>subsLeft(m,t)>0&&(m.pre||m.min===45||t.wl.includes(m.min)||t.wl.length<3);
+function doSub(m,sd,slot,q){const t=m[sd];if(!m.pre&&m.min!==45&&!t.wl.includes(m.min))t.wl.push(m.min);t.mo[slot.pid]=m.min;t.mi[q.id]=m.min;slot.pid=q.id;t.subs--;t.played.add(q.id);}
 function chance(m,sd,t,ot,T,O,ev){
   const att=t.slots.filter(s=>!s.out&&ROLES[s.r].g!=="POR");
   const sp=Math.random()<.07?(Math.random()<.45?"pen":"fal"):null;
@@ -1525,7 +1529,7 @@ function openMatch(){
   <div id="mlog" style="max-height:160px;overflow:auto"></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
    <button type="button" id="bpp" data-a="mp">⏸ Pausa</button><button type="button" id="bsp" data-a="ms">⏩ x1</button>
-   <button type="button" data-a="mk">⏭ Saltar</button><button type="button" id="bsb" data-a="msub">🔁 Cambios (${(M.h.isMe?M.h:M.a).subs})</button><button type="button" data-a="mtac">🎯 Táctica</button></div>
+   <button type="button" data-a="mk">⏭ Saltar</button><button type="button" id="bsb" data-a="msub">🔁 Cambios (${subsLeft(M,M.h.isMe?M.h:M.a)})</button><button type="button" data-a="mtac">🎯 Táctica</button></div>
   <div id="msp" class="hide card" style="margin-top:8px"></div>
   <button type="button" class="p hide" id="bend" data-a="mend" style="width:100%;margin-top:10px">Continuar</button></div>`;
   $("mod").classList.remove("hide");
@@ -1612,12 +1616,13 @@ function subPanel(){
   if(!p.classList.contains("hide")&&p.dataset.k!=="t"){p.classList.add("hide");return;}
   p.dataset.k="s";
   if(M.done)return;
-  if(t.subs<=0)return toast("Ya has hecho los 3 cambios");
+  if(subsLeft(M,t)<=0)return toast(`Ya has hecho los ${M.pre?7:5} cambios`);
+  if(!canSub(M,t))return toast("Ya has usado las 3 ventanas de cambio: solo puedes cambiar en el descanso o en un minuto en que ya hayas cambiado");
   const xi=new Set(t.slots.map(s=>s.pid));
   const bench=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id)&&!(q.id in t.mo));
   if(!bench.length)return toast("No quedan suplentes disponibles");
   M.paused=true;$("bpp").textContent="▶ Reanudar";
-  p.innerHTML=`<div style="font-size:12px" class="y">Cambio (${t.subs} restantes)</div>
+  p.innerHTML=`<div style="font-size:12px" class="y">Cambio (${subsLeft(M,t)} restantes · ventanas ${M.pre?'ilimitadas':t.wl.length+'/3'})</div>
    <select id="so" style="width:100%;margin:6px 0;background:#090d16;color:#00f3ff;padding:5px">${t.slots.map((s,i)=>{if(s.out)return"";const q=t.c.ros.find(x=>x.id===s.pid);return`<option value="${i}">Sale: ${q.n} (${q.p} ${q.o} · ENE ${Math.round(q.e-M.min*.1)}%)</option>`;}).join("")}</select>
    <select id="si" style="width:100%;margin-bottom:6px;background:#090d16;color:#00ff87;padding:5px">${bench.map(q=>`<option value="${q.id}">Entra: ${q.n} (${q.p} ${q.o} · ENE ${q.e}%)</option>`).join("")}</select>
    <button type="button" class="p" data-a="mdo">Confirmar cambio</button>`;
@@ -1627,7 +1632,7 @@ function doUserSub(){
   const sd=M.h.isMe?"h":"a",t=M[sd],s=t.slots[+$("so").value],q=t.c.ros.find(x=>x.id===$("si").value);
   const old=nm(t,s.pid);doSub(M,sd,s,q);
   const e={t:"x",min:M.min,sd,tx:`🔁 Cambio: sale ${old}, entra ${q.n}.`};M.ev.push(e);paintMatch([e]);
-  $("bsb").textContent=`🔁 Cambios (${t.subs})`;$("msp").classList.add("hide");
+  $("bsb").textContent=`🔁 Cambios (${subsLeft(M,t)})`;$("msp").classList.add("hide");
 }
 
 /* ============ VISTAS ============ */
