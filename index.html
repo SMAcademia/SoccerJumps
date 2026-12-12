@@ -2129,12 +2129,12 @@ function avOpen(first){
 }
 function avPaint(){
  const ids=Object.keys(AVDATA.d),ag=ids.filter(k=>AVDATA.d[k].k==="agent"),pl=ids.filter(k=>AVDATA.d[k].k==="player");
- const th=k=>`<button type="button" data-a="avp" data-d="${k}" style="padding:3px;background:${k===AVSEL?"#0e3a4a":"#0f172a"};border:2px solid ${k===AVSEL?"#00f3ff":"#1e293b"};border-radius:12px;line-height:0">${avImg("neutral",k,false,74)}</button>`;
- $("mod").innerHTML=`<div class="mcard"><h3 class="c" style="margin:0 0 4px">🧑‍💼 Tu entrenador</h3><div class="m" style="font-size:11px;margin-bottom:8px">Elige tu avatar. Aparecerá en las negociaciones y reaccionará a cómo vayan.</div>
+ const th=k=>`<button type="button" data-a="avp" data-d="${k}" style="padding:3px;background:${k===AVSEL?"#0e3a4a":"#0f172a"};border:2px solid ${k===AVSEL?"#00f3ff":"#1e293b"};border-radius:12px;line-height:0;width:100%;min-width:0;box-sizing:border-box">${avImg("neutral",k,false,74)}</button>`;
+ $("mod").innerHTML=`<div class="mcard" style="overflow-x:hidden"><style>.avg button svg{width:100%!important;height:auto!important}</style><h3 class="c" style="margin:0 0 4px">🧑‍💼 Tu entrenador</h3><div class="m" style="font-size:11px;margin-bottom:8px">Elige tu avatar. Aparecerá en las negociaciones y reaccionará a cómo vayan.</div>
  <div style="display:flex;align-items:center;gap:10px;background:#0a1226;border-radius:12px;padding:8px;margin-bottom:8px"><div style="flex:0 0 auto">${avImg(AVMOOD,AVSEL,false,112)}</div>
  <div style="flex:1"><div class="m" style="font-size:11px;margin-bottom:6px">Vista previa de expresiones</div><div style="display:flex;gap:4px;flex-wrap:wrap">${Object.keys(AVMN).map(m=>`<button type="button" data-a="avm" data-d="${m}" style="padding:4px 8px;font-size:16px;${m===AVMOOD?"border-color:#00f3ff":""}">${AVMN[m]}</button>`).join("")}</div></div></div>
- <div class="m" style="font-size:11px;margin:4px 0">Con traje</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center">${ag.map(th).join("")}</div>
- <div class="m" style="font-size:11px;margin:8px 0 4px">Casual</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center">${pl.map(th).join("")}</div>
+ <div class="m" style="font-size:11px;margin:4px 0">Con traje</div><div class="avg" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${ag.map(th).join("")}</div>
+ <div class="m" style="font-size:11px;margin:8px 0 4px">Casual</div><div class="avg" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${pl.map(th).join("")}</div>
  <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="p" data-a="avok">✅ Elegir</button>${AVFIRST?"":'<button type="button" data-a="avx">Cancelar</button>'}</div></div>`;
  $("mod").classList.remove("hide");
 }
