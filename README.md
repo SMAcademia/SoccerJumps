@@ -240,5 +240,11 @@ Los avisos antiguos del buzón (informes del Analista y lesiones guardados antes
 
 ## Fase 32 — Entrenamiento de canteranos
 En 🌱 Cantera, el botón 🏋️ de cada juvenil abre su panel:
-- **Cambio de posición** (POR/DEF/MED/DEL): €0.1M, una vez por temporada y pierde 3 de MED al adaptarse.
+- **Polivalencia** (ver abajo): aprender otras posiciones sin perder la natural.
 - **Plan de entrenamiento** (Técnica, Físico, Mental, Portería): €0.2M por temporada. Suma puntos cada semana (más rápido con Entrenador de Fútbol Base), hasta +8 por grupo, y +1 de MED al acabar la temporada. Los puntos se aplican a los atributos al subir al primer equipo.
+
+## Fase 33 — Polivalencia (aplica a todos los jugadores)
+Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interior, Mediapunta, Extremo, Delantero centro, Portero) y puede **sumar** otras entrenándolas desde su ficha (o desde el panel 🏋️ de la cantera). No se pierde nada: la posición natural se mantiene.
+- El **tiempo depende del cambio**: de lateral a extremo ≈ 2 temporadas para un jugador de 25 años, a delantero centro ≈ 4,6; de central a lateral o de pivote a interior es mucho más rápido. Los jóvenes aprenden hasta 2,5 veces más rápido y los veteranos mucho más despacio. Los lesionados avanzan a la mitad.
+- El rendimiento en una posición no natural sube con el porcentaje aprendido hasta igualar al de su posición natural al 100%. Jugar de otra posición del mismo grupo sin entrenarla resta un 5%.
+- Los canteranos conservan lo aprendido al subir al primer equipo.
