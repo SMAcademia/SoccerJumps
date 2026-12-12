@@ -694,7 +694,7 @@ function nextExtra(){
 }
 function koWinner(h,a,hg,ag){return hg>ag?h:hg<ag?a:(Math.random()<.5?h:a);}
 function recordRes(ev,[h,a],hg,ag,pen,w){
-  const t=`${cs(h)} ${hg}-${ag} ${cs(a)}${pen?" (pen.)":""}`;
+  const t=`${cs(h)} ${hg}-${ag} ${cs(a)}${pen?(typeof pen==="string"?` (pen. ${pen})`:" (pen.)"):""}`;
   if(ev.k==="cl"&&ev.r<6){
     const A=S.cl.gt[h],B=S.cl.gt[a];A.pj++;B.pj++;A.gf+=hg;A.gc+=ag;B.gf+=ag;B.gc+=hg;
     if(hg>ag)A.pts+=3;else if(hg<ag)B.pts+=3;else{A.pts++;B.pts++;}
@@ -751,14 +751,16 @@ function closeEvent(ev){
 }
 function c_bonus(x){const c=me();c.cash=+(c.cash+x).toFixed(2);}
 function finishExtra(){
-  const m=M,x=m.x,ev=x.ev;clearInterval(TMR);TMR=0;ev.open=false;
+  const m=M,x=m.x,ev=x.ev;clearInterval(TMR);TMR=0;
   const hg=m.h.gl,ag=m.a.gl,pr=x.pr,pen=x.ko&&hg===ag;
-  const w=x.ko?koWinner(pr[0],pr[1],hg,ag):null;
-  recordRes(ev,pr,hg,ag,pen,w);formUpd(m);
+  if(pen&&!x.pk)return startPK();
+  ev.open=false;
+  const w=x.ko?(pen?x.pk.w:koWinner(pr[0],pr[1],hg,ag)):null;
+  recordRes(ev,pr,hg,ag,pen?x.pk.txt:false,w);formUpd(m);
   const mine=m.h.isMe?[hg,ag]:[ag,hg],opp=m.h.isMe?m.a.c.n:m.h.c.n;
   const won=x.ko?w===S.me:mine[0]>mine[1],draw=!x.ko&&mine[0]===mine[1];
   const pz=prizeX(ev,won,draw);if(pz){c_bonus(pz);}
-  log(`${x.label}: ${m.h.c.s} ${hg}-${ag} ${m.a.c.s}${pen?" (pen.)":""} ${x.ko?(won?"· pasas de ronda ✅":"· eliminado ❌"):""}${pz?` · +€${pz}M`:""}`);
+  log(`${x.label}: ${m.h.c.s} ${hg}-${ag} ${m.a.c.s}${pen?` (pen. ${x.pk.txt})`:""} ${x.ko?(won?"· pasas de ronda ✅":"· eliminado ❌"):""}${pz?` · +€${pz}M`:""}`);
   if(x.ko&&won&&ev.k==="cup")S.cup.reach=ev.r+1;
   m.me_played=(m.h.isMe?m.h:m.a).played;
   weekEnd(m,true);
@@ -787,6 +789,99 @@ function copView(v){
     if(!L.inCl)h+=`<div class="m" style="font-size:11px;margin-top:6px">Tu club no juega la Champions esta temporada. Para clasificarte, termina entre los 4 primeros de Primera.</div>`;
   }
   h+="</div></div></div>";v.innerHTML=h;
+}
+
+
+/* ============ TANDA DE PENALTIS (eliminatorias) ============ */
+let PK=null,PKT=0;
+const pkSk=p=>p?(p.at?p.at.pen:p.o):60;
+const pkGs=p=>p?(p.at?p.at.por:p.o):60;
+const pkXI=t=>t.slots.filter(q=>!q.out).map(q=>t.c.ros.find(x=>x.id===q.pid)).filter(Boolean);
+const pkSort=l=>[...l].sort((a,b)=>((a.p==="POR")-(b.p==="POR"))||pkSk(b)-pkSk(a));
+const pkGK=t=>pkXI(t).find(p=>p.p==="POR")||t.c.ros.find(p=>p.p==="POR")||pkXI(t)[0];
+function pkOutcome(sk,kz,aq,gs,gz,ar){
+  const corner=[0,2,6,8].includes(kz);
+  const pm=clamp(.03+Math.pow(1-aq,2)*.5+(corner?.02:0)-(sk-70)*.0015,.01,.55);
+  if(Math.random()<pm)return"m";
+  const d=Math.max(Math.abs((kz/3|0)-(gz/3|0)),Math.abs(kz%3-gz%3));
+  const ps=d===0?clamp(.42+.28*ar-.2*aq+(gs-sk)*.003,.1,.9)*(corner?.85:1):d===1?clamp(.08+.1*ar-.06*aq,.01,.25):.01;
+  return Math.random()<ps?"s":"g";
+}
+function pkAIzone(){const w=[1.6,1,1.6,1.1,.35,1.1,1.6,1,1.6];let r=Math.random()*w.reduce((a,b)=>a+b),i=0;for(;i<8&&r>w[i];i++)r-=w[i];return i;}
+const pkAIacc=sk=>clamp(.55+(sk-70)*.006+Math.random()*.35-.1,.2,1);
+const pkAIrea=()=>clamp(.5+(Math.random()-.5)*.6,.1,.95);
+function pkDone(){
+  const a=PK.n.me,b=PK.n.op,s=PK.sc;
+  if(a>=5&&b>=5)return a===b&&s.me!==s.op?(s.me>s.op?"me":"op"):null;
+  if(s.me>s.op+Math.max(0,5-b))return"me";
+  if(s.op>s.me+Math.max(0,5-a))return"op";
+  return null;
+}
+const pkShooter=side=>{const l=side==="me"?PK.mo:PK.oo;return l[PK.n[side]%l.length];};
+function startPK(){
+  const m=M,x=m.x,mine=m.h.isMe?m.h:m.a,opp=mine===m.h?m.a:m.h;
+  PK={m,x,mine,opp,mxi:pkSort(pkXI(mine)),oo:pkSort(pkXI(opp)),mo:[],pick:[],n:{me:0,op:0},sc:{me:0,op:0},h:{me:[],op:[]},turn:Math.random()<.5?"me":"op",ph:"order",z:null,last:null,w:null};
+  if(typeof window!=="undefined"&&window.__TEST__){pkAuto(true);return;}
+  pkDraw();
+}
+function pkRes(side,kz,aq,gz,ar){
+  const sh=pkShooter(side),gk=side==="me"?pkGK(PK.opp):pkGK(PK.mine);
+  const r=pkOutcome(pkSk(sh),kz,aq,pkGs(gk),gz,ar);
+  PK.last={side,sh,gk,kz,gz,r};
+  PK.n[side]++;if(r==="g")PK.sc[side]++;PK.h[side].push(r);
+  PK.w=pkDone();PK.ph="res";
+}
+function pkAuto(fin){
+  if(PK.ph==="order"){PK.mo=[...PK.mxi];PK.ph="pick";}
+  if(PK.ph==="pulse"){clearInterval(PKT);PK.ph="pick";}
+  if(PK.ph==="res"&&!PK.w){PK.turn=PK.turn==="me"?"op":"me";PK.ph="pick";}
+  while(!PK.w){
+    const side=PK.turn;
+    if(side==="me")pkRes("me",pkAIzone(),pkAIacc(pkSk(pkShooter("me"))),pkAIzone(),pkAIrea());
+    else pkRes("op",pkAIzone(),pkAIacc(pkSk(pkShooter("op"))),pkAIzone(),pkAIrea());
+    if(!PK.w)PK.turn=side==="me"?"op":"me";
+  }
+  if(fin)pkFinish();else pkDraw();
+}
+function pkFinish(){
+  const P=PK,x=P.x,m=P.m;clearInterval(PKT);
+  const homeMe=m.h.isMe,hs=homeMe?P.sc.me:P.sc.op,as=homeMe?P.sc.op:P.sc.me;
+  x.pk={w:P.w==="me"?S.me:P.opp.c.i,txt:`${hs}-${as}`};
+  PK=null;finishExtra();
+}
+const pkPos=()=>{const t=((Date.now()-PK.t0)/1000/PK.per)%1;return t<.5?t*2:2-t*2;};
+function pkDraw(){
+  const P=PK,mc=P.mine.c,oc=P.opp.c,mark=r=>r==="g"?"⚽":r==="s"?"🧤":"❌";
+  const dots=side=>{const a=P.h[side];let t="";for(let i=0;i<Math.max(5,a.length);i++)t+=`<span style="display:inline-block;width:22px;text-align:center">${a[i]?mark(a[i]):"·"}</span>`;return t;};
+  let h=`<div class="mcard"><div class="y" style="text-align:center;font-size:12px">${P.x.label} · Tanda de penaltis</div>
+  <div style="text-align:center"><span class="sc">${P.sc.me} - ${P.sc.op}</span></div>
+  <div style="font-size:12px"><b class="c">${mc.s} (TÚ)</b> ${dots("me")}</div><div style="font-size:12px;margin-bottom:6px"><b class="k">${oc.s}</b> ${dots("op")}</div>`;
+  if(P.ph==="order"){
+    h+=`<div class="y" style="font-size:13px;margin:6px 0">Elige el orden de tus 5 primeros lanzadores (${P.pick.length}/5)</div><div style="display:flex;flex-wrap:wrap;gap:4px">`;
+    P.mxi.forEach(p=>{const i=P.pick.indexOf(p.id);h+=`<button type="button" data-a="pko" data-p="${p.id}" ${i>=0?"disabled":""}>${i>=0?`${i+1}º `:""}${p.n} · PEN ${pkSk(p)}</button>`;});
+    h+=`</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" data-a="pka">✨ Auto</button><button type="button" data-a="pku">↩ Quitar</button><button type="button" class="p" data-a="pkg" ${P.pick.length===5?"":"disabled"}>▶ Empezar</button></div></div>`;
+    $("mod").innerHTML=h;return;
+  }
+  const me=P.turn==="me",sh=pkShooter(P.turn),gk=me?pkGK(P.opp):pkGK(P.mine),L=P.last;
+  if(P.ph==="res"){
+    const t=L.r==="g"?(L.side==="me"?`⚽ ¡GOL de ${L.sh.n}!`:`⚽ Gol de ${L.sh.n}. Tu portero no llega.`):L.r==="s"?(L.side==="me"?`🧤 ¡${L.gk.n} para el penalti de ${L.sh.n}!`:`🧤 ¡PARADÓN de ${L.gk.n}!`):`💨 ¡Fuera! ${L.sh.n} falla el penalti.`;
+    h+=`<div style="margin:6px 0;font-size:13px" class="${L.side==="me"?(L.r==="g"?"g":"k"):(L.r==="g"?"k":"g")}">${t}</div>`;
+    if(P.w)h+=`<div class="y" style="font-size:14px;margin-bottom:6px">${P.w==="me"?"🏆 ¡Pasáis la eliminatoria!":"❌ Eliminados en los penaltis."}</div>`;
+  }else h+=`<div style="margin:6px 0;font-size:13px">${me?`🎯 Lanza <b>${sh.n}</b> (PEN ${pkSk(sh)}). Portero rival: ${gk.n}. <span class="y">Elige hacia dónde tirar.</span>`:`🧤 Lanza <b>${sh.n}</b> (${oc.s}, PEN ${pkSk(sh)}). <span class="y">Elige hacia dónde se lanza ${gk.n}.</span>`}</div>`;
+  h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:3px solid #e2e8f0;border-bottom:0;padding:4px;background:repeating-linear-gradient(45deg,#0a1424,#0a1424 6px,#0e1b30 6px,#0e1b30 12px)">`;
+  for(let z=0;z<9;z++){
+    const sel=P.z===z,ic=P.ph==="res"?((z===L.kz?(L.r==="m"?"💨":"⚽"):"")+(z===L.gz?"🧤":"")):(sel?(me?"🎯":"🧤"):"");
+    h+=`<button type="button" data-a="pkz" data-z="${z}" ${P.ph==="pick"?"":"disabled"} style="height:54px;font-size:22px;${sel?"background:#0891b2;":""}">${ic}</button>`;
+  }
+  h+=`</div>`;
+  if(P.ph==="pulse")h+=`<div class="bar" style="height:16px;position:relative;margin:10px 0"><div style="position:absolute;left:40%;width:20%;top:0;bottom:0;background:rgba(0,200,83,.45)"></div><div id="pkm" style="position:absolute;top:0;bottom:0;width:6px;background:#ffd600;left:0"></div></div><div class="m" style="font-size:11px">Para el marcador en la zona verde: ${me?"más precisión en el tiro":"más reflejos al parar"}.</div>`;
+  h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">`;
+  if(P.ph==="pick")h+=`<button type="button" class="p" data-a="pkgo" ${P.z===null?"disabled":""}>${me?"🎯 Preparar disparo":"🧤 Prepararse"}</button>`;
+  if(P.ph==="pulse")h+=`<button type="button" class="p" data-a="pkst" style="font-size:18px;padding:12px 22px">¡YA!</button>`;
+  if(P.ph==="res")h+=`<button type="button" class="p" data-a="pkn">${P.w?"Continuar":"Siguiente ▶"}</button>`;
+  if(!(P.ph==="res"&&P.w))h+=`<button type="button" data-a="pkx">⏩ Simular el resto</button>`;
+  $("mod").innerHTML=h+`</div></div>`;
+  if(P.ph==="pulse"){clearInterval(PKT);PKT=setInterval(()=>{const e=$("pkm");if(!e||!PK){clearInterval(PKT);return;}e.style.left=`calc(${(pkPos()*94).toFixed(1)}%)`;},30);}
 }
 
 /* ============ FIN DE TEMPORADA ============ */
@@ -1520,6 +1615,18 @@ const ACT={
    log(`💸 Vendido ${p.n} por €${price}M.`);toast(`Vendido ${p.n}`);save();render();
  },
  pc:d=>{if(M)return;const f=findPC(d.p)||{p:me().ros.find(x=>x.id===d.p)||S.mktP.find(x=>x.id===d.p)};if(f.p)pcard(f.p);},
+ pko:d=>{if(!PK||PK.ph!=="order"||PK.pick.length>=5||PK.pick.includes(d.p))return;PK.pick.push(d.p);pkDraw();},
+ pku:()=>{if(PK&&PK.ph==="order"){PK.pick.pop();pkDraw();}},
+ pka:()=>{if(PK&&PK.ph==="order"){PK.pick=PK.mxi.filter(p=>p.p!=="POR").slice(0,5).map(p=>p.id);pkDraw();}},
+ pkg:()=>{if(!PK||PK.ph!=="order"||PK.pick.length!==5)return;const f=PK.pick.map(i=>PK.mxi.find(p=>p.id===i));PK.mo=[...f,...PK.mxi.filter(p=>!PK.pick.includes(p.id))];PK.ph="pick";PK.z=null;pkDraw();},
+ pkz:d=>{if(!PK||PK.ph!=="pick")return;PK.z=+d.z;pkDraw();},
+ pkgo:()=>{if(!PK||PK.ph!=="pick"||PK.z===null)return;const me=PK.turn==="me",sk=me?pkSk(pkShooter("me")):pkGs(pkGK(PK.mine));PK.per=clamp(1.3-(sk-70)*.012,.7,1.7);PK.t0=Date.now();PK.ph="pulse";pkDraw();},
+ pkst:()=>{if(!PK||PK.ph!=="pulse")return;clearInterval(PKT);const acc=Math.max(0,1-Math.abs(pkPos()-.5)*2);
+   if(PK.turn==="me")pkRes("me",PK.z,acc,pkAIzone(),pkAIrea());
+   else pkRes("op",pkAIzone(),pkAIacc(pkSk(pkShooter("op"))),PK.z,acc);
+   pkDraw();},
+ pkn:()=>{if(!PK||PK.ph!=="res")return;if(PK.w)return pkFinish();PK.turn=PK.turn==="me"?"op":"me";PK.ph="pick";PK.z=null;pkDraw();},
+ pkx:()=>{if(PK)pkAuto(false);},
  pcl:()=>{if(!M)$("mod").classList.add("hide");},
  srch:()=>{readSC();render();},
  obs:d=>{

@@ -78,3 +78,10 @@ Próxima fase: Copa del Rey y Champions League.
 - **Enfermería**: Médico/Fisio acortan lesiones y Psicólogo bajas por salud mental (un tratamiento por baja). Las bajas mentales dependen del nivel mental, la forma y la fatiga.
 - **Objetivos individuales** de entrenamiento por jugador o por posición (p. ej. delanteros → tiro).
 - Guardado v8 (las partidas anteriores no son compatibles).
+
+## Fase 8 — Tanda de penaltis interactiva
+
+- En eliminatorias de Copa y Champions, si el partido acaba en empate se juega una **tanda de penaltis**.
+- Eliges el **orden de tus 5 lanzadores** (o Auto); después, muerte súbita con el resto de la plantilla.
+- **Portería de 9 zonas**: al lanzar eliges zona y paras un marcador (pulso) sobre la banda verde: más precisión, menos riesgo de fallar. Al defender eliges hacia dónde se lanza tu portero y el pulso mide los reflejos.
+- Influyen el atributo de penaltis del lanzador y el de portero (los buenos tienen un marcador más lento). Botón "Simular el resto" para resolverla automáticamente.
