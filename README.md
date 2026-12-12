@@ -207,3 +207,5 @@ Cambios múltiples: el panel de cambios permite preparar varios cambios (➕ Otr
 Buzón: muestra 4 mensajes (urgentes primero) y el resto en un desplegable. Corregido: los mensajes de incidentes del vestuario ahora muestran sus botones de acción (Charla, Multa, Apartar, Ignorar) junto a Archivar.
 
 Negociaciones: los botones − y + cambian la cantidad con un paso según su magnitud: +1 hasta 10, +10 hasta 100, +100 hasta 1000... (0,1 por debajo de 1 en importes en M€). Los años de contrato siguen de 1 en 1.
+
+Negociaciones: al tocar la cantidad (subrayada) se puede escribir el valor exacto (acepta coma decimal); se ajusta a los límites de cada campo.

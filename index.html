@@ -1941,7 +1941,7 @@ function ngBounds(k){return k==="yrs"?[1,NG.ph==="loan"?2:5]:k==="img"?[0,50]:k=
 function ngDraw(){
  const p=NG.p,c=me(),o=NG.o,ph=NG.ph,t=NG.ten;
  const keys=(ph==="club"||ph==="sell")?["cash","rs"]:ph==="loan"?["yrs","pct","pen","fee","opt"]:["sal","yrs","clause","gb","cb","wb","ob","img"].filter(k=>!["gb","cb","wb","ob","img"].includes(k)||(NG.allow&&NG.allow[k]));
- const row=k=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px"><span>${ph==="sell"&&k==="cash"?"Precio que pides":ph==="sell"&&k==="rs"?"Reventa que te reservas (%)":(NG.kind==="renew"&&k==="yrs"?`Años que se suman (quedan ${o.yb||0})`:NGLAB[k])}</span><span><button type="button" data-a="ngd" data-k="${k}" data-s="-1">−</button> <b style="display:inline-block;min-width:64px;text-align:center" class="c">${ngFmt(k,o[k])}</b> <button type="button" data-a="ngd" data-k="${k}" data-s="1">+</button></span></div>`;
+ const row=k=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px"><span>${ph==="sell"&&k==="cash"?"Precio que pides":ph==="sell"&&k==="rs"?"Reventa que te reservas (%)":(NG.kind==="renew"&&k==="yrs"?`Años que se suman (quedan ${o.yb||0})`:NGLAB[k])}</span><span><button type="button" data-a="ngd" data-k="${k}" data-s="-1">−</button> <b data-a="ngi" data-k="${k}" style="display:inline-block;min-width:64px;text-align:center;border-bottom:1px dashed #00f3ff;cursor:pointer;padding:2px 4px" class="c">${ngFmt(k,o[k])}</b> <button type="button" data-a="ngd" data-k="${k}" data-s="1">+</button></span></div>`;
  const tg=(k,l)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px"><span>${l}</span><button type="button" class="${o[k]?"p":""}" data-a="ngt" data-k="${k}">${o[k]?"Sí":"No"}</button></div>`;
  const title=({sign:"Fichaje",clause:"Pago de cláusula",renew:"Renovación",youth:"Primer contrato",loanin:"Cesión (entrada)",loanout:"Cesión (salida)",sellout:"Traspaso"})[NG.kind];
  const phl=ph==="sell"?`Venta a ${NG.k.n}`:ph==="club"?`Fase 1 · Acuerdo con ${NG.k.n}`:ph==="loan"?`Acuerdo con ${NG.k.n}`:"Acuerdo personal con el jugador";
@@ -2807,6 +2807,11 @@ const ACT={
  lft:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p)return;delete p.apt;p.mor=Math.min(100,morOf(p)+2);log(`✅ Levantas el castigo a ${p.n}.`);save();render();plCard();},
  optb:d=>{const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||!p.loan||p.loan.dir!=="in"||!p.loan.opt)return;const op=p.loan.opt;if(c.cash<op)return toast("Falta presupuesto");
   c.cash=+(c.cash-op).toFixed(2);S.ss.spend+=op;delete p.loan;p.ct=mkCt(p);p.ct.yrs=3;p.mor=75;log(`🛒 Ejerces la opción de compra de ${p.n}: €${op}M.`);toast("Opción ejercida");save();render();},
+ ngi:d=>{if(!NG||NG.done)return;const k=d.k,[lo,hi]=ngBounds(k),U=["sal","gb","cb","wb","ob"].includes(k)?1000:1,
+  un=U===1000?"k€":(["img","rs","pct"].includes(k)?"%":(k==="yrs"?"años":"M€")),cur=+(+NG.o[k]*U).toFixed(2);
+  const r=prompt(`${NGLAB[k]} (${un}). Escribe la cantidad:`,String(cur));if(r==null)return;
+  const n=parseFloat(String(r).replace(",","."));if(!isFinite(n))return toast("Cantidad no válida");
+  NG.o[k]=+clamp(k==="yrs"?Math.round(n):n/U,lo,hi).toFixed(4);NG.cnt=null;ngDraw();},
  ngd:d=>{if(!NG||NG.done)return;const k=d.k,[lo,hi]=ngBounds(k),sg=+d.s;
   if(k==="yrs"){NG.o[k]=+clamp(NG.o[k]+sg,lo,hi).toFixed(4);}
   else{
