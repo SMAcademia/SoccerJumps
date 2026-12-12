@@ -101,3 +101,10 @@ Próxima fase: Copa del Rey y Champions League.
 - **Máximo 2 partidos por semana** y nunca dos en el mismo hueco. Si una jornada de Liga entre semana coincide con Copa o competiciones europeas, el sistema la mueve solo a otra semana libre y muestra un aviso ("Calendario ajustado") que hay que aceptar.
 - El mercado de fichajes sigue las fechas: verano (pretemporada, hasta el 31 ago) y enero.
 - Guardado v10 (las partidas anteriores no son compatibles).
+
+## Fase 11 · Pase por días
+- El tiempo avanza día a día: cada partido (amistosos, torneo, liga, copa, Europa) tiene su fecha y el sistema avanza hasta ella.
+- Botón **☀️ +1** pasa un día; **⏭ Sig. partido** salta hasta el siguiente día de partido (ejecuta solos los entrenos pendientes).
+- La energía se recupera cada día (fisio, preparador y gimnasio ayudan) y ya no se desploma en pretemporada.
+- Entrenos: se ejecutan en cualquier momento de la semana (no en día de partido), una vez por semana y tarea; la semana se reinicia el lunes.
+- Pretemporada: amistosos y torneo con fecha propia; si pasas la fecha sin jugar, se descarta.
