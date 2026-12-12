@@ -288,3 +288,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 41 — Dirección del equipo durante el partido
 - Nuevo botón 📋 Equipo en el partido (pausa el juego): cambia de sistema (se reubican los jugadores que siguen en el campo; con un expulsado se elimina un hueco de su misma línea) y cambia la posición/rol de cualquier jugador. Es gratis y no gasta cambios ni ventanas.
 - Para meter a un suplente se usa 🔁 Cambios y después se recoloca con 📋 Equipo (p. ej. sale un DEL, entra un MED y se coloca de MC).
+
+## Fase 42 — Arenga en el descanso
+- Al llegar el descanso (si no estás saltando el partido) se abre la arenga; también con el botón 🗣 Arenga. Escena del vestuario (imagen aportada por el usuario) con el mister avatar delante; la ropa de los jugadores se recolorea con el color del club.
+- Los jugadores (capitán, el que peor/mejor va, un cansado…) dan su impresión y respondes a 2–3 preguntas. Cada respuesta cambia la moral y suma o resta "moral de segunda parte": entre −2,5 % y +3,5 % de rendimiento en la segunda parte, además de energía (±) según el caso.
