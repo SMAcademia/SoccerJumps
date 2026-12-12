@@ -616,6 +616,15 @@ function step(m){
     const ld=t.gl-ot.gl,dmp=ld>=2?[.72,.35,.12,.06][Math.min(3,ld-2)]:ld<=-2?Math.min(1.25,1+.06*(-ld-1)):1;
     if(Math.random()<.068*2*pp*dmp*((t.gl+ot.gl)>=7?.35:(t.gl+ot.gl)>=5?.7:1))chance(m,sd,t,ot,T,O,ev);
     if(Math.random()<.125)m.st[sd].fl++;
+    if(!t.isMe&&t.subs>0&&m.min>=55&&m.min<=m.end-3&&Math.random()<(t.gl<ot.gl?.12:.07)){
+      const xi=new Set(t.slots.map(x=>x.pid)),bn=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id)&&!(q.id in t.mo));
+      const cs=t.slots.filter(x=>!x.out&&ROLES[x.r].g!=="POR").map(x=>({x,p:t.c.ros.find(q=>q.id===x.pid)})).filter(o=>o.p&&!(m.min>80&&t.gl>ot.gl&&0));
+      if(bn.length&&cs.length){
+        cs.sort((u,v)=>(u.p.e-m.min*.1+Math.random()*25)-(v.p.e-m.min*.1+Math.random()*25));
+        const o=cs[0],g=ROLES[o.x.r].g,sm=bn.filter(q=>q.p===o.p.p),q=(sm.length?sm:bn).sort((u,v)=>v.o-u.o)[0];
+        doSub(m,sd,o.x,q);ev.push({t:"x",min:m.min,sd,tx:`🔁 Cambio en ${t.c.s}: entra ${q.n}, sale ${o.p.n}.`});
+      }
+    }
     /* tarjetas */
     if(Math.random()<.011){
       const cand=t.slots.filter(s=>!s.out&&ROLES[s.r].g!=="POR");const s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
@@ -1536,7 +1545,7 @@ function matchStats(m){
   const out={t:{}};let best=null;
   ["h","a"].forEach(sd=>{const t=m[sd],ot=m[sd==="h"?"a":"h"],S0=m.st[sd];
     const yc=t.cd.filter(x=>x[1]==="y").length,rc=t.cd.filter(x=>x[1]==="r").length;
-    const rows=[...new Set([...t.played,...t.slots.map(x=>x.pid),...Object.keys(t.mi).map(Number)])].map(pid=>{const p=t.c.ros.find(x=>x.id===pid);if(!p)return null;
+    const rows=[...new Set([...t.played,...t.slots.map(x=>x.pid),...Object.keys(t.mi),...Object.keys(t.mo),...(t.st0?[...t.st0]:[])])].map(pid=>{const p=t.c.ros.find(x=>x.id===pid);if(!p)return null;
       const st0=!(pid in t.mi),a0=st0?0:t.mi[pid],b0=t.mo[pid]!=null?t.mo[pid]:m.end,mn=Math.max(0,b0-a0),ps=m.ps[pid]||{sh:0,sot:0,g:0,a:0,sv:0};
       const cy=t.cd.filter(x=>x[0]===pid&&x[1]==="y").length,cr=t.cd.filter(x=>x[0]===pid&&x[1]==="r").length;
       const def=p.p==="POR"||p.p==="DEF",res=t.gl>ot.gl?.35:t.gl<ot.gl?-.25:0,cs=ot.gl===0?(def?.6:.15):(ot.gl>=3&&def?-.4:0);
@@ -1605,7 +1614,7 @@ function subPanel(){
   if(M.done)return;
   if(t.subs<=0)return toast("Ya has hecho los 3 cambios");
   const xi=new Set(t.slots.map(s=>s.pid));
-  const bench=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id));
+  const bench=t.c.ros.filter(q=>!xi.has(q.id)&&!bad(q)&&!t.played.has(q.id)&&!(q.id in t.mo));
   if(!bench.length)return toast("No quedan suplentes disponibles");
   M.paused=true;$("bpp").textContent="▶ Reanudar";
   p.innerHTML=`<div style="font-size:12px" class="y">Cambio (${t.subs} restantes)</div>

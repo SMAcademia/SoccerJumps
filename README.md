@@ -191,3 +191,5 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 
 ## Fase 22 — Estadísticas del partido
 Al terminar cada partido aparece una pantalla con marcador, posesión, tiros, tiros a puerta, ataques por izquierda/centro/derecha, faltas, tarjetas amarillas y rojas, cambios y MVP, más dos pestañas con las notas y estadísticas de los jugadores de local y visitante.
+
+Cambios de la IA: los rivales hacen hasta 3 cambios (desde el min. 55, más probables si van perdiendo) por posición y cansancio; un jugador sustituido ya no puede volver a entrar.
