@@ -153,3 +153,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - **Valores de mercado** con curva exponencial por media y edad (Bellingham ≈ €175M, 90+ ≈ €150–250M, 80 ≈ €22M, 70 ≈ €4M). Salarios proporcionales (estrellas ≈ €25–45M/año), primas, cláusulas y derechos de imagen escalados.
 - **Ingresos** (taquilla, patrocinio, TV, tienda) con fuerte diferencia entre grandes y pequeños; premios de liga/copa/Europa, obras, cuerpo técnico, ojeadores y academias a escala real. Las partidas antiguas se migran automáticamente (`S.ks`).
 - **Trofeos**: imagen de celebración al ganar Liga, Copa, Champions, Europa League y Mánager del mes, y palmarés con iconos en la pestaña Premios.
+
+## Mapamundi de ojeo, modestos y goleadas
+- **Ojeo con mapamundi**: se pulsa un continente (se ilumina en azul) y aparece el menú de países FIFA de la zona (o 🎲 Aleatorio). El ojeador vuelve con jugadores de ese país concreto.
+- **Clubes modestos**: el dinero de TV se reparte de forma más igualada y los clubes de menor prestigio reciben un fondo de solidaridad al final de temporada.
+- **Goleadas más realistas**: menos ventaja por posesión, conversión menos explosiva y el equipo que gana por 2+ goles levanta el pie (diferencias de 4+ pasan de ~25% a ~5% de los partidos del líder).
