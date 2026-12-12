@@ -237,3 +237,8 @@ El Mercado tiene tres pestañas: **📋 Transferibles** y **🔁 Cedibles** (jug
 - **Informes del Analista de Vídeo:** botones para cambiar la estrategia (Posesión, Presión alta, Contraataque, Bloque bajo) sin salir del buzón; ⭐ marca la recomendada y ✅ la activa.
 
 Los avisos antiguos del buzón (informes del Analista y lesiones guardados antes de la Fase 31) también muestran ahora los botones de acción.
+
+## Fase 32 — Entrenamiento de canteranos
+En 🌱 Cantera, el botón 🏋️ de cada juvenil abre su panel:
+- **Cambio de posición** (POR/DEF/MED/DEL): €0.1M, una vez por temporada y pierde 3 de MED al adaptarse.
+- **Plan de entrenamiento** (Técnica, Físico, Mental, Portería): €0.2M por temporada. Suma puntos cada semana (más rápido con Entrenador de Fútbol Base), hasta +8 por grupo, y +1 de MED al acabar la temporada. Los puntos se aplican a los atributos al subir al primer equipo.

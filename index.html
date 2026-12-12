@@ -845,6 +845,7 @@ function econ(home,md,opp){
 }
 function weekEnd(m,extra){
   const c=me();
+  if(!extra)youthTick();
   /* entrenos */
   const pl=m?m.me_played:new Set();
   c.ros.forEach(p=>{
@@ -1527,7 +1528,7 @@ function endSeason(){
   while(c.ros.length<MINS){const q=genP(pick(["DEF","MED","MED","DEL"]),70,76,19,26);c.ros.push(q);notes.push(`✍️ La plantilla quedó corta: se incorpora a ${q.n} (${q.p} ${q.o}) como agente libre.`);}
   /* cantera */
   const out=[];
-  S.youths.forEach(y=>{y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0));if(y.a>JMAX){out.push(y);}});
+  S.youths.forEach(y=>{y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0)+(y.tp&&y.tps===S.sea?1:0));if(y.a>JMAX){out.push(y);}});
   S.youths=S.youths.filter(y=>y.a<=JMAX);
   if(out.length){const fl0=filsOf().sort((a,b)=>(b.div>0)-(a.div>0))[0],mv=[],gone=[];
    out.forEach(y=>{if(fl0&&fl0.ros.length<26){const p=y2p(y);p.ct=mkCt(p);fl0.ros.push(p);mv.push(y.n);}else gone.push(y.n);});
@@ -2335,10 +2336,17 @@ function trnViewBase(v){
   </div></div>
   <div class="card"><strong class="c">📈 Forma del equipo</strong>${["tac","tec","fis","por"].map(k=>`<div style="margin-top:8px;font-size:11px">${CATN[k]} <b>${Math.round(S.tr[k])}</b><div class="bar"><i style="width:${S.tr[k]}%"></i></div></div>`).join("")}</div>`;
 }
+let YTP=null;
+const ytSum=y=>{const b=y.tb||{},t=Object.keys(b).filter(g=>Math.round(b[g])>0).map(g=>`${YTN[g].split(" ")[1].slice(0,3)} +${Math.round(b[g])}`).join(" ");
+  return (y.tp&&y.tps===S.sea||t)?`<br><span class="m" style="font-size:9px">${y.tp&&y.tps===S.sea?"🏋️ "+YTN[y.tp]:"sin plan"}${t?" · "+t:""}</span>`:"";};
+function ytPanel(y){const act=y.tp&&y.tps===S.sea,pc=y.pc===S.sea;
+  return `<tr><td colspan="6" style="background:#0a1226;padding:8px;font-size:11px"><div class="y">Posición (€0.1M · una vez por temporada · pierde 3 de MED al adaptarse)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px">${["POR","DEF","MED","DEL"].map(q=>`<button type="button" class="${y.p===q?"p":""}" data-a="ytpos" data-y="${y.id}" data-p="${q}" ${y.p===q||pc?"disabled":""}>${q}</button>`).join("")}</div>
+   <div class="y">Plan de entrenamiento (€0.2M · toda la temporada · mejora ligera de atributos)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${Object.keys(YTN).map(k=>`<button type="button" class="${act&&y.tp===k?"p":""}" data-a="ytpl" data-y="${y.id}" data-k="${k}" ${act?"disabled":""}>${YTN[k]}</button>`).join("")}</div>
+   <div class="m" style="font-size:10px;margin-top:4px">${act?"Plan en curso: sumará puntos cada semana y +1 MED al acabar la temporada.":"Sin plan activo esta temporada."} Al subir al primer equipo conserva los atributos ganados (máx. +8 por grupo).</div></td></tr>`;}
 function canView(v){
   const c=me(),up=S.canLvl*4;
   v.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong class="g">🌱 Cantera Nv.${S.canLvl}/5</strong><div><button type="button" data-a="scy">🔍 Ojeo (€2.4M)</button> <button type="button" data-a="upy" ${S.canLvl>=5?"disabled":""}>⬆️ Subir Nivel ${S.canLvl>=5?"(MÁX)":`(€${up}M)`}</button></div></div>
-  <table style="margin-top:8px"><tr><th>Juvenil</th><th>Dem</th><th>Edad</th><th>MED</th><th>Pot</th><th></th></tr>${S.youths.map(y=>`<tr><td>${y.n}</td><td>${y.p}</td><td>${y.a}</td><td class="c">${y.o}</td><td class="g">${y.pot}</td><td style="white-space:nowrap">${yOk(y)?`<button type="button" class="p" data-a="ngs" data-kind="youth" data-p="${y.id}">1er equipo</button>`:`<span class="m">${yMin()} años</span>`}${filsOf().filter(f=>y.a>=minAge(f.div)).map(f=>` <button type="button" data-a="yfl" data-f="${f.i}" data-y="${y.id}">${f.s||"Fil"}</button>`).join("")}</td></tr>`).join("")||'<tr><td colspan="6" class="m">Sin juveniles. Haz un ojeo.</td></tr>'}</table>
+  <table style="margin-top:8px"><tr><th>Juvenil</th><th>Dem</th><th>Edad</th><th>MED</th><th>Pot</th><th></th></tr>${S.youths.map(y=>`<tr><td>${y.n}${ytSum(y)}</td><td>${y.p}</td><td>${y.a}</td><td class="c">${y.o}</td><td class="g">${y.pot}</td><td style="white-space:nowrap"><button type="button" class="${YTP===y.id?"p":""}" data-a="ytp" data-y="${y.id}">🏋️</button> ${yOk(y)?`<button type="button" class="p" data-a="ngs" data-kind="youth" data-p="${y.id}">1er equipo</button>`:`<span class="m">${yMin()} años</span>`}${filsOf().filter(f=>y.a>=minAge(f.div)).map(f=>` <button type="button" data-a="yfl" data-f="${f.i}" data-y="${y.id}">${f.s||"Fil"}</button>`).join("")}</td></tr>${YTP===y.id?ytPanel(y):""}`).join("")||'<tr><td colspan="6" class="m">Sin juveniles. Haz un ojeo.</td></tr>'}</table>
   <div style="font-size:10px;margin-top:8px" class="m">Los juveniles mejoran cada temporada hasta su potencial. Los juveniles están hasta los ${JMAX} años. Pueden subir al primer equipo desde los ${yMin()} años (${tier(me().div)===4?"3ª RFEF: 15":"16"}) o al filial, si lo tienes. Al cumplir ${JMAX+1} pasan al filial o salen.</div></div>`;
 }
 function stadiumSVG(c){
@@ -2663,7 +2671,11 @@ const FBN="Entrenador Fútbol Base";
 const regOf=k=>REG[k]?k:(Object.keys(REGC).find(r=>REGC[r].includes(k))||"EU");
 const acName=k=>REG[k]?REG[k].n+" (región)":fl(k)+" "+(CNM[k]||k);
 const JMAX=18,minAge=d=>tier(d)===4?15:16,yMin=()=>minAge(me().div),yOk=y=>y.a>=yMin();
-function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
+function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);if(y.tb){for(const g in YTG){const b=Math.round(y.tb[g]||0);if(b)YTG[g].forEach(k=>{p.ad[k]=clamp(p.ad[k]+b,15,97);});}p.at=derive(p.ad);}p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
+const YTG={tec:["con","tir","pas","reg"],fis:["vel","fue","agi","res"],men:["men","ant","int"],por:["blo","dsp","des"]};
+const YTN={tec:"⚽ Técnica",fis:"🏃 Físico",men:"🧠 Mental",por:"🧤 Portería"};
+function youthTick(){S.youths.forEach(y=>{if(!y.tp||y.tps!==S.sea)return;y.tb=y.tb||{};
+  const r=.12*(1+.5*ef(FBN));y.tb[y.tp]=Math.min(8,(y.tb[y.tp]||0)+r);});}
 function acadYouth(k,l){
   if(S.youths.length>=16)return;
   const fb=has(FBN);if(!fb&&Math.random()<.4)return;
@@ -3080,6 +3092,9 @@ const ACT={
    p.trt=true;clr();log(`${w==="fis"?"💆":"🩺"} ${w==="fis"?"Fisioterapia":"Tratamiento"} a ${p.n}: ${mental?`baja mental ${p.mh}j`:`lesión ${p.inj}j`}.`);save();render();
  },
  rvp:d=>{S.sty.plan=+d.v;const m=(S.inb||[]).find(x=>x.ac&&x.ac.includes('data-a="rvp" data-k="'+d.k+'"'));if(m){m.ac=rvAc(d.k,+d.v,+d.b);m.pv="Plan aplicado: "+PLANS[+d.v].n;}log(`🎯 Estrategia cambiada a ${PLANS[+d.v].n}.`);save();render();},
+ ytp:d=>{YTP=YTP===d.y?null:d.y;render();},
+ ytpos:d=>{const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y||y.p===d.p||y.pc===S.sea)return;if(c.cash<.1)return toast("Falta presupuesto");c.cash=+(c.cash-.1).toFixed(2);y.p=d.p;y.pc=S.sea;y.o=Math.max(40,y.o-3);log(`🔄 ${y.n} cambia de posición: ahora ${d.p}.`);save();render();},
+ ytpl:d=>{const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y||(y.tp&&y.tps===S.sea)||!YTN[d.k])return;if(c.cash<.2)return toast("Falta presupuesto");c.cash=+(c.cash-.2).toFixed(2);y.tp=d.k;y.tps=S.sea;log(`🏋️ ${y.n} empieza plan de ${YTN[d.k]}.`);save();render();},
  trtn:d=>{S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-a="trtn" data-p="'+d.p+'"')));save();render();},
  fxa:()=>{if(S.fx.length>=6)return toast("Máximo 6 objetivos");const t=$("fxt").value,a=$("fxa").value;S.fx.push({id:id(),t:t[0],k:t.slice(2),a});save();render();},
  fxd:d=>{S.fx=S.fx.filter(f=>f.id!==d.i);save();render();},
