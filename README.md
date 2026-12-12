@@ -93,3 +93,11 @@ Próxima fase: Copa del Rey y Champions League.
 - 66 clubes europeos (generados con plantillas genéricas); los 32 más fuertes juegan la Champions y los 34 siguientes la Europa League.
 - Premios económicos por jornada de fase liga, puesto final y ronda (la Europa League paga la mitad). Pestaña Copas con tabla de clasificación y colores por zona.
 - Guardado v9 (las partidas anteriores no son compatibles).
+
+## Fase 10 — Cronología semanal real
+
+- Calendario por **semanas reales** desde la temporada 2026-27 (10 ago 2026 en adelante; cada año +1), con paradas de selecciones (septiembre, octubre, noviembre y marzo) y parón navideño. Las fechas salen en la cabecera, en Oficina y en la nueva pestaña **📅 Calendario**.
+- Copa y Champions/Europa League caen en miércoles de semanas aproximadas al calendario oficial; la Liga juega los sábados y, si hace falta, entre semana.
+- **Máximo 2 partidos por semana** y nunca dos en el mismo hueco. Si una jornada de Liga entre semana coincide con Copa o competiciones europeas, el sistema la mueve solo a otra semana libre y muestra un aviso ("Calendario ajustado") que hay que aceptar.
+- El mercado de fichajes sigue las fechas: verano (pretemporada, hasta el 31 ago) y enero.
+- Guardado v10 (las partidas anteriores no son compatibles).
