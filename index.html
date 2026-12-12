@@ -1645,7 +1645,7 @@ function pressView(){
   $("mod").innerHTML=h+"</div>";$("mod").classList.remove("hide");
 }
 function pressStart(){
-  if(!M||!M.done||M.pre||M.pr)return;M.pr=1;
+  if(!M||!M.done||M.pr)return;M.pr=1;
   PR={qs:pressQs(pressCtx(M)),i:0,rx:null,sum:[]};pressView();
 }
 function pressPick(i){
@@ -1671,7 +1671,7 @@ function showMatchStats(){
    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:center"><div style="flex:1">${crest(h,40)}<br><strong class="c" style="font-size:12px">${h.n}</strong></div><div class="sc">${m.h.gl} - ${m.a.gl}</div><div style="flex:1">${crest(a,40)}<br><strong class="k" style="font-size:12px">${a.n}</strong></div></div>
    <div style="display:flex;gap:6px;margin:10px 0">${tab("res","📊 Resumen")}${tab("h","🏠 "+h.s)}${tab("a","✈️ "+a.s)}</div>
    <div style="max-height:56vh;overflow:auto">${body}</div>
-   ${!m.pre&&!m.pr?`<button type="button" data-a="prs" style="width:100%;margin-top:10px">🎤 Rueda de prensa</button>`:""}<button type="button" class="p" data-a="mend" style="width:100%;margin-top:8px">Continuar</button></div>`;
+   ${!m.pr?`<button type="button" data-a="prs" style="width:100%;margin-top:10px">🎤 Rueda de prensa</button>`:""}<button type="button" class="p" data-a="mend" style="width:100%;margin-top:8px">Continuar</button></div>`;
   $("mod").classList.remove("hide");
 }
 function paintMatch(ev){
