@@ -2348,6 +2348,11 @@ function offView(v,c){
    <div class="col"><div class="card"><strong class="k">📰 Eventos y Noticias</strong>${S.logs.slice(0,8).map(l=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid #1e293b">${l}</div>`).join("")}</div>
    <div style="display:flex;gap:8px"><button type="button" data-a="saveb">💾 Guardar</button><button type="button" data-a="avo">🧑‍💼 Mi entrenador</button><button type="button" data-a="new">🔄 Nuevo juego</button></div></div></div>`;
 }
+function posTags(p,sl){const n=finePos(p),sd=sideOf(p),vf=p.vf||{},od=sd==="I"?"D":"I";
+  const ex=Object.keys(vf).filter(q=>q!==n&&vf[q]>=60).map(q=>posCode(q,sd));
+  if(SIDEPOS.includes(n)&&(p.sf||0)>=60)ex.unshift(posCode(n,od));
+  const nat=posCode(n,sd),pl=sl?posCode(slotPos(sl),slotSide(sl.x)==="D"?"D":"I"):null;
+  return (pl?`<b class="g" title="juega de">${pl}</b>${pl!==nat?` <span class="m" style="font-size:10px">(nat. ${nat})</span>`:""}`:`<b>${nat}</b>`)+(ex.length?`<div class="m" style="font-size:10px">${ex.join(" ")}</div>`:"");}
 function tacView(v,c){
   const sl=S.slots[SEL],ap=c.ros.find(p=>p.id===sl.pid),xids=new Set(S.slots.map(s=>s.pid));
   const r=calc(c,S.slots,{min:0,me:true,home:false});
@@ -2363,8 +2368,8 @@ function tacView(v,c){
     <div style="display:flex;gap:4px;margin:6px 0"><button type="button" data-a="mv" data-dx="0" data-dy="-6">⬆</button><button type="button" data-a="mv" data-dx="0" data-dy="6">⬇</button><button type="button" data-a="mv" data-dx="-7" data-dy="0">⬅</button><button type="button" data-a="mv" data-dx="7" data-dy="0">➡</button>
     <select id="srol" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(POSROLES).map(q=>`<optgroup label="${q==="POR"?"POR":posCode(q,slotSide(sl.x)==="D"?"D":"I")+" · "+FPN[q]}">${POSROLES[q].map((n,i)=>`<option value="${q}:${i}" ${slotPos(sl)===q&&slotRI(sl)===i?"selected":""}>${posCode(q,slotSide(sl.x)==="D"?"D":"I")} · ${n}</option>`).join("")}</optgroup>`).join("")}</select></div></div>`}
     <div class="m" style="font-size:10px;margin-top:6px">Borde rosa = no disponible o fuera de posición. Plantilla: ${c.ros.length}/${MAXS}.</div></div></div>
-   <div class="col">${tacCard()}<div class="card"><table><tr><th>Jugador</th><th>Dem</th><th>Nac</th><th>MED</th><th>ENE</th></tr>
-   ${[...c.ros].sort((a,b)=>(xids.has(b.id)-xids.has(a.id))||b.o-a.o).map(p=>{const bg=SW.a===p.id?"background:rgba(250,204,21,.22)":SW.b===p.id?"background:rgba(0,255,135,.2)":(!SW.on&&p.id===ap.id)?"background:rgba(0,243,255,.12)":"";return`<tr style="cursor:pointer;${bg}" data-a="sw" data-p="${p.id}"><td>${p.n} ${xids.has(p.id)?"<span class='g'>[XI]</span>":""} ${tag(p)}</td><td>${p.p}</td><td class="m">${fln(p.nat)}</td><td class="c">${p.o}${fmT(p)}</td><td>${p.e}%</td></tr>`;}).join("")}
+   <div class="col">${tacCard()}<div class="card"><table><tr><th>Jugador</th><th>Pos</th><th>Nac</th><th>MED</th><th>ENE</th></tr>
+   ${[...c.ros].sort((a,b)=>(xids.has(b.id)-xids.has(a.id))||b.o-a.o).map(p=>{const bg=SW.a===p.id?"background:rgba(250,204,21,.22)":SW.b===p.id?"background:rgba(0,255,135,.2)":(!SW.on&&p.id===ap.id)?"background:rgba(0,243,255,.12)":"";return`<tr style="cursor:pointer;${bg}" data-a="sw" data-p="${p.id}"><td>${p.n} ${xids.has(p.id)?"<span class='g'>[XI]</span>":""} ${tag(p)}</td><td>${posTags(p,S.slots.find(s=>s.pid===p.id))}</td><td class="m">${fln(p.nat)}</td><td class="c">${p.o}${fmT(p)}</td><td>${p.e}%</td></tr>`;}).join("")}
    </table></div></div></div>
    ${A&&B?`<div class="swbar"><div>🔁 <b class="y">${A.n}</b> ⇄ <b class="g">${B.n}</b></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" data-a="swc">✔ Confirmar</button><button type="button" data-a="swx">✖ Cancelar</button></div></div>`:SW.on&&A?`<div class="swbar"><b class="y">${A.n}</b> seleccionado. Elige con quién intercambiarlo. <button type="button" data-a="swx" style="margin-left:6px">Cancelar</button></div>`:""}`;
   const sr=$("srol");if(sr)sr.onchange=e=>{const[q,i]=e.target.value.split(":"),sl=S.slots[SEL];sl.q=q;sl.rr=+i;sl.r=REP[q];render();};

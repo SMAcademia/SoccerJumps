@@ -280,3 +280,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 39 — Informes de polivalencia y mejoras
 - Cuando un jugador (o juvenil) completa el entrenamiento de una posición, el Segundo entrenador (o el de Fútbol Base) avisa: "X ya puede jugar de MCO · Mediocentro ofensivo. Su mejor rol ahí: 10 clásico", con los roles disponibles. Igual al dominar el otro lado (LI/LD).
 - El aviso de fin de temporada de la cantera suma los atributos ganados con el plan.
+
+## Fase 40 — Posiciones exactas en la lista de Dirección del equipo
+- La columna "Dem" pasa a "Pos": los titulares muestran la posición del hueco en que juegan (CAI, MCD, MCO, ED…) y, si no coincide con la natural, "(nat. XX)". Los suplentes muestran su posición natural.
+- Debajo, en pequeño, las posiciones ya aprendidas (≥60 %) y el otro lado si lo domina.
