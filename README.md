@@ -137,3 +137,6 @@ Próxima fase: Copa del Rey y Champions League.
 
 ## Avatares ilustrados (Fase 16)
 Agente del club y futbolista usan ilustraciones propias incrustadas en el HTML (`AVIMG`, `avImg`). Las expresiones (neutral, feliz, preocupado, enfadado, triste) se generan deformando cejas, ojos y boca con parches SVG y efectos de cómic (destellos, gota, vena, lágrima). Tu lado usa el agente tal cual; el agente del club es el mismo dibujo con el traje en el color del club.
+
+### Avatares por nacionalidad
+Hay 6 agentes y 6 futbolistas ilustrados. El jugador sale según su nacionalidad (África, Latinoamérica, Mediterráneo, norte de Europa, Asia) y el agente del club según su procedencia; tu agente es siempre el mismo. Las caras con sonrisa abierta redibujan la boca al cambiar de expresión.
