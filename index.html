@@ -42,7 +42,7 @@ ul{padding-left:18px;margin:6px 0 0}
 <div id="sel">
   <div class="card" style="text-align:center">
     <h2 style="margin:0 0 6px">SOCCER <span class="c">COACH</span> <span class="g">SIMULATOR</span></h2>
-    <div style="font-size:12px;color:#94a3b8">Elige club real · 10 temporadas · Pizarra y roles · Entrenos · Mercado y técnicos · Cantera · Obras</div>
+    <div style="font-size:12px;color:#94a3b8">Elige club real · 10 temporadas · Dirección del equipo y roles · Entrenos · Mercado y técnicos · Cantera · Obras</div>
     <div id="cont" style="margin-top:10px"></div>
   </div>
   <div id="tsel"></div><div id="tgrid" class="grid"></div>
@@ -58,7 +58,7 @@ ul{padding-left:18px;margin:6px 0 0}
   </div>
   <div class="tabs" id="tabs">
     <button type="button" class="on" data-t="off">🏢 Oficina</button>
-    <button type="button" data-t="tac">📋 Pizarra</button>
+    <button type="button" data-t="tac">📋 Dirección del equipo</button>
     <button type="button" data-t="trn">🏋️ Entrenos (3)</button>
     <button type="button" data-t="mkt">🔄 Mercado</button>
     <button type="button" data-t="can">🌱 Cantera</button>
@@ -143,12 +143,30 @@ const ROLES=[
 ];
 /* Penalización por jugar fuera de su demarcación: FIT[demarcación del jugador][grupo del hueco] */
 const FIT={POR:{POR:1,DEF:.3,MED:.25,DEL:.2},DEF:{POR:.25,DEF:1,MED:.9,DEL:.72},MED:{POR:.25,DEF:.9,MED:1,DEL:.9},DEL:{POR:.25,DEF:.72,MED:.9,DEL:1}};
-const FORMS={
- "4-3-3":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[35,55,3],[65,55,4],[50,40,5],[18,24,6],[50,18,9],[82,24,7]],
+const FORMS={"4-3-3":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[35,55,3],[65,55,4],[50,40,5],[18,24,6],[50,18,9],[82,24,7]],
+ "4-3-3 falso 9":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[35,55,3],[65,55,4],[50,42,5],[18,26,6],[50,20,8],[82,26,7]],
+ "4-3-3 con pivote":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[50,62,3],[30,48,4],[70,48,4],[18,24,6],[50,18,9],[82,24,7]],
  "4-4-2":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[14,50,10],[38,56,3],[62,56,4],[86,50,10],[38,22,9],[62,22,8]],
+ "4-4-2 rombo":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[50,63,3],[22,50,10],[78,50,10],[50,38,5],[38,20,9],[62,20,8]],
+ "4-4-2 doble punta":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[12,50,7],[38,56,3],[62,56,4],[88,50,7],[38,22,9],[62,20,9]],
  "4-2-3-1":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[38,64,3],[62,64,4],[16,38,10],[84,38,10],[50,40,5],[50,16,9]],
- "3-5-2":[[50,90,0],[25,76,1],[50,79,1],[75,76,1],[10,52,10],[90,52,10],[35,57,3],[65,57,4],[50,38,5],[38,20,9],[62,20,8]]
-};
+ "4-2-3-1 extremos":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[38,64,3],[62,64,4],[16,36,6],[84,36,7],[50,40,5],[50,16,9]],
+ "4-1-4-1":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[50,66,3],[14,46,10],[38,50,4],[62,50,4],[86,46,10],[50,18,9]],
+ "4-5-1":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[14,50,10],[32,56,3],[50,46,4],[68,56,3],[86,50,10],[50,18,9]],
+ "4-3-2-1":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[30,58,3],[50,62,4],[70,58,3],[34,38,5],[66,38,5],[50,16,9]],
+ "4-4-1-1":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[14,52,10],[38,58,3],[62,58,4],[86,52,10],[50,36,5],[50,16,9]],
+ "4-2-2-2":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[38,64,3],[62,64,4],[28,42,5],[72,42,5],[38,20,9],[62,20,8]],
+ "3-5-2":[[50,90,0],[25,76,1],[50,79,1],[75,76,1],[10,52,10],[90,52,10],[35,57,3],[65,57,4],[50,38,5],[38,20,9],[62,20,8]],
+ "3-4-3":[[50,90,0],[25,76,1],[50,79,1],[75,76,1],[12,54,2],[38,58,3],[62,58,4],[88,54,2],[18,24,6],[50,18,9],[82,24,7]],
+ "3-4-1-2":[[50,90,0],[25,76,1],[50,79,1],[75,76,1],[12,54,2],[38,58,3],[62,58,4],[88,54,2],[50,38,5],[38,20,9],[62,20,8]],
+ "3-4-2-1":[[50,90,0],[25,76,1],[50,79,1],[75,76,1],[12,54,2],[38,58,3],[62,58,4],[88,54,2],[34,34,5],[66,34,5],[50,16,9]],
+ "3-5-1-1":[[50,90,0],[25,76,1],[50,79,1],[75,76,1],[10,52,10],[90,52,10],[35,58,3],[65,58,4],[50,48,4],[50,36,5],[50,16,9]],
+ "5-3-2":[[50,90,0],[10,66,2],[30,76,1],[50,79,1],[70,76,1],[90,66,2],[35,52,3],[65,52,4],[50,40,5],[38,20,9],[62,20,8]],
+ "5-4-1":[[50,90,0],[10,66,2],[30,76,1],[50,79,1],[70,76,1],[90,66,2],[16,46,10],[38,52,3],[62,52,4],[84,46,10],[50,18,9]],
+ "5-2-3":[[50,90,0],[10,66,2],[30,76,1],[50,79,1],[70,76,1],[90,66,2],[38,50,3],[62,50,4],[18,24,6],[50,18,9],[82,24,7]]};
+const FORMS_BASE=Object.keys(FORMS);
+(function(){try{const c=JSON.parse(localStorage.getItem("scs_cf_v1")||"{}");Object.keys(c).forEach(k=>{if(Array.isArray(c[k])&&c[k].length===11)FORMS[k]=c[k];});}catch(e){}})();
+const saveCF=()=>{try{const c={};Object.keys(FORMS).forEach(k=>{if(!FORMS_BASE.includes(k))c[k]=FORMS[k];});localStorage.setItem("scs_cf_v1",JSON.stringify(c));}catch(e){}};
 /* [nombre, fatiga, categoría, ganancia semanal] */
 const TASKS=[
  ["TÁCTICA: Salida de Balón",6,"tac",6],["TÁCTICA: Basculación Defensiva",7,"tac",6],["TÁCTICA: Transición Rápida",8,"tac",7],
@@ -1221,7 +1239,7 @@ function render(){
 }
 function offView(v,c){
   const tips=[`📅 ${fmtD(curT())}${S.day<0?" · pretemporada":" · semana "+(Math.floor(S.day/7)+1)}`,(()=>{const nm=nextMatchDay();return`⏭ Próximo partido: ${nm===null?"—":fmtD(dayT(nm))}${nm===S.day?" (¡hoy!)":""}`;})()],st=S.slots.map(s=>c.ros.find(p=>p.id===s.pid));
-  if(st.some(bad))tips.push("🚨 Tienes bajas en el XI (lesión, sanción o selección). Se sustituirán solos, pero revisa la Pizarra.");
+  if(st.some(bad))tips.push("🚨 Tienes bajas en el XI (lesión, sanción o selección). Se sustituirán solos, pero revisa la Dirección del equipo.");
   if(st.filter(p=>p.e<68).length>=2)tips.push("⚡ Varios titulares cansados. Elige Recuperación Activa en Entrenos o rota la plantilla.");
   if(NATREQ[c.n])tips.push(`🛡️ ${c.n} solo admite jugadores ${NATREQ[c.n]}.`);
   tips.push(winTxt());
@@ -1251,6 +1269,7 @@ function tacView(v,c){
   const tag=p=>`${p.inj?`<span class='k'>(Les ${p.inj}j)</span>`:""}${p.sus?`<span class='k'>(Sanc)</span>`:""}${p.sel?`<span class='k'>(Selec.)</span>`:""}${p.mh?`<span class='k'>(Mental ${p.mh}j)</span>`:""}`;
   v.innerHTML=`<div class="row"><div class="col"><div class="card">
    <div style="display:flex;gap:6px;margin-bottom:8px"><select id="sfor" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(FORMS).map(f=>`<option ${f===S.form?"selected":""}>${f}</option>`).join("")}</select><button type="button" data-a="auto">🪄 Auto XI</button><button type="button" class="${SW.on?"p":""}" data-a="swm">🔁 Cambios</button></div>
+   <div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" data-a="fsave" style="flex:1">💾 Guardar como sistema nuevo</button>${FORMS_BASE.includes(S.form)?"":`<button type="button" data-a="fdel">🗑 Borrar</button>`}</div>
    ${SW.on?`<div class="y" style="font-size:12px;margin-bottom:6px">Modo cambios: toca un jugador del campo o de la lista y después otro. Se intercambian al confirmar.</div>`:""}
    <div style="font-size:11px;text-align:center;margin-bottom:6px" class="m">ATA <b class="c">${r.A.toFixed(0)}</b> · MED <b class="c">${r.M.toFixed(0)}</b> · DEF <b class="c">${r.D.toFixed(0)}</b> · POR <b class="c">${r.G.toFixed(0)}</b></div>
    <div class="pitch">${S.slots.map((s,i)=>{const p=c.ros.find(x=>x.id===s.pid),bd=bad(p)||FIT[p.p][ROLES[s.r].g]<1;return`<div class="node ${!SW.on&&i===SEL?"on":""} ${bd?"bad":""} ${SW.a===p.id?"swa":""} ${SW.b===p.id?"swb":""}" style="left:${s.x}%;top:${s.y}%" data-a="sl" data-i="${i}"><div class="dot">${p.o}</div><div class="lbl">${p.n.split(" ").pop()}</div></div>`;}).join("")}</div>
@@ -1760,6 +1779,9 @@ const ACT={
  cont:()=>{S=load();$("sel").classList.add("hide");$("app").classList.remove("hide");TAB="off";SEL=0;render();if(S.over)openSeasonModal();},
  play,
  sl:d=>{const pid=S.slots[+d.i].pid;if(SW.on)swPick(pid);else{SEL=+d.i;render();}},
+ fsave:()=>{const n=(prompt("Nombre del sistema (ej. 4-4-2 mi rombo):","")||"").trim().slice(0,28);if(!n)return;if(FORMS_BASE.includes(n))return toast("Ese nombre es de un sistema predefinido");if(FORMS[n]&&!confirm("Ya existe «"+n+"». ¿Sobrescribir?"))return;
+   FORMS[n]=S.slots.map(s=>[Math.round(s.x),Math.round(s.y),s.r]);saveCF();S.form=n;toast("Sistema «"+n+"» guardado");render();},
+ fdel:()=>{const n=S.form;if(FORMS_BASE.includes(n)||!FORMS[n])return;if(!confirm("¿Borrar el sistema «"+n+"»?"))return;delete FORMS[n];saveCF();S.form="4-3-3";S.slots=autoSlots(me(),S.form,true);SEL=0;toast("Sistema borrado");render();},
  mv:d=>{const s=S.slots[SEL];s.x=clamp(s.x+(+d.dx),6,94);s.y=clamp(s.y+(+d.dy),8,94);render();},
  auto:()=>{S.slots=autoSlots(me(),S.form,true);toast("XI automático aplicado");render();},
  sw:d=>{

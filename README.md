@@ -108,3 +108,8 @@ Próxima fase: Copa del Rey y Champions League.
 - La energía se recupera cada día (fisio, preparador y gimnasio ayudan) y ya no se desploma en pretemporada.
 - Entrenos: se ejecutan en cualquier momento de la semana (no en día de partido), una vez por semana y tarea; la semana se reinicia el lunes.
 - Pretemporada: amistosos y torneo con fecha propia; si pasas la fecha sin jugar, se descarta.
+
+## Fase 12 · Dirección del equipo
+- La pestaña «Pizarra» pasa a llamarse **Dirección del equipo**.
+- 22 sistemas predefinidos con variantes: 4-4-2 (línea, rombo, doble punta), 4-3-3 (clásico, falso 9, con pivote), 4-2-3-1, 4-1-4-1, 4-5-1, 4-3-2-1, 4-4-1-1, 4-2-2-2, 3-5-2, 3-4-3, 3-4-1-2, 3-4-2-1, 3-5-1-1, 5-3-2, 5-4-1, 5-2-3.
+- **Guardar como sistema nuevo**: guarda las posiciones y roles actuales con el nombre que quieras; se conserva entre partidas. Los sistemas propios se pueden borrar.
