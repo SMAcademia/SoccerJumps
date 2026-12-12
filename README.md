@@ -231,3 +231,7 @@ El Mercado tiene ahora dos pestañas: **⚽ Mercado** y **📋 Transferibles**. 
 
 ## Fase 30 — Mercado reorganizado
 El Mercado tiene tres pestañas: **📋 Transferibles** y **🔁 Cedibles** (jugadores de otros clubes con sus condiciones de contrato públicas y la MED oculta) y **🆓 Libres** (agentes libres y buscador por nombre). Desaparece el listado aleatorio de jugadores de otros clubes. Al final de cada pestaña ves tus propios listados con un botón "Quitar"; para añadir a alguien, usa su ficha en Plantilla.
+
+## Fase 31 — Acciones directas en el Buzón
+- **Lesiones:** el aviso del Médico/Fisioterapeuta trae botones: 🩺 Equipo médico (€0.1M, acorta la baja), 💆 Fisioterapeuta (€0.05M, acorta menos pero devuelve +8 de energía) o dejar que evolucione. Funciona con cualquiera de los dos profesionales contratados.
+- **Informes del Analista de Vídeo:** botones para cambiar la estrategia (Posesión, Presión alta, Contraataque, Bloque bajo) sin salir del buzón; ⭐ marca la recomendada y ✅ la activa.

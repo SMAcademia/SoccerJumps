@@ -994,18 +994,20 @@ function stfAdv(r,c){
   }
   return out;
 }
-function stfPost(r,k,sub,body,ic){
+function rvAc(k,cur,best){return `<div class="m" style="font-size:11px;width:100%">Cambiar estrategia:</div>`+PLANS.map((q,i)=>`<button type="button" class="${i===cur?"p":""}" data-a="rvp" data-k="${k}" data-v="${i}" data-b="${best}">${i===cur?"✅ ":i===best?"⭐ ":""}${q.n}</button>`).join("");}
+function stfPost(r,k,sub,body,ic,ac){
   S.stm=S.stm||[];if(S.stm.some(x=>x.k===k))return;
   S.stm.unshift({k,d:S.day,sea:S.sea,r,ic,sub,t:body});if(S.stm.length>25)S.stm.length=25;
-  inbPush({ic,from:r,sub,pv:"Cuerpo técnico",u:true,body});
+  inbPush({ic,from:r,sub,pv:"Cuerpo técnico",u:true,body,...(ac?{ac}:{})});
 }
 function stfTick(c){
   if(!S.staff||!S.staff.length)return;
   const wk=S.sea+"-"+S.md,xi=S.slots.map(s=>c.ros.find(p=>p.id===s.pid)).filter(Boolean);
-  if(has("Médico"))c.ros.forEach(p=>{if(p.inj>0&&!p.msgInj){p.msgInj=1;stfPost("Médico","inj"+p.id+wk,`Lesión de ${p.n}`,`${p.n} estará de baja unas ${p.inj} jornada(s).`,"🩺");}else if(p.inj<=0&&p.msgInj)p.msgInj=0;});
+  if(has("Médico")||has("Fisioterapeuta"))c.ros.forEach(p=>{if(p.inj>0&&!p.msgInj){p.msgInj=1;stfPost(has("Médico")?"Médico":"Fisioterapeuta","inj"+p.id+wk,`Lesión de ${p.n}`,`${p.n} estará de baja unas ${p.inj} jornada(s). ¿Quién se encarga?`,"🩺",
+    `<button type="button" class="p" data-a="trt" data-w="med" data-p="${p.id}">🩺 Equipo médico (€0.1M)</button><button type="button" data-a="trt" data-w="fis" data-p="${p.id}">💆 Fisioterapeuta (€0.05M)</button><button type="button" data-a="trtn" data-p="${p.id}">Dejar que evolucione</button>`);}else if(p.inj<=0&&p.msgInj){p.msgInj=0;S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-a="trt" data-w="med" data-p="'+p.id+'"')));}});
   if(has("Preparador Físico")){const t=xi.filter(p=>p.e<68);if(t.length>=3)stfPost("Preparador Físico","tir"+wk,"Titulares cansados",`${t.length} titulares están por debajo del 68%. Considera Recuperación Activa o rotar.`,"💪");}
   if(has("Psicólogo"))c.ros.forEach(p=>{if(morOf(p)<45&&!p.msgMor){p.msgMor=1;stfPost("Psicólogo","mor"+p.id+wk,`${p.n} está descontento`,`${p.n} tiene la moral muy baja. Conviene hablar con él o revisar su contrato.`,"🧠");}else if(morOf(p)>=55&&p.msgMor)p.msgMor=0;});
-  if(has("Analista de Vídeo")){const n=nextOpp();if(n){const os=cst(n.o),best=+Object.keys(BEATS).find(k=>BEATS[k]===os);stfPost("Analista de Vídeo","rv"+wk,`Informe: ${n.o.n}`,`Juegan ${PLANS[os].n}. Plan recomendado: ${PLANS[best].n}${S.sty.plan===best?" (ya lo tienes)":""}.`,"🎥");}}
+  if(has("Analista de Vídeo")){const n=nextOpp();if(n){const os=cst(n.o),best=+Object.keys(BEATS).find(k=>BEATS[k]===os);stfPost("Analista de Vídeo","rv"+wk,`Informe: ${n.o.n}`,`Juegan ${PLANS[os].n}. Plan recomendado: ${PLANS[best].n}${S.sty.plan===best?" (ya lo tienes)":""}.`,"🎥",rvAc(wk,S.sty.plan,best));}}
   if(has("2º Entrenador")){const nb=xi.filter(bad).length;if(nb>=2)stfPost("2º Entrenador","bj"+wk,"Bajas en el once",`Tienes ${nb} titulares no disponibles. Revisa la Dirección del equipo.`,"📝");}
   if(has("Ojeador Cantera"))S.youths.forEach(y=>{if(y.pot>=82&&!y.msg){y.msg=1;stfPost("Ojeador Cantera","yt"+y.id,`Promesa: ${y.n}`,`${y.n} (${y.p}, ${y.a} años) apunta a potencial ${y.pot}.`,"🔭");}});
 }
@@ -3059,12 +3061,22 @@ const ACT={
  acs:d=>{AC.c=d.c;render();},
  trt:d=>{
    const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||p.trt)return;
-   const mental=p.mh>0,e=mental?ef("Psicólogo"):Math.max(ef("Médico"),ef("Fisioterapeuta")*.7);
+   const clr=()=>{S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-p="'+p.id+'"')&&m.ac.includes('data-a="trt"')));};
+   if(!(p.inj>0||p.mh>0)){clr();save();return render();}
+   const mental=p.mh>0,w=d.w||(mental?"":"auto");
+   let e,cost=.1,rec=0;
+   if(mental){e=ef("Psicólogo");}
+   else if(w==="fis"){e=ef("Fisioterapeuta")*.8;cost=.05;rec=1;if(!ef("Fisioterapeuta"))return toast("Necesitas un Fisioterapeuta");}
+   else if(w==="med"){e=ef("Médico");if(!e)return toast("Necesitas un Médico");}
+   else e=Math.max(ef("Médico"),ef("Fisioterapeuta")*.7);
    if(!e)return toast(mental?"Necesitas un Psicólogo":"Necesitas un Médico o Fisioterapeuta");
-   if(c.cash<.1)return toast("Falta presupuesto");c.cash=+(c.cash-.1).toFixed(2);
+   if(c.cash<cost)return toast("Falta presupuesto");c.cash=+(c.cash-cost).toFixed(2);
    const f=1-.3*e;if(mental)p.mh=Math.max(1,Math.floor(p.mh*f));else p.inj=Math.max(1,Math.floor(p.inj*f));
-   p.trt=true;log(`🩺 Tratamiento a ${p.n}: ${mental?`baja mental ${p.mh}j`:`lesión ${p.inj}j`}.`);save();render();
+   if(rec)p.e=Math.min(100,(p.e||70)+8);
+   p.trt=true;clr();log(`${w==="fis"?"💆":"🩺"} ${w==="fis"?"Fisioterapia":"Tratamiento"} a ${p.n}: ${mental?`baja mental ${p.mh}j`:`lesión ${p.inj}j`}.`);save();render();
  },
+ rvp:d=>{S.sty.plan=+d.v;const m=(S.inb||[]).find(x=>x.ac&&x.ac.includes('data-a="rvp" data-k="'+d.k+'"'));if(m){m.ac=rvAc(d.k,+d.v,+d.b);m.pv="Plan aplicado: "+PLANS[+d.v].n;}log(`🎯 Estrategia cambiada a ${PLANS[+d.v].n}.`);save();render();},
+ trtn:d=>{S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-a="trtn" data-p="'+d.p+'"')));save();render();},
  fxa:()=>{if(S.fx.length>=6)return toast("Máximo 6 objetivos");const t=$("fxt").value,a=$("fxa").value;S.fx.push({id:id(),t:t[0],k:t.slice(2),a});save();render();},
  fxd:d=>{S.fx=S.fx.filter(f=>f.id!==d.i);save();render();},
  hst:d=>{
