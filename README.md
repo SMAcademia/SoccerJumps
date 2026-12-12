@@ -225,3 +225,6 @@ Los veteranos de tu plantilla pueden retirarse desde los 35 años (antes solo a 
 
 ## Fase 28 — Transferibles y cedibles (adiós a la venta directa)
 Ya no se puede vender a un jugador cuando quieras. Marca a quien quieras mover como **Transferible** o **Cedible** (desde su ficha o la lista de Mercado) y espera ofertas de otros clubes en el Buzón durante las ventanas de mercado. Cuanto mejor y más joven, más interés; los veteranos o de bajo nivel pueden no recibir nada. Las ofertas por jugadores listados suelen quedar por debajo de su valor y se pueden negociar. Las ofertas espontáneas por estrellas (75+) siguen existiendo, pero son raras.
+
+## Fase 29 — Pestaña de transferibles de otros clubes
+El Mercado tiene ahora dos pestañas: **⚽ Mercado** y **📋 Transferibles**. La segunda lista a los jugadores que otros clubes quieren traspasar o ceder, con sus condiciones de contrato públicas (salario semanal, temporadas, cláusula, reventa). La MED sigue oculta ("?") hasta observarlos con un ojeador. Las listas se renuevan al empezar la temporada, al pulsar Renovar y cada 15 días con la ventana abierta.
