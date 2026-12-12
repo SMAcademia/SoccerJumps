@@ -2228,6 +2228,10 @@ function inboxMsgs(){
       ac:`<button type="button" class="p" data-a="ptp" ${hoy?"":"disabled"}>${hoy?"▶ Jugar hoy":"Programado"}</button><button type="button" data-a="ptq">🚫 Abandonar torneo</button>`});}
   }
   const pos=tableOrder().findIndex(x=>x.i===S.me)+1;
+  (S.inb||[]).forEach(x=>{if(!x.ac){
+    if(x.from==="Analista de Vídeo"&&/^Informe: /.test(x.sub||"")){const k=S.clubs.find(q=>q.n===x.sub.slice(9));if(k){const os=cst(k),best=+Object.keys(BEATS).find(b=>BEATS[b]===os);x.ac=rvAc("o"+x.id,S.sty.plan,best);}}
+    else if(/^Lesión de /.test(x.sub||"")){const p=c.ros.find(q=>q.n===x.sub.slice(10)&&q.inj>0&&!q.trt);if(p)x.ac=`<button type="button" class="p" data-a="trt" data-w="med" data-p="${p.id}">🩺 Equipo médico (€0.1M)</button><button type="button" data-a="trt" data-w="fis" data-p="${p.id}">💆 Fisioterapeuta (€0.05M)</button><button type="button" data-a="trtn" data-p="${p.id}">Dejar que evolucione</button>`;}
+  }});
   (S.inb||[]).forEach(x=>m.push({...x,ac:(x.ac||"")+`<button type="button" data-a="dis" data-id="${x.id}">Archivar</button>`}));
   (S.bids||[]).forEach(b=>{const p=c.ros.find(x=>x.id===b.pid),k=S.clubs[b.club];if(!p||!k)return;
    m.push({id:b.id,ic:"📨",from:k.n,sub:b.type==="buy"?`${k.n} ofrece €${b.fee}M por ${p.n}`:`${k.n} pide la cesión de ${p.n}`,pv:`Caduca el ${fmtD(dayT(b.exp))}`,u:true,

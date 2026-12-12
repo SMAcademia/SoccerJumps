@@ -235,3 +235,5 @@ El Mercado tiene tres pestañas: **📋 Transferibles** y **🔁 Cedibles** (jug
 ## Fase 31 — Acciones directas en el Buzón
 - **Lesiones:** el aviso del Médico/Fisioterapeuta trae botones: 🩺 Equipo médico (€0.1M, acorta la baja), 💆 Fisioterapeuta (€0.05M, acorta menos pero devuelve +8 de energía) o dejar que evolucione. Funciona con cualquiera de los dos profesionales contratados.
 - **Informes del Analista de Vídeo:** botones para cambiar la estrategia (Posesión, Presión alta, Contraataque, Bloque bajo) sin salir del buzón; ⭐ marca la recomendada y ✅ la activa.
+
+Los avisos antiguos del buzón (informes del Analista y lesiones guardados antes de la Fase 31) también muestran ahora los botones de acción.
