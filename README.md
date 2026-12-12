@@ -195,3 +195,6 @@ Al terminar cada partido aparece una pantalla con marcador, posesión, tiros, ti
 Cambios de la IA: los rivales hacen hasta 3 cambios (desde el min. 55, más probables si van perdiendo) por posición y cansancio; un jugador sustituido ya no puede volver a entrar.
 
 Cambios: máximo 5 por partido en 3 ventanas (el descanso no cuenta; varios cambios en el mismo minuto son una ventana). Amistosos: 7 cambios sin límite de ventanas. Igual para la IA.
+
+## Fase 23 — Comité de Disciplina
+Roja directa: el comité decide 2 o más partidos según la acción (entrada violenta 2, juego peligroso 2, insultos 3, agresión 4-5). Doble amarilla: 1 partido. Acumulación de amarillas: 5 en liga y 2 en Copa/Europa (1 partido). Las sanciones de liga y de Copa/Europa son independientes y se cumplen en su competición. Se muestran en la pantalla de estadísticas y en el registro.
