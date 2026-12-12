@@ -184,6 +184,11 @@ const roleOf=(p,q)=>{const R=POSROLES[q]||[""];let i=p.rls&&p.rls[q]!=null?p.rls
   if(i<0||i>=R.length){let best=-1,bs=-1;for(let j=0;j<R.length;j++){const v=roleApt(p,q,j)+(hsh(String(p.id)+q+j)%100)/100;if(v>bs){bs=v;best=j;}}i=best;}
   const d=ROLEDEF[q]?ROLEDEF[q][i]:null;return{i,n:R[i],apt:Math.round(roleApt(p,q,i)),m:d?d.m:[1,1,1]};};
 const slotQ=r=>r===0?"POR":RF[r];
+const POSBASE={POR:{a:0,m:.05,d:1},CEN:{a:.05,m:.1,d:1},LAT:{a:.3,m:.3,d:.65},CAR:{a:.35,m:.3,d:.6},MCD:{a:.1,m:.55,d:.6},MC:{a:.25,m:.8,d:.4},MP:{a:.65,m:.65,d:.05},MLA:{a:.45,m:.6,d:.25},EXT:{a:.9,m:.35,d:.05},DC:{a:.95,m:.3,d:.02}};
+const OLD2ROLE=[0,0,0,0,1,1,1,0,1,0,1],REP={POR:0,CEN:1,LAT:2,CAR:2,MCD:3,MC:4,MP:5,EXT:7,DC:9,MLA:10};
+const slotPos=s=>s.q||(s.r===0?"POR":RF[s.r]);
+const slotRI=s=>s.rr!=null?s.rr:OLD2ROLE[s.r];
+const slotW=s=>{const q=slotPos(s),B=POSBASE[q],d=ROLEDEF[q]&&ROLEDEF[q][slotRI(s)],m=d?d.m:[1,1,1];return{a:B.a*m[0],m:B.m*m[1],d:B.d*m[2]};};
 const CLUS=[["LAT","CAR"],["MC","MLA"]];const sameCl=(a,b)=>CLUS.some(c=>c.includes(a)&&c.includes(b));
 function finePos(p){if(p.fp)return p.fp;const a=p.ad,h=hsh(String(p.id));let r;
   if(p.p==="POR")r="POR";
@@ -194,7 +199,7 @@ function finePos(p){if(p.fp)return p.fp;const a=p.ad,h=hsh(String(p.id));let r;
 const slotSide=x=>x<45?"I":x>55?"D":"C";
 const sideOf=p=>{if(!p.sd)p.sd=hsh(String(p.id)+"s")%100<36?"I":"D";return p.sd;};
 const SIDEPOS=["LAT","CAR","MLA","EXT"];
-const fitG=(p,g,r,x)=>{const b0=FIT[p.p][g];if(r==null||!RF[r])return b0;const q=RF[r];let f;
+const fitG=(p,g,q,x)=>{const b0=FIT[p.p][g];if(!q||q==="POR")return b0;let f;
   if(q===finePos(p))f=b0;else if(sameCl(q,finePos(p)))f=b0*.985;else{const b=b0*(p.p===g?.93:1),v=p.vf&&p.vf[q];f=v?b+(1-b)*Math.min(100,v)/100:b;}
   if(x!=null&&SIDEPOS.includes(q)){const sd=slotSide(x);if(sd!=="C"&&sideOf(p)!==sd)f*=.9+.1*Math.min(100,p.sf||0)/100;}
   return f;};
@@ -489,10 +494,10 @@ function autoSlots(c,form,skipBad){
   for(const i of order){
     const[x,y,r]=lay[i],g=ROLES[r].g;let best=null,bs=-1;
     for(const pass of skipBad?[1,0]:[0]){
-      for(const p of c.ros){if(used.has(p.id)||(pass&&bad(p)))continue;const s=p.o*fitG(p,g,r,x);if(s>bs){bs=s;best=p;}}
+      for(const p of c.ros){if(used.has(p.id)||(pass&&bad(p)))continue;const s=p.o*fitG(p,g,slotPos({r}),x);if(s>bs){bs=s;best=p;}}
       if(best)break;
     }
-    used.add(best.id);out[i]={x,y,r,pid:best.id};
+    used.add(best.id);out[i]={x,y,r,q:slotPos({r}),rr:OLD2ROLE[r],pid:best.id};
   }
   return out;
 }
@@ -502,7 +507,7 @@ function fixXI(){
   S.slots.forEach(s=>{
     const p=c.ros.find(x=>x.id===s.pid);if(!bad(p))return;
     const g=ROLES[s.r].g;let best=null,bs=-1;
-    for(const q of c.ros){if(xi.has(q.id)||bad(q))continue;const v=q.o*fitG(q,g,s.r,s.x);if(v>bs){bs=v;best=q;}}
+    for(const q of c.ros){if(xi.has(q.id)||bad(q))continue;const v=q.o*fitG(q,g,slotPos(s),s.x);if(v>bs){bs=v;best=q;}}
     if(best){xi.delete(p.id);xi.add(best.id);s.pid=best.id;n++;log(`🔁 ${best.n} entra por ${p.n} (${p.inj>0?"lesión":p.sus>0?"sanción":"selección"}).`);}
   });
   return n;
@@ -514,10 +519,10 @@ function calc(c,slots,o){
   for(const s of slots){
     if(s.out){outs++;continue;}
     const p=c.ros.find(x=>x.id===s.pid),R=ROLES[s.r];
-    const fi=fitG(p,R.g,s.r,s.x);if(fi<.97)oop++;
-    const rd=roleOf(p,slotQ(s.r)||"POR"),ap=clamp(1+(rd.apt-70)*.0015,.96,1.04);
-    const e=p.o*fi*ap*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
-    sa+=e*(1+.12*(rd.m[0]-1))*R.a;wa+=R.a;sm+=e*(1+.12*(rd.m[1]-1))*R.m;wm+=R.m;sd+=e*(1+.12*(rd.m[2]-1))*R.d;wd+=R.d;
+    const q=slotPos(s),ri=slotRI(s),fi=fitG(p,R.g,q,s.x);if(fi<.97)oop++;
+    const rdf=ROLEDEF[q]&&ROLEDEF[q][ri],rm=rdf?rdf.m:[1,1,1],ap=clamp(1+(roleApt(p,q,ri)-70)*.0015,.96,1.04),fv=(!POSROLES[q]||roleOf(p,q).i===ri)?1.01:.985,W=slotW(s);
+    const e=p.o*fi*ap*fv*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
+    sa+=e*(1+.12*(rm[0]-1))*W.a;wa+=W.a;sm+=e*(1+.12*(rm[1]-1))*W.m;wm+=W.m;sd+=e*(1+.12*(rm[2]-1))*W.d;wd+=W.d;
     if(R.g==="POR")gk=e;
     if(R.g==="DEF"){dy+=s.y;dn++;}
   }
@@ -708,7 +713,7 @@ function step(m){
 }
 function bestSub(t,slot){
   const g=ROLES[slot.r].g,xi=new Set(t.slots.map(s=>s.pid));let best=null,bs=-1;
-  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id)||q.id in t.mo)continue;const v=q.o*fitG(q,g,slot.r,slot.x);if(v>bs){bs=v;best=q;}}
+  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id)||q.id in t.mo)continue;const v=q.o*fitG(q,g,slotPos(slot),slot.x);if(v>bs){bs=v;best=q;}}
   return best;
 }
 const subsLeft=(m,t)=>(m.pre?7:5)-Object.keys(t.mi).length;
@@ -722,7 +727,7 @@ function chance(m,sd,t,ot,T,O,ev){
   const att=t.slots.filter(s=>!s.out&&ROLES[s.r].g!=="POR");
   const sp=Math.random()<.07?(Math.random()<.45?"pen":"fal"):null;
   const spk=s=>{const p=t.c.ros.find(x=>x.id===s.pid);return p.at?p.at[sp]:p.o;};
-  const sh=sp?[...att].sort((a,b)=>spk(b)-spk(a))[0]:wpick(att,s=>ROLES[s.r].a*t.c.ros.find(x=>x.id===s.pid).o+.01);
+  const sh=sp?[...att].sort((a,b)=>spk(b)-spk(a))[0]:wpick(att,s=>slotW(s).a*t.c.ros.find(x=>x.id===s.pid).o+.01);
   const shP=t.c.ros.find(x=>x.id===sh.pid);
   const psO=pid=>m.ps[pid]=m.ps[pid]||{sh:0,sot:0,g:0,a:0,sv:0},S1=m.st[sd],P1=psO(shP.id),gkS=ot.slots.find(s=>ROLES[s.r].g==="POR"&&!s.out);
   {const fx=((FORMS[t.isMe?S.form:"4-3-3"]||[])[t.slots.indexOf(sh)]||[50])[0],sd2=Math.random()<.3?pick(["L","C","R"]):(fx<36?"L":fx>64?"R":"C");S1.sh++;S1[sd2]++;P1.sh++;}
@@ -733,7 +738,7 @@ function chance(m,sd,t,ot,T,O,ev){
     S1.sot++;P1.sot++;P1.g++;
     t.gl++;if(m.pre){}else if(m.x)shP.cg=(shP.cg||0)+1;else shP.g++;
     let as="",aid=null;
-    if(Math.random()<.65){const c2=t.slots.filter(s=>!s.out&&s.pid!==sh.pid&&ROLES[s.r].g!=="POR");const a=wpick(c2,s=>ROLES[s.r].m*t.c.ros.find(x=>x.id===s.pid).o);as=` (asistencia de ${nm(t,a.pid)})`;aid=a.pid;psO(aid).a++;if(!m.pre){const ap=t.c.ros.find(x=>x.id===aid);ap.as=(ap.as||0)+1;}}
+    if(Math.random()<.65){const c2=t.slots.filter(s=>!s.out&&s.pid!==sh.pid&&ROLES[s.r].g!=="POR");const a=wpick(c2,s=>slotW(s).m*t.c.ros.find(x=>x.id===s.pid).o);as=` (asistencia de ${nm(t,a.pid)})`;aid=a.pid;psO(aid).a++;if(!m.pre){const ap=t.c.ros.find(x=>x.id===aid);ap.as=(ap.as||0)+1;}}
     m.goals.push({min:m.min,sd,n:shP.n,pid:shP.id,as:aid});m.flash=45;
     ev.push({t:"g",min:m.min,sd,tx:`⚽ ¡GOOOL de ${t.c.s}! ${shP.n}${sp==="pen"?" (penalti)":sp==="fal"?" (falta)":""}${as}. ${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s}`});
   }else{
@@ -2343,16 +2348,16 @@ function tacView(v,c){
    <div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" data-a="fsave" style="flex:1">💾 Guardar como sistema nuevo</button>${FORMS_BASE.includes(S.form)?"":`<button type="button" data-a="fdel">🗑 Borrar</button>`}</div>
    ${SW.on?`<div class="y" style="font-size:12px;margin-bottom:6px">Modo cambios: toca un jugador del campo o de la lista y después otro. Se intercambian al confirmar.</div>`:""}
    <div style="font-size:11px;text-align:center;margin-bottom:6px" class="m">ATA <b class="c">${r.A.toFixed(0)}</b> · MED <b class="c">${r.M.toFixed(0)}</b> · DEF <b class="c">${r.D.toFixed(0)}</b> · POR <b class="c">${r.G.toFixed(0)}</b></div>
-   <div class="pitch">${S.slots.map((s,i)=>{const p=c.ros.find(x=>x.id===s.pid),bd=bad(p)||fitG(p,ROLES[s.r].g,s.r,s.x)<1;return`<div class="node ${!SW.on&&i===SEL?"on":""} ${bd?"bad":""} ${SW.a===p.id?"swa":""} ${SW.b===p.id?"swb":""}" style="left:${s.x}%;top:${s.y}%" data-a="sl" data-i="${i}"><div class="dot">${p.o}</div><div class="lbl">${p.n.split(" ").pop()}</div></div>`;}).join("")}</div>
+   <div class="pitch">${S.slots.map((s,i)=>{const p=c.ros.find(x=>x.id===s.pid),bd=bad(p)||fitG(p,ROLES[s.r].g,slotPos(s),s.x)<1;return`<div class="node ${!SW.on&&i===SEL?"on":""} ${bd?"bad":""} ${SW.a===p.id?"swa":""} ${SW.b===p.id?"swb":""}" style="left:${s.x}%;top:${s.y}%" data-a="sl" data-i="${i}"><div class="dot">${p.o}</div><div class="lbl">${p.n.split(" ").pop()}</div><div class="lbl" style="font-size:8px;opacity:.7">${posCode(slotPos(s),slotSide(s.x)==="D"?"D":"I")}</div></div>`;}).join("")}</div>
    ${SW.on?"":`<div style="margin-top:8px;font-size:12px"><strong class="y">${ap.n} (${ap.p} · MED ${ap.o}${fmT(ap)} · ENE ${ap.e}%)</strong>${ap.at?`<div class="m" style="font-size:10px">TEC ${ap.at.tec} · TAC ${ap.at.tac} · FIS ${ap.at.fis} · MEN ${ap.at.men} · PEN ${ap.at.pen} · FAL ${ap.at.fal} <button type="button" data-a="pc" data-p="${ap.id}">📋 Ficha</button></div>`:""}
     <div style="display:flex;gap:4px;margin:6px 0"><button type="button" data-a="mv" data-dx="0" data-dy="-6">⬆</button><button type="button" data-a="mv" data-dx="0" data-dy="6">⬇</button><button type="button" data-a="mv" data-dx="-7" data-dy="0">⬅</button><button type="button" data-a="mv" data-dx="7" data-dy="0">➡</button>
-    <select id="srol" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${ROLES.map((ro,i)=>`<option value="${i}" ${i===sl.r?"selected":""}>${ro.n}</option>`).join("")}</select></div></div>`}
+    <select id="srol" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(POSROLES).map(q=>`<optgroup label="${q==="POR"?"POR":posCode(q,slotSide(sl.x)==="D"?"D":"I")+" · "+FPN[q]}">${POSROLES[q].map((n,i)=>`<option value="${q}:${i}" ${slotPos(sl)===q&&slotRI(sl)===i?"selected":""}>${posCode(q,slotSide(sl.x)==="D"?"D":"I")} · ${n}</option>`).join("")}</optgroup>`).join("")}</select></div></div>`}
     <div class="m" style="font-size:10px;margin-top:6px">Borde rosa = no disponible o fuera de posición. Plantilla: ${c.ros.length}/${MAXS}.</div></div></div>
    <div class="col">${tacCard()}<div class="card"><table><tr><th>Jugador</th><th>Dem</th><th>Nac</th><th>MED</th><th>ENE</th></tr>
    ${[...c.ros].sort((a,b)=>(xids.has(b.id)-xids.has(a.id))||b.o-a.o).map(p=>{const bg=SW.a===p.id?"background:rgba(250,204,21,.22)":SW.b===p.id?"background:rgba(0,255,135,.2)":(!SW.on&&p.id===ap.id)?"background:rgba(0,243,255,.12)":"";return`<tr style="cursor:pointer;${bg}" data-a="sw" data-p="${p.id}"><td>${p.n} ${xids.has(p.id)?"<span class='g'>[XI]</span>":""} ${tag(p)}</td><td>${p.p}</td><td class="m">${fln(p.nat)}</td><td class="c">${p.o}${fmT(p)}</td><td>${p.e}%</td></tr>`;}).join("")}
    </table></div></div></div>
    ${A&&B?`<div class="swbar"><div>🔁 <b class="y">${A.n}</b> ⇄ <b class="g">${B.n}</b></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" data-a="swc">✔ Confirmar</button><button type="button" data-a="swx">✖ Cancelar</button></div></div>`:SW.on&&A?`<div class="swbar"><b class="y">${A.n}</b> seleccionado. Elige con quién intercambiarlo. <button type="button" data-a="swx" style="margin-left:6px">Cancelar</button></div>`:""}`;
-  const sr=$("srol");if(sr)sr.onchange=e=>{S.slots[SEL].r=+e.target.value;render();};
+  const sr=$("srol");if(sr)sr.onchange=e=>{const[q,i]=e.target.value.split(":"),sl=S.slots[SEL];sl.q=q;sl.rr=+i;sl.r=REP[q];render();};
   $("sfor").onchange=e=>{S.form=e.target.value;S.slots=autoSlots(c,S.form,true);SEL=0;SW={on:false,a:null,b:null};render();};
 }
 function swPick(pid){
@@ -2386,7 +2391,7 @@ function vsBlock(p){const vf=p.vf||{},n=finePos(p),Q=Object.keys(FPN).filter(q=>
   return `<div class="y" style="margin-top:4px">🔄 Posiciones y roles <span class="m">(suma, no resta)</span></div><div style="font-size:11px;margin:4px 0">${posCode(n,sd)} ${FPN[n]} <span class="g">natural</span>${SIDEPOS.includes(n)?` · lado ${sd==="I"?"izquierdo":"derecho"}${(p.sf||0)>0?` (${od==="I"?"izq.":"der."} ${Math.round(p.sf)}%)`:""}`:""}</div>${roles}
    <div class="y" style="margin-top:6px;font-size:11px">Entrenar posición</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px">${Q.map(q=>`<button type="button" class="${p.vt===q?"p":""}" data-a="vtr" data-id="${p.id}" data-g="${q}" ${(vf[q]||0)>=100?"disabled":""} style="font-size:11px">${p.vt===q?"🏋️ ":""}${posCode(q,sd)}<br><span class="m" style="font-size:9px">${(vf[q]||0)>=100?"dominada":wk(q)}</span></button>`).join("")}<button type="button" class="${p.vt==="SIDE"?"p":""}" data-a="vtr" data-id="${p.id}" data-g="SIDE" ${(p.sf||0)>=100?"disabled":""} style="font-size:11px">${p.vt==="SIDE"?"🏋️ ":""}Lado ${od==="I"?"izq.":"der."}<br><span class="m" style="font-size:9px">${(p.sf||0)>=100?"ambidiestro":wk("SIDE")}</span></button>${p.vt?`<button type="button" data-a="vtr" data-id="${p.id}" data-g="stop">Parar</button>`:""}</div>
-   <div class="m" style="font-size:10px">Número del rol = aptitud según sus atributos. A/M/D: aporta más (▲) o menos (▼) a ataque, medio o defensa.</div><div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":posCode(p.vt,sd)+" · "+FPN[p.vt]}. Avanza cada semana de liga.`:"Las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
+   <div class="m" style="font-size:10px">Rol marcado = su rol preferido (+1% si el entrenador lo pone en ese rol; otro rol: −1,5%). Número = aptitud según sus atributos. A/M/D: aporta más (▲) o menos (▼) a ataque, medio o defensa. El rol que juega lo decide el entrenador en cada hueco del once.</div><div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":posCode(p.vt,sd)+" · "+FPN[p.vt]}. Avanza cada semana de liga.`:"Las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
 const ytSum=y=>{const b=y.tb||{},t=Object.keys(b).filter(g=>Math.round(b[g])>0).map(g=>`${YTN[g].split(" ")[1].slice(0,3)} +${Math.round(b[g])}`).join(" ");
   return (y.tp&&y.tps===S.sea||t)?`<br><span class="m" style="font-size:9px">${y.tp&&y.tps===S.sea?"🏋️ "+YTN[y.tp]:"sin plan"}${t?" · "+t:""}</span>`:"";};
 function ytPanel(y){const act=y.tp&&y.tps===S.sea,pc=y.pc===S.sea;

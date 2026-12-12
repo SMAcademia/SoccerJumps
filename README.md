@@ -262,3 +262,9 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 - **Perfil:** un rol ofensivo (killer de área, extremo, carrilero ofensivo, rematador…) aumenta el peso del jugador en el ataque del equipo y lo reduce en defensa; uno de construcción (falso 9, organizador, central con toque…) lo desplaza al medio; uno defensivo (muro, contención, marcador…) a la defensa. El efecto es de ±12% de la contribución del jugador por cada fase.
 - La ficha muestra A/M/D con ▲/▼ según el perfil del rol.
 - Supuestos: Mediapunta Enganche → "10 clásico", Mediocentro Ala → "Medio carrilero", Extremo Abierto → "Extremo", Extremo Interior → "Extremo interior" (para los huecos de las formaciones).
+
+## Fase 36 — La formación no marca los roles
+- Cada hueco del once tiene posición (la de la formación) y **rol elegido por el entrenador** (selector agrupado por posición: LD · lateral invertido, MCO · 10 clásico…). El mismo 4-3-3 puede jugarse con roles distintos.
+- El rendimiento usa el rol del hueco: pesos de ataque/medio/defensa = base de la posición × multiplicadores del rol, y aptitud del jugador para ese rol. Si coincide con su rol preferido +1 %; si no, −1,5 %.
+- Goleadores y asistentes se eligen según el rol del hueco (un killer remata más, un falso 9 asiste más).
+- Partidas antiguas: los huecos sin rol usan el rol equivalente al táctico anterior.
