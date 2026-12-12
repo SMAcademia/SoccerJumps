@@ -455,9 +455,10 @@ function switchClub(i){
 }
 function genOffers(good){
   const c=me(),pool=S.clubs.filter(k=>k.div===c.div&&k.i!==S.me);
+  const rank=[...pool,c].sort((a,b)=>b.pres-a.pres);
+  const sel=good?pool.filter(k=>k.pres>=c.pres*1.08):pool.filter(k=>k.pres<=c.pres*.95);
   const n=good?rnd(1,3):rnd(0,1);
-  const sel=good?pool.filter(k=>k.pres>=c.pres*.98):pool.filter(k=>k.pres<=c.pres*1.1);
-  return sel.sort(()=>Math.random()-.5).slice(0,n).map(k=>({i:k.i,obj:clamp(Math.round((pool.length+1-[...pool,c].sort((a,b)=>b.pres-a.pres).findIndex(x=>x.i===k.i))*.75),1,16)}));
+  return sel.sort(()=>Math.random()-.5).slice(0,n).map(k=>({i:k.i,up:k.pres>c.pres,obj:clamp(Math.round((rank.findIndex(x=>x.i===k.i)+1)*.75),1,16)}));
 }
 function monthAward(){
   const c=me(),ks=S.clubs.filter(k=>k.div===c.div&&k.rh&&k.rh.length>=4);
@@ -1101,7 +1102,7 @@ function tvCard(c){
 }
 function offCard(c){
   if(!S.offers||!S.offers.length||S.md!==1)return"";
-  return `<div class="card" style="border-color:#00ff87"><strong class="g">🧳 Mercado de entrenadores</strong><div class="m" style="font-size:11px;margin:4px 0">Ofertas de clubes de tu liga. Solo puedes aceptar antes de jugar la J1.</div>${S.offers.map(o=>{const k=S.clubs[o.i];return`<div style="padding:7px 0;border-top:1px solid #1e293b;font-size:12px"><b>${k.n}</b> · presupuesto €${k.cash.toFixed(0)}M · estadio ${k.std}<br>Objetivo: ${o.obj}º<div style="margin-top:5px"><button type="button" data-a="acc" data-i="${o.i}">Aceptar</button> <button type="button" data-a="rej" data-i="${o.i}">Rechazar</button></div></div>`;}).join("")}</div>`;
+  return `<div class="card" style="border-color:#00ff87"><strong class="g">🧳 Mercado de entrenadores</strong><div class="m" style="font-size:11px;margin:4px 0">Ofertas de clubes de tu liga. Solo puedes aceptar antes de jugar la J1.</div>${S.offers.map(o=>{const k=S.clubs[o.i];return`<div style="padding:7px 0;border-top:1px solid #1e293b;font-size:12px"><b>${k.n}</b> ${o.up?'<span class="g">▲ más grande</span>':'<span class="k">▼ más modesto</span>'}<br>Presupuesto €${k.cash.toFixed(0)}M (tú €${c.cash.toFixed(0)}M) · estadio ${k.std}<br>Objetivo: ${o.obj}º<div style="margin-top:5px"><button type="button" data-a="acc" data-i="${o.i}">Aceptar</button> <button type="button" data-a="rej" data-i="${o.i}">Rechazar</button></div></div>`;}).join("")}</div>`;
 }
 function bizView(v,c){
   const nx=nextOpp(),home=nx&&nx.home,x=S.tix,ref=ticketRef(c),mdx=S.tixm[S.md];
