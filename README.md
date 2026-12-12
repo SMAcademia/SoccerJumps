@@ -292,3 +292,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 42 — Arenga en el descanso
 - Al llegar el descanso (si no estás saltando el partido) se abre la arenga; también con el botón 🗣 Arenga. Escena del vestuario (imagen aportada por el usuario) con el mister avatar delante; la ropa de los jugadores se recolorea con el color del club.
 - Los jugadores (capitán, el que peor/mejor va, un cansado…) dan su impresión y respondes a 2–3 preguntas. Cada respuesta cambia la moral y suma o resta "moral de segunda parte": entre −2,5 % y +3,5 % de rendimiento en la segunda parte, además de energía (±) según el caso.
+
+## Fase 42b — Arregla la arenga
+- La arenga se dibuja en su propio contenedor (#hmod) en vez de sustituir la pantalla del partido, así que al cerrarla el partido sigue y el botón de jugar funciona.
+- La imagen del vestuario se precarga y se repinta al cargar, por lo que sale con el color del club desde la primera pregunta.
