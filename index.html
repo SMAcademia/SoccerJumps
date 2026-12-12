@@ -237,7 +237,9 @@ function rfDef(n,div,used){
   used.add(g);let h=0;for(const ch of n)h+=ch.charCodeAt(0);
   return{n,s:g,col:RFCOL[h%RFCOL.length],std:"Campo Municipal de "+town,div,base:rnd(bs[0],bs[1]),cash:+({4:9,5:3.6,6:1.4}[div]*(.75+Math.random()*.5)).toFixed(1),pres:+({4:.5,5:.4,6:.32}[div]+rnd(0,8)/100).toFixed(2),coach:`${pick(NOM)} ${pick(APE)}`};
 }
-const FILC=[["Real Madrid Castilla","RMC","Real Madrid",4],["Barça Atlètic","BAT","FC Barcelona",4],["Bilbao Athletic","BIL","Athletic Club",4],["Villarreal CF B","VLB","Villarreal CF",4],["Sevilla Atlético","SEA","Sevilla FC",4],["Betis Deportivo","BED","Real Betis",4],["Valencia Mestalla","MES","Valencia CF",4],["Las Palmas Atlético","LPT","UD Las Palmas",5],["CD Tenerife B","TNB","CD Tenerife",5]];
+const FILC=[["Real Madrid Castilla","RMC","Real Madrid",4],["Villarreal CF B","VLB","Villarreal CF",4],["Atlético Madrileño","ATL","Atlético Madrid",4],
+ ["Sevilla Atlético","SEA","Sevilla FC",5],["Betis Deportivo","BED","Real Betis",5],["Las Palmas Atlético","LPT","UD Las Palmas",5],["CD Tenerife B","TNB","CD Tenerife",5],
+ ["UD Las Palmas C","LPC","UD Las Palmas",6],["CD Tenerife C","TNC","CD Tenerife",6]];
 const FILD={"Celta Fortuna":"RC Celta","Real Sociedad B":"Real Sociedad"};
 const pBase=i=>Math.round(DB[i][6].map(x=>+x.split("|")[2]).sort((a,b)=>b-a).slice(0,11).reduce((a,b)=>a+b,0)/11);
 const filBase=pb=>clamp(pb-20,52,61);
@@ -245,11 +247,14 @@ function mkFilial(base){
   const out=[];[["POR",2],["DEF",7],["MED",6],["DEL",5]].forEach(([p,n])=>{for(let k=0;k<n;k++){const q=genP(p,base-6,base+3,17,22);q.pot=Math.min(94,q.o+rnd(5,16));q.nat=Math.random()<.85?"ESP":q.nat;out.push(q);}});return out;
 }
 let RFDc=null;
-function rfDefs(){if(RFDc)return RFDc;const used=new Set([...DB.map(c=>c[1]),...FOR.map(f=>f[1])]);const R6=["UD San Fernando","Real Unión de Tenerife","CD San Miguel","CF Panadería Pulido San Mateo","UD Las Palmas C","CD Marino","CD Mensajero","Unión Sur Yaiza","CD Tenerife C","Estrella CF","UD Los Llanos de Aridane","UD Villa de Santa Brígida","San Bartolomé CF","UD Lanzarote","UD Playas de Sotavento","UD Añaza","CD Laguna","SD Villaverde Norte"];
+function rfDefs(){if(RFDc)return RFDc;const used=new Set([...DB.map(c=>c[1]),...FOR.map(f=>f[1]),...FILC.map(f=>f[1])]);const R4=["AD Alcorcón","Águilas FC","Algeciras CF","Antequera CF","CD Teruel","CE Europa","CF Rayo Majadahonda","FC Cartagena","Gimnàstic de Tarragona","Hércules de Alicante CF","Juventud de Torremolinos CF","Real Jaén CF","Real Murcia CF","Real Zaragoza","SD Huesca","UD Ibiza","UE Sant Andreu"];
+  const R5=["Atlético Antoniano","Atlético Central","Atlético Sanluqueño CF","CD Ciudad de Lucena","CD Estepona","Linares Deportivo","Marbella FC","CP Mijas-Las Lagunas","Salerm Puente Genil","RC Recreativo de Huelva","Xerez CD","CD Badajoz","CD Don Benito","UD Tamaraceite"];
+  const R6=["UD San Fernando","Real Unión de Tenerife","CD San Miguel","CF Panadería Pulido San Mateo","CD Marino","CD Mensajero","Unión Sur Yaiza","Estrella CF","UD Los Llanos de Aridane","UD Villa de Santa Brígida","San Bartolomé CF","UD Lanzarote","UD Playas de Sotavento","UD Añaza","CD Laguna","SD Villaverde Norte"];
   const dupn=new Set(["UD San Fernando","CD Marino","CD Mensajero","UD Lanzarote","CD Laguna","UD Santa Brígida","CD Los Llanos","CD San Bartolomé","CD Yaiza"]);let xi=0;const fixl=a=>a.map(n=>dupn.has(n)?RFX[xi++]:n);
-  const L4=fixl(RFN.slice(0,13)).map(n=>rfDef(n,4,used)),L5=fixl(RFN.slice(20,36)).map(n=>rfDef(n,5,used)),L6=R6.map(n=>rfDef(n,6,used));
+  const L4=R4.map(n=>rfDef(n,4,used)),L5=R5.map(n=>rfDef(n,5,used)),L6=R6.map(n=>rfDef(n,6,used));
   const fd=([n,sg,pn,dv])=>{used.add(sg);const pi=DB.findIndex(c=>c[0]===pn),pb=pBase(pi);return{n,s:sg,col:DB[pi][2],std:"Ciudad Deportiva "+pn,div:dv,base:filBase(pb),cash:2,pres:.4,coach:`${pick(NOM)} ${pick(APE)}`,par:pn};};
-  RFDc=[...L4,...FILC.filter(f=>f[3]===4).map(fd),...L5,...FILC.filter(f=>f[3]===5).map(fd),...L6];return RFDc;}
+  const F=d=>FILC.filter(f=>f[3]===d).map(fd);
+  RFDc=[...L4,...F(4),...L5,...F(5),...L6,...F(6)];return RFDc;}
 function mkSquadRF(base){const r=mkSquad(base);r.forEach(p=>{p.nat=Math.random()<.88?"ESP":pick(NATS);});return r;}
 function mkRfClub(i,d){const k={i,n:d.n,s:d.s,col:d.col,cash:d.cash,pres:d.pres,std:d.std,coach:d.coach,div:d.div,pts:0,pj:0,gf:0,gc:0,ros:d.par?mkFilial(d.base):mkSquadRF(d.base)};if(d.par)k.par=DB.findIndex(c=>c[0]===d.par);return k;}
 function mkHidden(i0){
@@ -719,7 +724,7 @@ function merchItem(c,i){
   return MERCH[i][2]*KI*PI(c)*(c.div===1?1:.55*lf(c.div))*LVM[m.lv]*tm*(.7+.6*hy)*star*(1+.12*(S.obras.Fanzone||0))*((S.md>=14&&S.md<=19)?1.35:1);
 }
 const merchWeek=c=>MERCH.reduce((a,_,i)=>a+merchItem(c,i),0);
-const filOf=()=>S.clubs.find(k=>k.par===S.me),filUp=()=>{const f=filOf();return f?(f.div>0?.006:.003)*KP:0;};
+const filsOf=()=>S.clubs.filter(k=>k.par===S.me),filUp=()=>filsOf().reduce((a,f)=>a+(f.div>0?.006:.003)*KP,0);
 const mcost=i=>+(KP*.35*(S.mer[i].lv+1)*(i===0?1.2:1)*obx()).toFixed(2);
 function econ(home,md,opp){
   const c=me(),o=S.obras,pres=PI(c);
@@ -897,13 +902,14 @@ function stfTick(c){
   if(has("Ojeador Cantera"))S.youths.forEach(y=>{if(y.pot>=82&&!y.msg){y.msg=1;stfPost("Ojeador Cantera","yt"+y.id,`Promesa: ${y.n}`,`${y.n} (${y.p}, ${y.a} años) apunta a potencial ${y.pot}.`,"🔭");}});
 }
 function filView(v,c){
-  const f=filOf();
-  if(!f){v.innerHTML='<div class="card"><strong class="c">🧒 Filial</strong><div class="m" style="font-size:12px;margin-top:6px">Tu club no tiene equipo filial.</div></div>';return;}
-  const comp=f.div>0,ord=comp?tableOrder(f.div):[],pos=ord.findIndex(x=>x.i===f.i)+1;
+  const fs=filsOf();
+  if(!fs.length){v.innerHTML='<div class="card"><strong class="c">🧒 Filial</strong><div class="m" style="font-size:12px;margin-top:6px">Tu club no tiene equipo filial.</div></div>';return;}
   const mine=[...c.ros].filter(p=>p.a<=24&&!p.loan).sort((a,b)=>b.o-a.o);
-  v.innerHTML=`<div class="row"><div class="col"><div class="card"><strong class="c">🧒 ${f.n}</strong><div style="font-size:12px;margin:6px 0">${comp?`Compite en <b>${dvf(f.div)}</b> · ${pos}º · ${f.pts} pts (${f.pj} PJ, DG ${f.gf-f.gc})<br><span class="m">No puede ascender a la categoría de tu primer equipo.</span>`:'<b>No compite</b>: plantilla de desarrollo sin partidos oficiales.'}<br><span class="m">Mantenimiento €${(filUp()*(comp?1:1)).toFixed(2)}M/sem · Los jugadores salen del filial a los 23 años.</span></div>
-   <table><tr><th>Jugador</th><th>Pos</th><th>Ed</th><th>Nac</th><th>Media</th><th></th></tr>${[...f.ros].sort((a,b)=>b.o-a.o).map(p=>`<tr><td>${p.n}</td><td>${p.p}</td><td>${p.a}</td><td class="m">${fln(p.nat)}</td><td class="c">${p.o}<span class="m">/${p.pot||"?"}</span></td><td><button type="button" data-a="fup" data-p="${p.id}" ${c.ros.length>=MAXS?"disabled":""}>⬆️ Subir</button></td></tr>`).join("")}</table></div></div>
-   <div class="col"><div class="card"><strong class="g">⬇️ Bajar al filial</strong><div class="m" style="font-size:11px;margin:4px 0">Jugadores de tu primer equipo de hasta 24 años.</div>${mine.length?mine.map(p=>`<div style="padding:5px 0;border-bottom:1px solid #1e293b;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${p.n} · ${p.p} · ${p.a} · <b class="c">${p.o}</b></span><button type="button" data-a="fdn" data-p="${p.id}" ${c.ros.length<=MINS?"disabled":""}>Bajar</button></div>`).join(""):'<div class="m" style="font-size:12px">Nadie elegible.</div>'}</div></div></div>`;
+  const card=f=>{const comp=f.div>0,pos=comp?tableOrder(f.div).findIndex(x=>x.i===f.i)+1:0;
+   return `<div class="card"><strong class="c">🧒 ${f.n}</strong><div style="font-size:12px;margin:6px 0">${comp?`Compite en <b>${dvf(f.div)}</b> · ${pos}º · ${f.pts} pts (${f.pj} PJ, DG ${f.gf-f.gc})<br><span class="m">No puede ascender a la categoría de tu primer equipo.</span>`:'<b>No compite</b>: plantilla de desarrollo sin partidos oficiales.'}<br><span class="m">Mantenimiento €${((comp?.006:.003)*KP).toFixed(2)}M/sem · Salen a los 23 años.</span></div>
+   <table><tr><th>Jugador</th><th>Pos</th><th>Ed</th><th>Nac</th><th>Media</th><th></th></tr>${[...f.ros].sort((a,b)=>b.o-a.o).map(p=>`<tr><td>${p.n}</td><td>${p.p}</td><td>${p.a}</td><td class="m">${fln(p.nat)}</td><td class="c">${p.o}<span class="m">/${p.pot||"?"}</span></td><td><button type="button" data-a="fup" data-f="${f.i}" data-p="${p.id}" ${c.ros.length>=MAXS?"disabled":""}>⬆️ Subir</button></td></tr>`).join("")}</table></div>`;};
+  v.innerHTML=`<div class="row"><div class="col">${fs.map(card).join("")}</div>
+   <div class="col"><div class="card"><strong class="g">⬇️ Bajar al filial</strong><div class="m" style="font-size:11px;margin:4px 0">Jugadores de tu primer equipo de hasta 24 años.</div>${mine.length?mine.map(p=>`<div style="padding:5px 0;border-bottom:1px solid #1e293b;font-size:12px"><div>${p.n} · ${p.p} · ${p.a} · <b class="c">${p.o}</b></div><div style="margin-top:3px;display:flex;gap:6px;flex-wrap:wrap">${fs.map(f=>`<button type="button" data-a="fdn" data-f="${f.i}" data-p="${p.id}" style="font-size:11px" ${c.ros.length<=MINS?"disabled":""}>→ ${f.n}</button>`).join("")}</div></div>`).join(""):'<div class="m" style="font-size:12px">Nadie elegible.</div>'}</div></div></div>`;
 }
 function stfView(v,c){
   const tot=S.staff.reduce((a,q)=>a+(q.w||.03),0);
@@ -1336,7 +1342,7 @@ function endSeason(){
   S.clq=t1.slice(0,4).map(x=>x.i);S.elq=t1.slice(4,6).map(x=>x.i);
   const blk=(x,to)=>x.par!=null&&tier(to)<=tier(S.clubs[x.par].div);
   const t2e=t2.filter(x=>!blk(x,1)),up=t2e.slice(0,2),po=t2e.slice(2,6),down1=t1.slice(-3);
-  const myF=S.clubs.find(k=>k.par===S.me&&k.div>0);if(myF){const fo=T[myF.div];notes.push(`🧒 ${myF.n}: ${fo.findIndex(x=>x.i===myF.i)+1}º en ${dvn(myF.div)}.`);}
+  filsOf().filter(k=>k.div>0).forEach(myF=>{const fo=T[myF.div];notes.push(`🧒 ${myF.n}: ${fo.findIndex(x=>x.i===myF.i)+1}º en ${dvn(myF.div)}.`);});
   const s1=poMatch(po[0],po[3]),s2=poMatch(po[1],po[2]),fin=poMatch(s1.w,s2.w);
   const promo=[...up,fin.w];
   notes.push(`🔼 Suben a Primera: ${promo.map(x=>x.n).join(", ")}.`);
@@ -2653,9 +2659,9 @@ const ACT={
  },
  hsc:()=>{const c=me();if(S.scouts.length>=4||c.cash<6)return;c.cash=+(c.cash-6).toFixed(2);S.scouts.push({id:id(),n:`${pick(NOM)} ${pick(APE)}`,lv:rnd(1,3),task:null});save();render();},
  acd:d=>{const c=me(),l=S.acads[d.r]||0,cost=(l+1)*3*KP;if(l>=3||c.cash<cost)return;c.cash=+(c.cash-cost).toFixed(2);S.acads[d.r]=l+1;log(`🏫 Academia de ${acName(d.r)} nivel ${l+1}.`);save();render();},
- fup:d=>{const c=me(),f=filOf();if(!f)return;const p=f.ros.find(x=>x.id===d.p);if(!p)return;if(c.ros.length>=MAXS)return toast("Plantilla completa");
+ fup:d=>{const c=me(),f=S.clubs[+d.f];if(!f||f.par!==S.me)return;const p=f.ros.find(x=>x.id===d.p);if(!p)return;if(c.ros.length>=MAXS)return toast("Plantilla completa");
    f.ros=f.ros.filter(x=>x.id!==p.id);p.e=100;p.mor=72;p.fo=1;p.ct=p.ct||mkCt(p);c.ros.push(p);log(`🧒 ${p.n} (${p.a}) sube del filial al primer equipo.`);toast(`${p.n} sube al primer equipo`);save();render();},
- fdn:d=>{const c=me(),f=filOf();if(!f)return;const p=c.ros.find(x=>x.id===d.p);if(!p||p.loan)return;if(c.ros.length<=MINS)return toast("Plantilla mínima");
+ fdn:d=>{const c=me(),f=S.clubs[+d.f];if(!f||f.par!==S.me)return;const p=c.ros.find(x=>x.id===d.p);if(!p||p.loan)return;if(c.ros.length<=MINS)return toast("Plantilla mínima");
    if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1)return toast("Necesitas al menos un portero");
    c.ros=c.ros.filter(x=>x.id!==p.id);if(S.slots.some(s=>s.pid===p.id))S.slots=autoSlots(c,S.form,true);f.ros.push(p);log(`🧒 ${p.n} baja al filial.`);toast(`${p.n} baja al filial`);save();render();},
  acr:d=>{AC.r=d.r;render();},

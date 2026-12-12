@@ -163,3 +163,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - **1ª, 2ª y 3ª RFEF (grupo canario)** con plantillas inventadas: 20/18/18 clubes, ascensos y descensos de 4 plazas entre categorías, los 4 últimos de 3ª RFEF desaparecen (fin de carrera) y se reponen con clubes nuevos. Empieza en cualquier categoría; economía, premios, salarios y costes escalan por categoría. Los partidos entre clubes RFEF se simulan en modo rápido.
 - **Filiales**: cada club tiene filial gestionado por el usuario (pestaña 🧒 Filial: subir/bajar jugadores). Real Madrid Castilla, Barça Atlètic, Bilbao Athletic, Villarreal B, Sevilla Atlético, Betis Deportivo, Valencia Mestalla, Las Palmas Atlético, Tenerife B, Celta Fortuna y Real Sociedad B compiten (no pueden ascender a la categoría del primer equipo); el resto tiene plantilla filial que no compite. Salen del filial a los 23 años.
 - **Banderas** en nacionalidades; **academias por país**; **derechos de formación** (+20% al vender canteranos o jugadores formados en el club); nuevo puesto **Entrenador de Fútbol Base**.
+
+### Fase 17
+- 1ª RFEF: 17 clubes reales del Grupo 2 + filiales (Castilla, Villarreal B, Atlético Madrileño).
+- 2ª RFEF: Grupo IV real (Andalucía, Extremadura, Canarias) con Betis Deportivo, Sevilla Atlético, Las Palmas Atlético y Tenerife B como filiales.
+- 3ª RFEF Canarias: Grupo 12 real; UD Las Palmas C y CD Tenerife C dependientes. Un club puede tener varios filiales.
