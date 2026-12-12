@@ -158,3 +158,8 @@ Al empezar una partida se abre la pantalla "Tu entrenador" con 20 avatares (10 c
 - **Ojeo con mapamundi**: se pulsa un continente (se ilumina en azul) y aparece el menú de países FIFA de la zona (o 🎲 Aleatorio). El ojeador vuelve con jugadores de ese país concreto.
 - **Clubes modestos**: el dinero de TV se reparte de forma más igualada y los clubes de menor prestigio reciben un fondo de solidaridad al final de temporada.
 - **Goleadas más realistas**: menos ventaja por posesión, conversión menos explosiva y el equipo que gana por 2+ goles levanta el pie (diferencias de 4+ pasan de ~25% a ~5% de los partidos del líder).
+
+## Fase 16 · Pirámide RFEF, filiales, banderas y academias por país
+- **1ª, 2ª y 3ª RFEF (grupo canario)** con plantillas inventadas: 20/18/18 clubes, ascensos y descensos de 4 plazas entre categorías, los 4 últimos de 3ª RFEF desaparecen (fin de carrera) y se reponen con clubes nuevos. Empieza en cualquier categoría; economía, premios, salarios y costes escalan por categoría. Los partidos entre clubes RFEF se simulan en modo rápido.
+- **Filiales**: cada club tiene filial gestionado por el usuario (pestaña 🧒 Filial: subir/bajar jugadores). Real Madrid Castilla, Barça Atlètic, Bilbao Athletic, Villarreal B, Sevilla Atlético, Betis Deportivo, Valencia Mestalla, Las Palmas Atlético, Tenerife B, Celta Fortuna y Real Sociedad B compiten (no pueden ascender a la categoría del primer equipo); el resto tiene plantilla filial que no compite. Salen del filial a los 23 años.
+- **Banderas** en nacionalidades; **academias por país**; **derechos de formación** (+20% al vender canteranos o jugadores formados en el club); nuevo puesto **Entrenador de Fútbol Base**.
