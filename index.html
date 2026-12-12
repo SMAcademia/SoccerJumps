@@ -1494,7 +1494,7 @@ function filRefresh(k,notes){
   [["POR",2],["DEF",7],["MED",6],["DEL",5]].forEach(([p,n])=>{while(k.ros.filter(x=>x.p===p).length<n){const q=genP(p,base-6,base+3,17,19);q.pot=Math.min(94,q.o+rnd(5,16));q.nat=Math.random()<.85?"ESP":q.nat;k.ros.push(q);}});
 }
 function lvNotice(ly,lf){
-  const row=x=>`<div style="margin:3px 0">${x.gt>=4||x.o-x.o0>=4?"⭐ ":""}<b>${x.n}</b> (${x.p}, ${x.a}) <span class="g">${x.o0} → ${x.o}</span> <span class="m">· pot. ${x.pot}${x.tp?" · plan "+YTN[x.tp]:""}</span></div>`;
+  const row=x=>`<div style="margin:3px 0">${x.gt>=4||x.o-x.o0>=4?"⭐ ":""}<b>${x.n}</b> (${x.p}, ${x.a}) <span class="g">${x.o0} → ${x.o}</span> <span class="m">· pot. ${x.pot}${x.tp?" · plan "+YTN[x.tp]:""}${x.tb&&x.tp&&Math.round(x.tb[x.tp]||0)>0?" · +"+Math.round(x.tb[x.tp])+" atributos":""}</span></div>`;
   const top=l=>[...l].sort((a,b)=>(b.o-b.o0)-(a.o-a.o0)||b.o-a.o).slice(0,8);
   if(ly.length)inbPush({ic:"🌱",from:has(FBN)?"Entrenador Fútbol Base":"Segundo entrenador",sub:`Cantera: ${ly.length} juvenil(es) suben de nivel`,pv:`${top(ly)[0].n} ${top(ly)[0].o0}→${top(ly)[0].o}`,u:false,body:`Evolución de fin de temporada en la cantera:${top(ly).map(row).join("")}${ly.length>8?`<div class="m">…y ${ly.length-8} más.</div>`:""}`});
   if(lf.length)inbPush({ic:"🧒",from:"Segundo entrenador",sub:`Filial: ${lf.length} jugador(es) suben de nivel`,pv:`${top(lf)[0].n} ${top(lf)[0].o0}→${top(lf)[0].o}`,u:false,body:`Evolución de fin de temporada en el filial:${top(lf).map(row).join("")}${lf.length>8?`<div class="m">…y ${lf.length-8} más.</div>`:""} <div class="m" style="margin-top:4px">Los que más destacan pueden subir al primer equipo desde la pestaña 🧒 Filial.</div>`});
@@ -1583,7 +1583,7 @@ function endSeason(){
   while(c.ros.length<MINS){const q=genP(pick(["DEF","MED","MED","DEL"]),70,76,19,26);c.ros.push(q);notes.push(`✍️ La plantilla quedó corta: se incorpora a ${q.n} (${q.p} ${q.o}) como agente libre.`);}
   /* cantera */
   const out=[];
-  S.youths.forEach(y=>{const o0=y.o;y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0)+(y.tp&&y.tps===S.sea?1:0));if(y.o>o0)lvY.push({n:y.n,p:y.p,a:y.a,o0,o:y.o,pot:y.pot,tp:y.tp&&y.tps===S.sea});if(y.a>JMAX){out.push(y);}});
+  S.youths.forEach(y=>{const o0=y.o;y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0)+(y.tp&&y.tps===S.sea?1:0));if(y.o>o0)lvY.push({n:y.n,p:y.p,a:y.a,o0,o:y.o,pot:y.pot,tp:y.tp&&y.tps===S.sea,tb:y.tb});if(y.a>JMAX){out.push(y);}});
   lvNotice(lvY,lvF);
   S.youths=S.youths.filter(y=>y.a<=JMAX);
   if(out.length){const fl0=filsOf().sort((a,b)=>(b.div>0)-(a.div>0))[0],mv=[],gone=[];
@@ -2767,13 +2767,23 @@ const vWeeks=(p,q)=>{const d=q==="SIDE"?1.5:vDist(finePos(p),q),age=p.a,am=age<=
   let w=Math.min(38,Math.max(3,38*Math.pow(d/4.2,1.6)*am));if(S.youths.includes(p))w/=1+.4*ef(FBN);return w;};
 const vRate=(p,q)=>100/vWeeks(p,q)*(p.inj>0?.5:1);
 const vSeas=(p,q)=>{const cur=q==="SIDE"?(p.sf||0):((p.vf&&p.vf[q])||0);return vWeeks(p,q)*(100-cur)/100;};
+function learnNote(p,q){
+  const yo=S.youths.includes(p),sd=sideOf(p),from=yo&&has(FBN)?"Entrenador Fútbol Base":"Segundo entrenador";
+  let sub,body;
+  if(q==="SIDE"){const od=sd==="I"?"D":"I",n=finePos(p);sub=`${p.n} ya domina el otro lado`;body=`${p.n} ha completado su entrenamiento: ahora puede jugar también por el lado ${od==="I"?"izquierdo":"derecho"} como <b>${posCode(n,od)}</b> sin perder rendimiento. Es polivalente y su valor de mercado sube.`;}
+  else{const R=POSROLES[q]||[],ri=roleOf(p,q).i,apt=R.map((n,i)=>({n,i,a:Math.round(roleApt(p,q,i))})).sort((a,b)=>b.a-a.a);
+   const best=p.ad?apt[0].n:R[ri];sub=`${p.n} ya puede jugar de ${FPN[q]}`;
+   body=`${p.n} completó su entrenamiento y ahora puede jugar de <b>${posCode(q,sd)} · ${FPN[q]}</b>.${best?` Su mejor rol ahí: <b>${best}</b>.`:""}${R.length?`<div class="m" style="margin-top:4px">Roles disponibles: ${R.join(" · ")}. Elígelo en la Dirección del equipo.</div>`:""}`;}
+  inbPush({ic:"🎓",from,sub,pv:"Polivalencia completada",u:false,body});
+  log(`🎓 ${sub}.`);
+}
 function vsTick(){const c=me();
   [...c.ros.filter(p=>!p.loan),...S.youths].forEach(p=>{
     if(!p.vt)return;
-    if(p.vt==="SIDE"){p.sf=Math.min(100,(p.sf||0)+vRate(p,"SIDE"));if(p.sf>=100){p.vt=null;if(!S.youths.includes(p))p.val=calcVal(p);}return;}
+    if(p.vt==="SIDE"){p.sf=Math.min(100,(p.sf||0)+vRate(p,"SIDE"));if(p.sf>=100){p.vt=null;if(!S.youths.includes(p))p.val=calcVal(p);learnNote(p,"SIDE");}return;}
     if(p.vt===finePos(p)){p.vt=null;return;}
     p.vf=p.vf||{};p.vf[p.vt]=Math.min(100,(p.vf[p.vt]||0)+vRate(p,p.vt));
-    if(p.vf[p.vt]>=100){p.vt=null;if(!S.youths.includes(p))p.val=calcVal(p);}});}
+    if(p.vf[p.vt]>=100){const q=p.vt;p.vt=null;if(!S.youths.includes(p))p.val=calcVal(p);learnNote(p,q);}});}
 function youthTick(){vsTick();S.youths.forEach(y=>{if(!y.tp||y.tps!==S.sea)return;y.tb=y.tb||{};
   const r=.12*(1+.5*ef(FBN));y.tb[y.tp]=Math.min(8,(y.tb[y.tp]||0)+r);});}
 function acadYouth(k,l){

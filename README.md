@@ -276,3 +276,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 38 — Avisos de ascenso de nivel y plan individual automático
 - Al acabar la temporada, el Entrenador de Fútbol Base (o el Segundo entrenador) avisa en el Buzón de los juveniles y de los jugadores del filial que suben de MED (los 8 que más, con ⭐ si el salto es ≥4).
 - Nueva pestaña ⚙️ Plan individual: plan de entrenamiento por juvenil y posición a entrenar por juvenil o jugador del primer equipo (hasta 25 años). Se aplica solo al empezar cada temporada (€0.2M por plan) o con "Aplicar ahora" en pretemporada. Incluye "Sugerir" y "Borrar todo".
+
+## Fase 39 — Informes de polivalencia y mejoras
+- Cuando un jugador (o juvenil) completa el entrenamiento de una posición, el Segundo entrenador (o el de Fútbol Base) avisa: "X ya puede jugar de MCO · Mediocentro ofensivo. Su mejor rol ahí: 10 clásico", con los roles disponibles. Igual al dominar el otro lado (LI/LD).
+- El aviso de fin de temporada de la cantera suma los atributos ganados con el plan.
