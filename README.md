@@ -118,3 +118,11 @@ Próxima fase: Copa del Rey y Champions League.
 - Nueva pantalla de inicio **Buzón** (estilo mensajería): mensajes urgentes y avisos de secretario técnico, cuerpo médico, directiva, etc., que se abren al tocarlos y llevan botones de acción. Debajo, las noticias.
 - Navegación en **menú lateral ☰** (hamburguesa) agrupado: Equipo, Mercado y club, Competición. El icono muestra los mensajes urgentes.
 - Amistosos y cuadrangular: son opcionales, con fecha propia, y se pueden **descartar** (desaparecen de la vista). No se pueden jugar una vez empieza la semana de la J1.
+
+## Fase 14 · Plantilla, contratos, negociaciones y cesiones
+- Arreglados los botones de acceso directo del buzón.
+- Nueva sección **👥 Plantilla**: ficha de cada jugador con pestañas Deportivo (atributos), Personal (ánimo y sus causas, estado, estadísticas, % de victorias) y Contrato.
+- **Contratos:** salario semanal, años, cláusula de rescisión, primas (gol, portería imbatida, victoria, objetivos), derechos de imagen, cláusula de reventa. Las primas se pagan al cerrar la temporada; al acabar el contrato el jugador se marcha libre. Otros clubes pueden pagar la cláusula de tus jugadores y tú la de los suyos.
+- **Negociaciones (minijuego):** oferta, respuesta, contrapropuesta y medidor de tensión. Fichajes en dos fases (club con efectivo, intercambio de jugadores y reventa; después el jugador), pago de cláusula, renovaciones desde ambos lados y primer contrato de canteranos (residencia y viajes de familiares afectan a su ánimo).
+- **Residencia** en Estadio.
+- **Cesiones** de 1 o 2 temporadas con % de salario asumido y penalización para recuperar al jugador.
