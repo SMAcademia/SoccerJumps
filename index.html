@@ -2234,9 +2234,8 @@ function offView(v,c){
    <div style="font-size:11px" class="m">Tu fuerza ${n.mine.toFixed(1)} · Rival ${n.his.toFixed(1)}</div><div style="font-size:11px;margin-top:6px" class="y">${has("Analista de Vídeo")?`Estilo rival: ${PLANS[cst(n.o)].n} · tu plan: ${PLANS[S.sty.plan].n}`:"Estilo rival desconocido (Analista de Vídeo)"}${n.home?` · 🎟️ €${Math.round(priceX(S.md)*ticketRef(c))} (~${Math.round(attend(c,priceX(S.md),n.o)*100)}% de aforo)`:""}</div></div>`:`<div class="card"><strong class="g">🏁 Carrera finalizada</strong><div style="margin-top:6px"><button type="button" data-a="new">🔄 Nuevo juego</button></div></div>`;
   const exC=ex?`<div class="card" style="border-color:#facc15"><strong class="y">${ex.label}</strong><div style="margin-top:6px;font-size:13px">${ex.home?"🏠 vs":"✈️ en"} <b>${ex.o.n}</b> · se juega antes de la J${S.md}</div></div>`:"";
   v.innerHTML=`<div class="row"><div class="col">${exC}${nx}${S.intl&&S.intl.list.length&&S.intl.md>=S.md-1?`<div class="card"><strong class="c">🌍 Selecciones (J${S.intl.md})</strong><div style="font-size:12px;margin-top:6px">${S.intl.list.map(x=>`${x.n} <span class="m">(${fln(x.nat)})</span>${x.inj?` <span class="k">🚑 ${x.inj}j</span>`:""}`).join(" · ")}</div></div>`:""}<div class="card"><strong class="g">🧠 Asesor Técnico</strong><ul>${tips.map(t=>`<li style="font-size:12px;margin:4px 0">${t}</li>`).join("")}</ul></div>
-   ${boardCard()}
-   <div class="card"><strong class="y">🎯 Directiva</strong><div style="font-size:12px;margin-top:6px">Objetivo: terminar <b>${S.obj}º</b> o mejor · Ahora: <b class="${pos<=S.obj?"g":"k"}">${pos}º</b></div>
-   ${e?`<div style="font-size:11px;margin-top:6px" class="m">Último balance: ${e.net>=0?"+":""}${e.net.toFixed(2)}M (taquilla ${e.gate.toFixed(2)} · patroc. ${e.spon.toFixed(2)} · TV ${e.tv.toFixed(2)} · tienda +${(e.merch||0).toFixed(2)} · sueldos -${e.wage.toFixed(2)} · personal -${(e.stf||0).toFixed(2)})</div>`:""}</div></div>
+   ${boardCard(e,pos)}
+</div>
    <div class="col"><div class="card"><strong class="k">📰 Eventos y Noticias</strong>${S.logs.slice(0,8).map(l=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid #1e293b">${l}</div>`).join("")}</div>
    <div style="display:flex;gap:8px"><button type="button" data-a="saveb">💾 Guardar</button><button type="button" data-a="avo">🧑‍💼 Mi entrenador</button><button type="button" data-a="new">🔄 Nuevo juego</button></div></div></div>`;
 }
@@ -2390,7 +2389,7 @@ function genBoard(){
   const need={POR:1,DEF:4,MED:4,DEL:3};
   const g=["POR","DEF","MED","DEL"].map(p=>{const a=c.ros.filter(x=>x.p===p).map(x=>x.o).sort((x,y)=>y-x).slice(0,need[p]);return{p,avg:a.reduce((x,y)=>x+y,0)/Math.max(1,a.length)};}).sort((x,y)=>x.avg-y.avg)[0];
   const tg=Math.round(g.avg+3);
-  b.push({k:"sign",pos:g.p,tgt:tg,txt:`Dirección deportiva: fichar un ${NP[g.p]} de MED ${tg}+ (es tu punto débil)`,rw:1,st:0});
+  b.push({k:"sign",pos:g.p,tgt:tg,txt:`Dirección deportiva: fichar un ${NP[g.p]} de nivel ${tg}+ (es tu punto débil)`,rw:1,st:0});
   const yn=rnd(1,2);b.push({k:"youth",tgt:yn,txt:`Cantera: subir ${yn} canterano(s) al primer equipo`,rw:.6,st:0});
   const lim=+(Math.max(2*KV,c.cash*.35)).toFixed(1);b.push({k:"spend",tgt:lim,txt:`Presupuesto: gasto neto en fichajes máx. €${lim}M`,rw:.8,st:0});
   const e=econ(true,0,null),inc=+((e.spon+e.tv+e.merch+e.gate*.5)*NR()*.95).toFixed(1);
@@ -2516,11 +2515,21 @@ function preCard(){
    <div class="m" style="font-size:11px;margin:4px 0">Cada partido tiene su día. Usa ⏭ Sig. partido para avanzar o ☀️ +1 para pasar un día (si pasas un partido sin jugarlo, se descarta). La energía se recupera cada día. La liga empieza el ${dt(5)}.</div>
    <strong class="y" style="font-size:12px">Amistosos (3)</strong>${fr}<strong class="y" style="font-size:12px;display:block;margin-top:8px">Cuadrangular</strong>${tt}</div>`;
 }
-function boardCard(){
-  const cf=Math.round(S.conf);
-  return `<div class="card"><strong class="y">💼 Objetivos de la directiva</strong> <span class="${cf>=60?"g":cf>=30?"y":"k"}" style="font-size:11px">· confianza ${cf}%</span><div class="bar" style="margin:6px 0"><i style="width:${cf}%"></i></div>
-   ${S.board.map(o=>{const p=bProg(o);return`<div style="font-size:12px;padding:4px 0;border-top:1px solid #1e293b">${p.ok&&o.k!=="spend"?"✅":o.k==="spend"&&!p.ok?"⚠️":"▫️"} ${o.txt} <span class="m">(${p.t}${o.rw?` · +€${(o.rw*(me().div===1?1:.5*lf(me().div))).toFixed(1)}M`:""})</span></div>`;}).join("")}
-   <div class="m" style="font-size:10px;margin-top:4px">Cumplir sube la confianza; fallar la baja. Con confianza muy baja y el objetivo de clasificación fallado, te destituyen.</div></div>`;
+function boardCard(e,pos){
+  const cf=Math.round(S.conf),cc=cf>=60?"g":cf>=30?"y":"k",f=me().div===1?1:.5*lf(me().div);
+  const IC={pos:["🏆","Clasificación"],sign:["🧩","Fichaje"],youth:["🌱","Cantera"],nat:["🌍","Expansión"],spend:["💶","Gasto"],inc:["📈","Ingresos"]};
+  const tile=o=>{const p=bProg(o),ic=IC[o.k]||["🎯","Objetivo"],warn=o.k==="spend"&&!p.ok,ok=p.ok&&o.k!=="spend",col=ok?"#00ff87":warn?"#ff3860":"#1e293b";
+   const tx=o.txt.replace(/^[^:]+:\s*/,"").replace(/ de MED (\d+)\+/,(m,n)=>" de nivel "+n+"+");
+   return`<div style="background:#0a1226;border:1px solid ${col};border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px${o.k==="pos"?";grid-column:1/-1":""}">
+    <div class="m" style="font-size:10px">${ic[0]} ${ic[1].toUpperCase()}${ok?' <span class="g">✔</span>':warn?' <span class="k">⚠</span>':""}</div>
+    ${o.k==="pos"?`<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:11px">Terminar</span><b class="y" style="font-size:22px">${S.obj}º</b><span style="font-size:11px">o mejor · ahora</span><b class="${pos<=S.obj?"g":"k"}" style="font-size:22px">${pos}º</b></div>`:`<div style="font-size:12px;line-height:1.25">${tx}</div>`}
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:auto"><span class="${ok?"g":warn?"k":"m"}">${o.k==="pos"?"":p.t}</span>${o.rw?`<span class="y">+€${(o.rw*f).toFixed(1)}M</span>`:"<span></span>"}</div></div>`;};
+  const st=(l,v,c)=>`<div style="background:#0a1226;border-radius:8px;padding:6px 4px;text-align:center"><div class="m" style="font-size:9px">${l}</div><b class="${c||""}" style="font-size:12px">${v}</b></div>`;
+  const bal=e?`<div class="m" style="font-size:11px;margin:10px 0 4px">💰 Último balance</div>
+   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${st("Neto",(e.net>=0?"+":"")+e.net.toFixed(2)+"M",e.net>=0?"g":"k")}${st("Taquilla",e.gate.toFixed(2))}${st("Patrocinio",e.spon.toFixed(2))}${st("TV",e.tv.toFixed(2))}${st("Tienda","+"+(e.merch||0).toFixed(2))}${st("Sueldos","-"+e.wage.toFixed(2),"k")}</div>`:"";
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong class="y">💼 Directiva</strong><span class="${cc}" style="font-size:11px">confianza ${cf}%</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:${cf}%"></i></div>
+   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${S.board.map(tile).join("")}</div>${bal}
+   <div class="m" style="font-size:10px;margin-top:8px">Cumplir sube la confianza; fallar la baja. Con confianza muy baja y el objetivo de clasificación fallado, te destituyen.</div></div>`;
 }
 function finCard(c){
   const sc=reqScale(),am=[+(sc*.6).toFixed(1),+(sc*1.2).toFixed(1),+(sc*2.2).toFixed(1)],cap=loanCap(),room=Math.max(0,cap-debt());

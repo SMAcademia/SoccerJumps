@@ -209,3 +209,5 @@ Buzón: muestra 4 mensajes (urgentes primero) y el resto en un desplegable. Corr
 Negociaciones: los botones − y + cambian la cantidad con un paso según su magnitud: +1 hasta 10, +10 hasta 100, +100 hasta 1000... (0,1 por debajo de 1 en importes en M€). Los años de contrato siguen de 1 en 1.
 
 Negociaciones: al tocar la cantidad (subrayada) se puede escribir el valor exacto (acepta coma decimal); se ajusta a los límites de cada campo.
+
+Oficina: la tarjeta Directiva y la de Objetivos se unifican en una sola, con cuadrícula de dos columnas (clasificación destacada, fichaje, cantera, gasto, ingresos, expansión) y el último balance en mosaico.
