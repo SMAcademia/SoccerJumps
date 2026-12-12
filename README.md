@@ -228,3 +228,6 @@ Ya no se puede vender a un jugador cuando quieras. Marca a quien quieras mover c
 
 ## Fase 29 — Pestaña de transferibles de otros clubes
 El Mercado tiene ahora dos pestañas: **⚽ Mercado** y **📋 Transferibles**. La segunda lista a los jugadores que otros clubes quieren traspasar o ceder, con sus condiciones de contrato públicas (salario semanal, temporadas, cláusula, reventa). La MED sigue oculta ("?") hasta observarlos con un ojeador. Las listas se renuevan al empezar la temporada, al pulsar Renovar y cada 15 días con la ventana abierta.
+
+## Fase 30 — Mercado reorganizado
+El Mercado tiene tres pestañas: **📋 Transferibles** y **🔁 Cedibles** (jugadores de otros clubes con sus condiciones de contrato públicas y la MED oculta) y **🆓 Libres** (agentes libres y buscador por nombre). Desaparece el listado aleatorio de jugadores de otros clubes. Al final de cada pestaña ves tus propios listados con un botón "Quitar"; para añadir a alguien, usa su ficha en Plantilla.
