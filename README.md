@@ -85,3 +85,11 @@ Próxima fase: Copa del Rey y Champions League.
 - Eliges el **orden de tus 5 lanzadores** (o Auto); después, muerte súbita con el resto de la plantilla.
 - **Portería de 9 zonas**: al lanzar eliges zona y paras un marcador (pulso) sobre la banda verde: más precisión, menos riesgo de fallar. Al defender eliges hacia dónde se lanza tu portero y el pulso mide los reflejos.
 - Influyen el atributo de penaltis del lanzador y el de portero (los buenos tienen un marcador más lento). Botón "Simular el resto" para resolverla automáticamente.
+
+## Fase 9 — Nuevo formato europeo + Europa League
+
+- **Champions League** con el formato actual: **fase liga de 36 equipos y 8 jornadas** (8 rivales distintos, sin grupos). Los 8 primeros pasan directos a octavos, del 9º al 24º juegan un play-off a partido único y el resto queda eliminado; luego octavos, cuartos, semis y final.
+- **Europa League** con el mismo formato (36 equipos). Clasifican de Primera: top 4 a Champions, 5º y 6º a Europa League.
+- 66 clubes europeos (generados con plantillas genéricas); los 32 más fuertes juegan la Champions y los 34 siguientes la Europa League.
+- Premios económicos por jornada de fase liga, puesto final y ronda (la Europa League paga la mitad). Pestaña Copas con tabla de clasificación y colores por zona.
+- Guardado v9 (las partidas anteriores no son compatibles).
