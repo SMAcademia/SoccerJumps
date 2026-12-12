@@ -222,3 +222,6 @@ Si la directiva te destituye (y quedan temporadas), puede que otros clubes te co
 
 ## Fase 27 — Retirada de jugadores y homenaje
 Los veteranos de tu plantilla pueden retirarse desde los 35 años (antes solo a partir de 38). Al anunciarlo recibes un mensaje en el Buzón con la decisión: **homenaje** (cuesta caja, sube moral, afición y confianza de la directiva; más si es una leyenda: 4+ temporadas, 40+ goles o nivel 80+) o **sin homenaje** (sin efecto, salvo en las leyendas, donde baja la moral del vestuario, la afición y la confianza).
+
+## Fase 28 — Transferibles y cedibles (adiós a la venta directa)
+Ya no se puede vender a un jugador cuando quieras. Marca a quien quieras mover como **Transferible** o **Cedible** (desde su ficha o la lista de Mercado) y espera ofertas de otros clubes en el Buzón durante las ventanas de mercado. Cuanto mejor y más joven, más interés; los veteranos o de bajo nivel pueden no recibir nada. Las ofertas por jugadores listados suelen quedar por debajo de su valor y se pueden negociar. Las ofertas espontáneas por estrellas (75+) siguen existiendo, pero son raras.

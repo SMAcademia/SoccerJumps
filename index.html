@@ -1930,7 +1930,7 @@ function ngFinish(){
  const c=me(),p=NG.p,o=NG.o,k=NG.k;
  if(NG.ph==="sell"){
   let price=o.cash;const fr=fRights(p,price);price=+(price+fr).toFixed(1);c.ros=c.ros.filter(x=>x.id!==p.id);const t0=p.ct;if(t0&&t0.rs>0){const sh=+(price*t0.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}
-  c.cash=+(c.cash+price).toFixed(2);delete p.ct;k.ros.push(p);if(o.rs>0){S.rsr=S.rsr||[];S.rsr.push({n:p.n,pct:o.rs,v:p.val||calcVal(p)});}
+  c.cash=+(c.cash+price).toFixed(2);delete p.ct;delete p.tl;delete p.cl;k.ros.push(p);if(o.rs>0){S.rsr=S.rsr||[];S.rsr.push({n:p.n,pct:o.rs,v:p.val||calcVal(p)});}
   S.bids=(S.bids||[]).filter(b=>b.pid!==p.id);if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
   log(`💸 Traspaso: ${p.n} a ${k.n} por €${price}M${fr?` (incl. €${fr}M de derechos de formación)`:""}${o.rs?` (te reservas el ${o.rs}% de la reventa)`:""}.`);
  }else if(NG.ph==="loan"){
@@ -2020,7 +2020,7 @@ function plCard(){
    <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-a="apt" data-p="${p.id}" data-k="fine">💶 Multa (4 sem. de sueldo)</button><button type="button" data-a="apt" data-p="${p.id}" data-k="a2">🚫 2 partidos</button><button type="button" data-a="apt" data-p="${p.id}" data-k="a5">🚫 5 partidos</button><button type="button" data-a="apt" data-p="${p.id}" data-k="a10">🚫 10 partidos</button></div>`;}
   else{const exp=t.yrs<=1&&!l;h=`<table style="margin-top:6px">${[["Rol en el equipo",roleTag(p,c)],["Salario",`${(t.sal*1000).toFixed(1)} k€/sem`],["Contrato",`${t.yrs} temporada(s)${exp?" ⚠️":""}`],["Cláusula de rescisión",`€${t.clause}M`],["Prima por gol",`${(t.gb*1000).toFixed(0)} k€`],["Prima portería imbatida",`${(t.cb*1000).toFixed(0)} k€`],["Prima por victoria",`${(t.wb*1000).toFixed(0)} k€`],["Prima objetivos",`${(t.ob*1000).toFixed(0)} k€`],["Derechos de imagen",`${t.img}% jugador`],["Reventa",t.rs?`${t.rs}% para ${t.rsTo}`:"—"],...(p.a<=21?[["Residencia",t.resi?"incluida":"no"],["Familia",t.fam?"viajes incluidos":"no"]]:[]),["Valor de mercado",`€${p.val}M`]].map(([a,b])=>`<tr><td class="m">${a}</td><td><b>${b}</b></td></tr>`).join("")}</table>
    ${l?`<div class="y" style="font-size:12px;margin-top:6px">🔁 ${l.dir==="in"?`Cedido por ${S.clubs[l.from].n}`:`Cedido a ${S.clubs[l.to].n}`} · ${l.left} temp. · receptor paga ${l.pct}% · penalización €${l.pen}M</div>`:""}
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${l?(l.dir==="out"?`<button type="button" class="p" data-a="rcl" data-p="${p.id}">↩️ Recuperar (€${l.pen}M)</button>`:(l.opt?`<button type="button" class="p" data-a="optb" data-p="${p.id}">🛒 Ejercer opción (€${l.opt}M)</button>`:"")):`<button type="button" class="p" data-a="ngs" data-kind="renew" data-p="${p.id}">📝 Renegociar</button><button type="button" data-a="ngs" data-kind="loanout" data-p="${p.id}">🔁 Ceder</button><button type="button" data-a="ngs" data-kind="sellout" data-p="${p.id}">💸 Traspasar</button><button type="button" data-a="rel" data-p="${p.id}">📤 Dar de baja (€${releaseCost(p)}M)</button>${p.apt?`<button type="button" data-a="lft" data-p="${p.id}">✅ Levantar castigo</button>`:`<button type="button" data-a="plt" data-tab="ap">🚫 Apartar / sancionar</button>`}`}</div>`;}
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${l?(l.dir==="out"?`<button type="button" class="p" data-a="rcl" data-p="${p.id}">↩️ Recuperar (€${l.pen}M)</button>`:(l.opt?`<button type="button" class="p" data-a="optb" data-p="${p.id}">🛒 Ejercer opción (€${l.opt}M)</button>`:"")):`<button type="button" class="p" data-a="ngs" data-kind="renew" data-p="${p.id}">📝 Renegociar</button><button type="button" class="${p.tl?"p":""}" data-a="tlt" data-p="${p.id}" data-w="tl">${p.tl?"✅":"📋"} Transferible</button><button type="button" class="${p.cl?"p":""}" data-a="tlt" data-p="${p.id}" data-w="cl">${p.cl?"✅":"🔁"} Cedible</button><button type="button" data-a="rel" data-p="${p.id}">📤 Dar de baja (€${releaseCost(p)}M)</button>${p.apt?`<button type="button" data-a="lft" data-p="${p.id}">✅ Levantar castigo</button>`:`<button type="button" data-a="plt" data-tab="ap">🚫 Apartar / sancionar</button>`}`}</div>`;}
   $("mod").innerHTML=`<div class="mcard"><h3 class="c" style="margin:0 0 4px">${p.n} ${tagChip(roleTag(p,c))}${p.apt?` <span class="k" style="font-size:11px">🚫 apartado ${p.apt.left}p</span>`:""}</h3><div style="display:flex;gap:5px;margin:6px 0">${tb("dep","Deportivo")}${tb("per","Personal")}${tb("con","Contrato")}</div>${h}<button type="button" data-a="pcl" style="margin-top:10px">Cerrar</button></div>`;
   $("mod").classList.remove("hide");
 }
@@ -2053,17 +2053,24 @@ function releaseCost(p){const t=ct(p);return+(t.sal*38*t.yrs*.6+(p.val||0)*.04).
 /* ofertas de otros clubes */
 function bidPool(){const cl=S.cl&&S.cl.teams||[],el=S.el&&S.el.teams||[];return S.clubs.filter(k=>k.i!==S.me&&((k.div!==3&&!k.par&&tdist(k)<=1)||cl.includes(k.i)||el.includes(k.i)));}
 function bidTick(c){S.bids=(S.bids||[]).filter(b=>b.exp>=S.day&&c.ros.some(p=>p.id===b.pid));
- if(!winOpen()||S.bids.length>=3||Math.random()>.28)return;
- const cand=c.ros.filter(p=>!p.loan&&p.o>=68&&!S.bids.some(b=>b.pid===p.id));if(!cand.length||c.ros.length<=MINS)return;
- const p=cand[Math.floor(Math.pow(Math.random(),1.6)*cand.length)],pool=bidPool(),k=pick(pool),v=p.val||calcVal(p);
- const type=Math.random()<.3?"loan":"buy";
- const b={id:"b"+id(),pid:p.id,club:k.i,type,exp:S.day+14,fee:+(v*(.95+Math.random()*.4)*(k.pres>1.2?1.1:1)).toFixed(1),pct:rnd(40,90),opt:Math.random()<.5?+(v*1.15).toFixed(1):0};
- S.bids.push(b);log(`📨 ${k.n} hace una oferta por ${p.n}.`);}
+ if(!winOpen()||S.bids.length>=5||c.ros.length<=MINS)return;
+ const free=p=>!p.loan&&!S.bids.some(b=>b.pid===p.id);
+ const lst=c.ros.filter(p=>free(p)&&(p.tl||p.cl));
+ let p=null,spont=false;
+ if(lst.length&&Math.random()<.25){const q=lst[rnd(0,lst.length-1)];
+  if(Math.random()<clamp(.25+(q.o-62)*.03-(q.a>31?.15:0)-(q.a>34?.15:0),.05,.9))p=q;}
+ if(!p&&Math.random()<.05){const cand=c.ros.filter(q=>free(q)&&!q.tl&&!q.cl&&q.o>=75);if(cand.length){p=cand[rnd(0,cand.length-1)];spont=true;}}
+ if(!p)return;
+ const pool=bidPool(),k=pick(pool),v=p.val||calcVal(p);
+ const type=spont?(Math.random()<.3?"loan":"buy"):(p.tl&&p.cl?(Math.random()<.7?"buy":"loan"):p.tl?"buy":"loan");
+ const fm=spont?(.95+Math.random()*.4):(.72+Math.random()*.38);
+ const b={id:"b"+id(),pid:p.id,club:k.i,type,exp:S.day+14,fee:+(v*fm*(k.pres>1.2?1.1:1)).toFixed(1),pct:rnd(40,90),opt:Math.random()<.5?+(v*1.15).toFixed(1):0};
+ S.bids.push(b);log(`📨 ${k.n} ${spont?"hace una oferta":"se interesa"} por ${p.n}.`);}
 function bidApply(b,fee,pct){const c=me(),p=c.ros.find(x=>x.id===b.pid),k=S.clubs[b.club];if(!p||!k)return false;
  if(c.ros.length<=MINS){toast("Plantilla mínima");return false;}
  if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1){toast("Necesitas al menos un portero");return false;}
- if(b.type==="buy"){c.ros=c.ros.filter(x=>x.id!==p.id);c.cash=+(c.cash+fee).toFixed(2);const t=p.ct;if(t&&t.rs>0){const sh=+(fee*t.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}delete p.ct;k.ros.push(p);log(`💸 Traspaso: ${p.n} a ${k.n} por €${fee}M.`);}
- else{p.loan={dir:"out",to:k.i,left:1,pct:pct||b.pct,pen:Math.round((p.val||calcVal(p))*.3),opt:b.opt||0};log(`🔁 ${p.n} cedido a ${k.n}.`);}
+ if(b.type==="buy"){c.ros=c.ros.filter(x=>x.id!==p.id);c.cash=+(c.cash+fee).toFixed(2);const t=p.ct;if(t&&t.rs>0){const sh=+(fee*t.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}delete p.ct;delete p.tl;delete p.cl;k.ros.push(p);log(`💸 Traspaso: ${p.n} a ${k.n} por €${fee}M.`);}
+ else{delete p.tl;delete p.cl;p.loan={dir:"out",to:k.i,left:1,pct:pct||b.pct,pen:Math.round((p.val||calcVal(p))*.3),opt:b.opt||0};log(`🔁 ${p.n} cedido a ${k.n}.`);}
  if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
  S.bids=S.bids.filter(x=>x.id!==b.id);return true;}
 /* avatares */
@@ -2693,7 +2700,7 @@ function mktView(v,c){
    <div style="display:flex;justify-content:space-between;margin-top:8px"><strong class="y" style="font-size:12px">Mercado</strong><button type="button" data-a="rmk">🎲 Renovar (€2M)</button></div>
    <table>${head}${S.mktP.map(p=>prow(p,p.fi!==null&&p.fi!==undefined?S.clubs[p.fi]:null,c,full)).join("")}</table>
    ${S.spool.length?`<strong class="g" style="font-size:12px;display:block;margin-top:8px">🔭 Informes de ojeadores</strong><table>${head}${S.spool.map(p=>prow(p,null,c,full)).join("")}</table>`:""}</div></div>
-   <div class="col"><div class="card"><strong class="y">💸 Vender jugadores</strong><table><tr><th>Nombre</th><th>Dem</th><th>MED</th><th>€</th><th></th></tr>${[...c.ros].sort((a,b)=>a.o-b.o).map(p=>`<tr><td>${p.n}</td><td>${p.p}</td><td class="c">${p.o}</td><td class="y">${(p.val*.85).toFixed(1)}M</td><td><button type="button" data-a="sell" data-p="${p.id}" ${c.ros.length<=MINS?"disabled":""}>Vender</button></td></tr>`).join("")}</table></div></div></div>`;
+   <div class="col"><div class="card"><strong class="y">📋 Transferibles y cedibles</strong><div class="m" style="font-size:11px;margin:4px 0">No se vende directamente: marca a quien quieras mover y espera ofertas de otros clubes (en el Buzón) durante la ventana de mercado. Cuanto mejor y más joven, más interés.</div><table><tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Valor</th><th></th></tr>${[...c.ros].sort((a,b)=>a.o-b.o).map(p=>`<tr><td>${p.n}</td><td>${p.p}</td><td class="c">${p.o}</td><td class="y">${p.val}M</td><td style="white-space:nowrap">${p.loan?'<span class="m">cedido</span>':`<button type="button" class="${p.tl?"p":""}" data-a="tlt" data-p="${p.id}" data-w="tl">${p.tl?"✅ T":"T"}</button> <button type="button" class="${p.cl?"p":""}" data-a="tlt" data-p="${p.id}" data-w="cl">${p.cl?"✅ C":"C"}</button>`}</td></tr>`).join("")}</table></div></div></div>`;
 }
 function scoutView(v,c){
   if(!S.scouts.find(q=>q.id===SC.s))SC.s=(S.scouts.find(q=>!q.task)||S.scouts[0]).id;
@@ -2978,17 +2985,8 @@ const ACT={
    const{from,fi,ext,...q}=p;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);
    log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${p.val}M.`);toast(`Fichado ${q.n}`);save();render();
  },
- sell:d=>{
-   if(!winOpen())return toast("El mercado está cerrado");
-   const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||c.ros.length<=MINS)return;
-   if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1)return toast("Necesitas al menos un portero");
-   if(p.loan)return toast("Un jugador cedido no se puede vender");
-   let price=+(p.val*.85).toFixed(1);const fr=fRights(p,price);price=+(price+fr).toFixed(1);c.cash=+(c.cash+price).toFixed(2);S.ss.spend-=price;
-   if(p.ct&&p.ct.rs>0){const sh=+(price*p.ct.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);log(`📑 Cláusula de reventa: €${sh}M para ${p.ct.rsTo}.`);}
-   c.ros=c.ros.filter(x=>x.id!==p.id);
-   if(S.slots.some(s=>s.pid===p.id)){S.slots=autoSlots(c,S.form,true);}
-   log(`💸 Vendido ${p.n} por €${price}M${fr?` (incluye €${fr}M por derechos de formación)`:""}.`);toast(`Vendido ${p.n}`);save();render();
- },
+ tlt:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p||p.loan)return;const w=d.w==="cl"?"cl":"tl";p[w]=p[w]?0:1;if(!p[w])delete p[w];
+   log(p[w]?`📋 ${p.n} ${w==="tl"?"en la lista de transferibles":"en la lista de cedibles"}.`:`↩️ ${p.n} retirado de la lista.`);save();render();},
  pc:d=>{if(M)return;const f=findPC(d.p)||{p:me().ros.find(x=>x.id===d.p)||S.mktP.find(x=>x.id===d.p)};if(f.p)pcard(f.p);},
  pko:d=>{if(!PK||PK.ph!=="order"||PK.pick.length>=5||PK.pick.includes(d.p))return;PK.pick.push(d.p);pkDraw();},
  pku:()=>{if(PK&&PK.ph==="order"){PK.pick.pop();pkDraw();}},
