@@ -335,3 +335,6 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 
 ## Fase 51
 Corrección: la pestaña Oficina mostraba el mercado de entrenadores (dos funciones se llamaban `offView`). La vista de entrenadores pasa a `cofView`; la Oficina vuelve a mostrar los objetivos de la directiva.
+
+## Fase 52
+Plan individual automático: ✨ Sugerir ahora también propone una posición a aprender (la más cercana a la natural) para primer equipo hasta 25 años y cantera; antes solo sugería planes de cantera, así que Aplicar no tenía posiciones que poner. Los avisos de "nada que aplicar" explican el motivo.

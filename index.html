@@ -2662,11 +2662,14 @@ function ytPanel(y){const act=y.tp&&y.tps===S.sea,pc=y.pc===S.sea;
   return `<tr><td colspan="6" style="background:#0a1226;padding:8px;font-size:11px">${vsBlock(y)}<div class="y">Plan de entrenamiento (€0.2M · toda la temporada · mejora ligera de atributos)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${Object.keys(YTN).map(k=>`<button type="button" class="${act&&y.tp===k?"p":""}" data-a="ytpl" data-y="${y.id}" data-k="${k}" ${act?"disabled":""}>${YTN[k]}</button>`).join("")}</div>
    <div class="m" style="font-size:10px;margin-top:4px">${act?"Plan en curso: sumará puntos cada semana y +1 MED al acabar la temporada.":"Sin plan activo esta temporada."} Al subir al primer equipo conserva los atributos y posiciones ganados.</div></td></tr>`;}
 const APSUG={POR:"por",DEF:"fis",MED:"tec",DEL:"tec"};
+function sugPos(p){if(p.p==="POR")return null;const n=finePos(p);if(!n||!FPN[n])return null;
+  const L=Object.keys(FPN).filter(q=>q!==n&&((p.vf&&p.vf[q])||0)<100).sort((x,y)=>vDist(n,x)-vDist(n,y)||x.localeCompare(y));return L[0]||null;}
 function autoApply(silent){const c=me();let n=0,m=0,cost=0;
   S.youths.forEach(y=>{if(y.ap&&YTN[y.ap]&&!(y.tp&&y.tps===S.sea)&&c.cash>=.2){c.cash=+(c.cash-.2).toFixed(2);y.tp=y.ap;y.tps=S.sea;n++;cost+=.2;}});
   [...c.ros.filter(p=>!p.loan),...S.youths].forEach(p=>{if(p.avt&&FPN[p.avt]&&p.avt!==finePos(p)&&((p.vf&&p.vf[p.avt])||0)<100&&!p.vt){p.vt=p.avt;m++;}});
   if(n||m){log(`⚙️ Plan automático: ${n} plan(es) de cantera (€${cost.toFixed(1)}M) y ${m} posición(es) en entrenamiento.`);if(!silent){save();render();}}
-  else if(!silent)toast("Nada que aplicar (o sin presupuesto)");}
+  else if(!silent){const ys=S.youths.filter(y=>y.ap&&YTN[y.ap]).length,ps=[...c.ros.filter(p=>!p.loan),...S.youths].filter(p=>p.avt).length;
+    toast(!ys&&!ps?"No hay nada elegido: pulsa ✨ Sugerir o elige planes y posiciones":S.youths.some(y=>y.ap&&YTN[y.ap]&&!(y.tp&&y.tps===S.sea))&&c.cash<.2?"Sin presupuesto para los planes de cantera":"Ya está todo en marcha (planes y posiciones activos)");}}
 function apView(v,c){
   const yl=S.youths.slice().sort((a,b)=>b.pot-a.pot),pl=c.ros.filter(p=>!p.loan&&p.a<=25).sort((a,b)=>a.a-b.a||b.pot-a.pot).slice(0,14);
   const cost=yl.filter(y=>y.ap&&YTN[y.ap]&&!(y.tp&&y.tps===S.sea)).length*.2;
@@ -3593,7 +3596,7 @@ const ACT={
  trtn:d=>{S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-a="trtn" data-p="'+d.p+'"')));save();render();},
  fxa:()=>{if(S.fx.length>=6)return toast("Máximo 6 objetivos");const t=$("fxt").value,a=$("fxa").value;S.fx.push({id:id(),t:t[0],k:t.slice(2),a});save();render();},
  apgo:()=>autoApply(false),
- apsug:()=>{S.youths.forEach(y=>{if(!y.ap)y.ap=APSUG[y.p]||"tec";});save();render();},
+ apsug:()=>{let a=0,b=0;S.youths.forEach(y=>{if(!y.ap){y.ap=APSUG[y.p]||"tec";a++;}});[...me().ros.filter(p=>!p.loan&&p.a<=25),...S.youths].forEach(p=>{if(!p.avt){const q=sugPos(p);if(q){p.avt=q;b++;}}});toast(a||b?`✨ Sugeridos: ${a} plan(es) y ${b} posición(es)`:"Ya estaba todo sugerido");save();render();},
  apclr:()=>{S.youths.forEach(y=>{y.ap=null;y.avt=null;});me().ros.forEach(p=>{p.avt=null;});save();render();},
  fxd:d=>{S.fx=S.fx.filter(f=>f.id!==d.i);save();render();},
  hst:d=>{
