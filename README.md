@@ -301,3 +301,6 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 - Cada club tiene segundo color y diseño: lisa, rayas verticales/finas, aros, franja diagonal (Rayo), cruz nórdica, tres bandas en hombros (Adidas), mangas, mitades, cuartos, banda central u horizontal. Los clubes reales llevan su diseño (Atlético, Barça, Betis, Athletic…; Real Madrid con tres bandas azules); el resto se asigna de forma estable según el nombre.
 - Se ve en: los jugadores del campo en el partido, la cabecera del partido, la tarjeta Local/Visitante de 🏟️ Estadio y el escudo (usa el segundo color). La equipación visitante se usa si hay choque de colores.
 - Al crear club propio se eligen segundo color y diseño. En el vestuario de la arenga, camisetas con el color principal y chándales/shorts con el segundo.
+
+## Fase 44 — Intercambio por toques en Dirección del equipo
+- Un toque en un jugador (campo o lista) lo selecciona; otro toque en otro jugador los intercambia al instante: titular ⇄ titular o titular ⇄ suplente. Tocar al mismo jugador deselecciona. Se eliminan el modo "Cambios" y el paso de confirmar.

@@ -2501,7 +2501,7 @@ function tacView(v,c){
   const A=SW.a&&c.ros.find(p=>p.id===SW.a),B=SW.b&&c.ros.find(p=>p.id===SW.b);
   const tag=p=>`${p.inj?`<span class='k'>(Les ${p.inj}j)</span>`:""}${p.sus?`<span class='k'>(Sanc ${p.sus}p)</span>`:""}${p.susx?`<span class='k'>(Sanc Copa/Eur ${p.susx}p)</span>`:""}${p.sel?`<span class='k'>(Selec.)</span>`:""}${p.mh?`<span class='k'>(Mental ${p.mh}j)</span>`:""}`;
   v.innerHTML=`<div class="row"><div class="col"><div class="card">
-   <div style="display:flex;gap:6px;margin-bottom:8px"><select id="sfor" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(FORMS).map(f=>`<option ${f===S.form?"selected":""}>${f}</option>`).join("")}</select><button type="button" data-a="auto">🪄 Auto XI</button><button type="button" class="${SW.on?"p":""}" data-a="swm">🔁 Cambios</button></div>
+   <div style="display:flex;gap:6px;margin-bottom:8px"><select id="sfor" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(FORMS).map(f=>`<option ${f===S.form?"selected":""}>${f}</option>`).join("")}</select><button type="button" data-a="auto">🪄 Auto XI</button></div>
    <div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" data-a="fsave" style="flex:1">💾 Guardar como sistema nuevo</button>${FORMS_BASE.includes(S.form)?"":`<button type="button" data-a="fdel">🗑 Borrar</button>`}</div>
    ${SW.on?`<div class="y" style="font-size:12px;margin-bottom:6px">Modo cambios: toca un jugador del campo o de la lista y después otro. Se intercambian al confirmar.</div>`:""}
    <div style="font-size:11px;text-align:center;margin-bottom:6px" class="m">ATA <b class="c">${r.A.toFixed(0)}</b> · MED <b class="c">${r.M.toFixed(0)}</b> · DEF <b class="c">${r.D.toFixed(0)}</b> · POR <b class="c">${r.G.toFixed(0)}</b></div>
@@ -2513,9 +2513,21 @@ function tacView(v,c){
    <div class="col">${tacCard()}<div class="card"><table><tr><th>Jugador</th><th>Pos</th><th>Nac</th><th>MED</th><th>ENE</th></tr>
    ${[...c.ros].sort((a,b)=>(xids.has(b.id)-xids.has(a.id))||b.o-a.o).map(p=>{const bg=SW.a===p.id?"background:rgba(250,204,21,.22)":SW.b===p.id?"background:rgba(0,255,135,.2)":(!SW.on&&p.id===ap.id)?"background:rgba(0,243,255,.12)":"";return`<tr style="cursor:pointer;${bg}" data-a="sw" data-p="${p.id}"><td>${p.n} ${xids.has(p.id)?"<span class='g'>[XI]</span>":""} ${tag(p)}</td><td>${posTags(p,S.slots.find(s=>s.pid===p.id))}</td><td class="m">${fln(p.nat)}</td><td class="c">${p.o}${fmT(p)}</td><td>${p.e}%</td></tr>`;}).join("")}
    </table></div></div></div>
-   ${A&&B?`<div class="swbar"><div>🔁 <b class="y">${A.n}</b> ⇄ <b class="g">${B.n}</b></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" data-a="swc">✔ Confirmar</button><button type="button" data-a="swx">✖ Cancelar</button></div></div>`:SW.on&&A?`<div class="swbar"><b class="y">${A.n}</b> seleccionado. Elige con quién intercambiarlo. <button type="button" data-a="swx" style="margin-left:6px">Cancelar</button></div>`:""}`;
+   ${A?`<div class="swbar"><b class="y">${A.n}</b> seleccionado: toca a otro jugador (campo o lista) para intercambiarlos. <button type="button" data-a="swx" style="margin-left:6px">Cancelar</button></div>`:`<div class="m" style="font-size:10px;margin-top:6px">Toca un jugador y luego otro para intercambiarlos (titular ⇄ titular o titular ⇄ suplente).</div>`}`;
   const sr=$("srol");if(sr)sr.onchange=e=>{const[q,i]=e.target.value.split(":"),sl=S.slots[SEL];sl.q=q;sl.rr=+i;sl.r=REP[q];render();};
   $("sfor").onchange=e=>{S.form=e.target.value;S.slots=autoSlots(c,S.form,true);SEL=0;SW={on:false,a:null,b:null};render();};
+}
+function tapPlayer(pid){
+  const c=me();
+  if(!SW.a){SW.a=pid;const j=S.slots.findIndex(x=>x.pid===pid);if(j>=0)SEL=j;render();return;}
+  if(SW.a===pid){SW.a=null;render();return;}
+  const a=c.ros.find(p=>p.id===SW.a),b=c.ros.find(p=>p.id===pid),ia=S.slots.findIndex(x=>x.pid===a.id),ib=S.slots.findIndex(x=>x.pid===b.id);
+  if(ia<0&&ib<0){SW.a=pid;render();return;}
+  if(ia>=0&&ib<0&&bad(b))return toast(`${b.n} no está disponible`);
+  if(ib>=0&&ia<0&&bad(a))return toast(`${a.n} no está disponible`);
+  if(ia>=0&&ib>=0){S.slots[ia].pid=b.id;S.slots[ib].pid=a.id;}
+  else if(ia>=0)S.slots[ia].pid=b.id;else S.slots[ib].pid=a.id;
+  SEL=ia>=0?ia:ib;toast(`${a.n} ⇄ ${b.n}`);SW={on:false,a:null,b:null};save();render();
 }
 function swPick(pid){
   if(!SW.a)SW.a=pid;else if(SW.a===pid){SW.a=null;SW.b=null;}else if(SW.b===pid)SW.b=null;else SW.b=pid;
@@ -3316,16 +3328,14 @@ const ACT={
  },
  cont:()=>{S=load();$("sel").classList.add("hide");$("app").classList.remove("hide");TAB="inb";SEL=0;render();if(S.over||S.jobs)openSeasonModal();},
  play,
- sl:d=>{const pid=S.slots[+d.i].pid;if(SW.on)swPick(pid);else{SEL=+d.i;render();}},
+ sl:d=>tapPlayer(S.slots[+d.i].pid),
  fsave:()=>{const n=(prompt("Nombre del sistema (ej. 4-4-2 mi rombo):","")||"").trim().slice(0,28);if(!n)return;if(FORMS_BASE.includes(n))return toast("Ese nombre es de un sistema predefinido");if(FORMS[n]&&!confirm("Ya existe «"+n+"». ¿Sobrescribir?"))return;
    FORMS[n]=S.slots.map(s=>[Math.round(s.x),Math.round(s.y),s.r]);saveCF();S.form=n;toast("Sistema «"+n+"» guardado");render();},
  fdel:()=>{const n=S.form;if(FORMS_BASE.includes(n)||!FORMS[n])return;if(!confirm("¿Borrar el sistema «"+n+"»?"))return;delete FORMS[n];saveCF();S.form="4-3-3";S.slots=autoSlots(me(),S.form,true);SEL=0;toast("Sistema borrado");render();},
  mv:d=>{const s=S.slots[SEL];s.x=clamp(s.x+(+d.dx),6,94);s.y=clamp(s.y+(+d.dy),8,94);render();},
  auto:()=>{S.slots=autoSlots(me(),S.form,true);toast("XI automático aplicado");render();},
  sw:d=>{
-   if(SW.on)return swPick(d.p);
-   const j=S.slots.findIndex(x=>x.pid===d.p);
-   if(j>=0){SEL=j;render();}else toast("Pulsa 🔁 Cambios para meter a un suplente");
+   tapPlayer(d.p);
  },
  swm:()=>{SW={on:!SW.on,a:null,b:null};render();},
  swc:swConfirm,
