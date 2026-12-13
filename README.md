@@ -405,3 +405,8 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Ascensos/descensos y play-off igual que en Inglaterra (descender de National = fin de carrera). Trophée des Champions.
 - Selector de país 🇪🇸/🏴/🇫🇷 al empezar.
 - Ofertas de entrenador y fichajes de jugadores entre todos los países por nivel de categoría; al cambiar de país se reconstruyen calendario, copas y Europa.
+
+## Fase 66 — Alemania y nombres por nacionalidad
+- Bundesliga (18), 2. Bundesliga (18), 3. Liga (18, solo carreras alemanas) y amateurs para la DFB-Pokal (64 equipos). Plantillas reales 2026-27 (ovr/edad estimados). Selector 🇩🇪.
+- Mismo sistema de ascensos, play-off y descenso; Supercup; competiciones europeas con los líderes de cada país.
+- Nombres y apellidos típicos de cada país de nacimiento (cantera, jugadores generados, ojeadores y personal). La cantera es 78 % del país del club.
