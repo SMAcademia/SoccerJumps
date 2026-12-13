@@ -308,7 +308,7 @@ function sceneImg(k,cb){
 }
 function sceneSet(id,k){sceneImg(k,u=>{const e=$(id);if(e)e.src=u;});}
 const TRON={lig:["Campeón de Liga","¡Has ganado la liga!"],cop:["Campeón de Copa","¡Has levantado la Copa!"],cl:["Campeón de la Champions","¡Eres campeón de Europa!"],eur:["Campeón de la Europa League","¡Has ganado la Europa League!"],mes:["Mánager del mes","Reconocimiento al mejor entrenador del mes"]};
-function troPush(k){if(typeof window!=="undefined"&&window.__TEST__)return;S.trq=S.trq||[];S.trq.push(k);S.trs=S.trs||{};if(k!=="mes"||1)S.trs[k]=(S.trs[k]||0)+1;}
+function troPush(k){if(typeof window!=="undefined"&&window.__TEST__)return;S.trq=S.trq||[];S.trq.push(k);S.trs=S.trs||{};if(k!=="mes"||1)S.trs[k]=(S.trs[k]||0)+1;if(k!=="mes"){const tt=Math.min(3,tier(me().div));S.mp=(S.mp||0)+({lig:[4,2.5,1.8,1.2][tt],cop:1,eur:4,cl:8}[k]||0);}}
 function troShow(){
   try{if(!S||!S.trq||!S.trq.length)return;const md=$("mod");if(!md||!md.classList.contains("hide"))return;
   const k=S.trq.shift(),n=(S.trs&&S.trs[k])||1;
@@ -2638,7 +2638,7 @@ function inbView(v,c){
   const ms=inboxMsgs(),nm=nextMatchDay(),t=S.over?null:todayMatch(),n=nextOpp();
   const pst=Math.round(clamp(.5+(c.pres-.3)/1.3*4.5,.5,5)*2)/2,pstr=[0,1,2,3,4].map(i=>{const f=pst-i;return f>=1?`<span class="y">★</span>`:f>=.5?`<span style="background:linear-gradient(90deg,#facc15 50%,#334155 50%);-webkit-background-clip:text;background-clip:text;color:transparent">★</span>`:`<span style="color:#334155">★</span>`;}).join("");
   const stars=x=>[0,1,2,3,4].map(i=>{const f=x-i;return f>=1?`<span class="y">★</span>`:f>=.5?`<span style="background:linear-gradient(90deg,#facc15 50%,#334155 50%);-webkit-background-clip:text;background-clip:text;color:transparent">★</span>`:`<span style="color:#334155">★</span>`;}).join("");
-  const tr=S.trs||{},mst=Math.round(clamp(.5+.15*(S.sea-1)+.6*(tr.lig||0)+.3*(tr.cop||0)+1*(tr.eur||0)+1.5*(tr.cl||0)+1*(tr.mes||0)+((S.conf||60)-60)/100,.5,5)*2)/2;
+  const tr=S.trs||{},mpt=(S.mp!=null?S.mp:(tr.lig||0)*2+(tr.cop||0)+(tr.eur||0)*4+(tr.cl||0)*8)+.5*(S.sea-1)+((S.conf||60)-60)/40,mst=Math.round((.5+4.5*(1-Math.exp(-Math.max(0,mpt)/16)))*2)/2;
   const lab=(x,a)=>a[x>=4.5?4:x>=3.5?3:x>=2.5?2:x>=1.5?1:0];
   const side=(t,x,l)=>`<div style="flex:1"><div class="m" style="font-size:9px;letter-spacing:.5px">${t}</div><div style="font-size:15px;letter-spacing:1px;line-height:1.2">${stars(x)}</div><div style="font-size:10px"><b class="y">${x.toFixed(1)}</b> · ${l}</div></div>`;
   const prc=`<div class="card" style="display:flex;gap:8px;text-align:center;padding:6px 8px;margin-bottom:8px">${side("PRESTIGIO DEL CLUB",pst,lab(pst,["Humilde","Modesto","Consolidado","Grande","Gigante"]))}<div style="width:1px;background:#1e293b"></div>${side("PRESTIGIO DEL MÁNAGER",mst,lab(mst,["Novato","Emergente","Respetado","Reconocido","Leyenda"]))}</div>`;

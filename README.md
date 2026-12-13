@@ -374,3 +374,6 @@ Buzón: tarjeta de prestigio del club en estrellas (0,5–5, con medias estrella
 
 ## Fase 60
 Tarjeta de prestigio del buzón compactada y con segunda escala: prestigio del mánager (temporadas, palmarés de liga/copa/Europa/Champions/mundial y confianza de la directiva), de 0,5 a 5 estrellas.
+
+## Fase 61
+Prestigio del mánager más realista: curva con rendimientos decrecientes (5 estrellas solo tras una carrera larga), títulos ponderados por división y Champions/Europa muy por encima de liga/copa; el Entrenador del Mes ya no cuenta.
