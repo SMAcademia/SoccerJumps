@@ -313,3 +313,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 46 — Celebraciones con ilustraciones y objetivos pendientes
 - Imágenes de celebración para campeón de Liga, Copa, Champions y Europa League, y viñetas de ascenso/descenso en el resumen de temporada.
 - Los objetivos de la directiva no cumplidos (fichaje, nacionalidad, cantera) que siguen teniendo sentido pasan a la temporada siguiente marcados "↩ pendiente" (máx. 2 arrastres). Si además sale un objetivo de otra nacionalidad, se añade al anterior.
+
+## Fase 47 — Escenas sin marcas y con colores del club
+- Las ilustraciones de campeón (Liga, Copa, Champions, Europa League) y de ascenso/descenso se han limpiado de logos de marcas y escudos reales.
+- Camisetas, pantalones y ribetes se recolorean en vivo con el primer y segundo color del club del jugador (máscaras `TROMSK`, función `sceneImg`), igual que el vestuario del descanso.
