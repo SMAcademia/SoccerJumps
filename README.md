@@ -296,3 +296,8 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 42b — Arregla la arenga
 - La arenga se dibuja en su propio contenedor (#hmod) en vez de sustituir la pantalla del partido, así que al cerrarla el partido sigue y el botón de jugar funciona.
 - La imagen del vestuario se precarga y se repinta al cargar, por lo que sale con el color del club desde la primera pregunta.
+
+## Fase 43 — Segundo color y diseños de camiseta
+- Cada club tiene segundo color y diseño: lisa, rayas verticales/finas, aros, franja diagonal (Rayo), cruz nórdica, tres bandas en hombros (Adidas), mangas, mitades, cuartos, banda central u horizontal. Los clubes reales llevan su diseño (Atlético, Barça, Betis, Athletic…; Real Madrid con tres bandas azules); el resto se asigna de forma estable según el nombre.
+- Se ve en: los jugadores del campo en el partido, la cabecera del partido, la tarjeta Local/Visitante de 🏟️ Estadio y el escudo (usa el segundo color). La equipación visitante se usa si hay choque de colores.
+- Al crear club propio se eligen segundo color y diseño. En el vestuario de la arenga, camisetas con el color principal y chándales/shorts con el segundo.
