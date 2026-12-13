@@ -3198,12 +3198,12 @@ function cartView(v,c){
   v.innerHTML=`<div class="card">${mktTabs()}<strong class="y">⭐ Cartera (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0 8px">Jugadores por los que has declarado interés. Se quedan aquí hasta que los ficha otro club, los fichas tú o los quitas. Los informes de ojeadores que no pasan a la cartera caducan a los ${SPOOL_DAYS} días.</div>
    ${L.length?`<table>${head}${L.map(x=>prow(x.p,x.k,c,full)).join("")}</table>`:'<div class="m" style="font-size:12px">Aún no hay nadie. Pulsa ⭐ en cualquier lista del mercado o en un informe de ojeador.</div>'}</div>`;
 }
-function offView(v,c){
+function cofView(v,c){
   const can=S.md===1&&!S.over,body=S.offers&&S.offers.length?offCard(c)||`<div class="card"><strong class="g">🧳 Ofertas para entrenar</strong><div class="m" style="font-size:12px;margin-top:6px">${S.offers.length} club(es) se interesaron por ti, pero solo puedes aceptar antes de jugar la jornada 1.</div></div>`:"";
   v.innerHTML=`<div class="card">${mktTabs()}<strong class="g">🧳 Mercado de entrenadores</strong><div class="m" style="font-size:11px;margin-top:4px">Aquí llegan las ofertas de otros clubes para ficharte como entrenador, al terminar cada temporada. Se pueden aceptar hasta la jornada 1.</div></div>${body||'<div class="card"><div class="m" style="font-size:12px">No hay ofertas ahora mismo. Llegan al acabar la temporada si cumples objetivos.</div></div>'}`;
 }
 function mktView(v,c){
-  if(MKTT==="e")return offView(v,c);
+  if(MKTT==="e")return cofView(v,c);
   if(MKTT==="t"||MKTT==="c")return trfView(v,c);
   if(MKTT==="w")return cartView(v,c);
   const full=c.ros.length>=MAXS,sr=SRCH.length>=2?searchP(SRCH):[],head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";

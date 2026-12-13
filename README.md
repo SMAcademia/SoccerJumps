@@ -332,3 +332,6 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 50 — Giras jugables
 - La gira (Asia o EE. UU.) ahora se juega: 3 partidos contra equipos del destino, con plantillas inventadas (9 por destino, 3 por nivel: Fácil/Medio/Difícil) y nombres reales de clubes.
 - Cada partido paga un tercio del ingreso de la gira; más nivel = más dinero y rival más fuerte. El club rival existe solo durante el partido.
+
+## Fase 51
+Corrección: la pestaña Oficina mostraba el mercado de entrenadores (dos funciones se llamaban `offView`). La vista de entrenadores pasa a `cofView`; la Oficina vuelve a mostrar los objetivos de la directiva.
