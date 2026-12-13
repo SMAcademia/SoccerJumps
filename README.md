@@ -399,3 +399,9 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Europa: Champions (4 primeros de Premier) y Europa League (5º-6º), con clubes españoles de Primera en el pool extranjero.
 - Supercopas: **Community Shield** (campeón de liga vs FA Cup) y Supercopa de Europa.
 - Los saves antiguos siguen siendo de España.
+
+## Fase 65 — Francia y ofertas entre países
+- Ligue 1 (18), Ligue 2 (18) con plantillas reales 2026-27 (ovr/edad estimados), National (24, solo carreras francesas) y amateurs para la Coupe de France (64 equipos).
+- Ascensos/descensos y play-off igual que en Inglaterra (descender de National = fin de carrera). Trophée des Champions.
+- Selector de país 🇪🇸/🏴/🇫🇷 al empezar.
+- Ofertas de entrenador y fichajes de jugadores entre todos los países por nivel de categoría; al cambiar de país se reconstruyen calendario, copas y Europa.
