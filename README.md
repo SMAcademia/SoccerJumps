@@ -416,3 +416,10 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Mismo funcionamiento que España: ascensos/descensos, play-off, copa de 64, Champions/Europa, supercopas y ofertas entre países.
 - Equilibrio: Ligue 1/2 (+2/+3) y Serie A/B (+2/+3) ajustadas para que la fuerza media quede entre Bundesliga y Premier.
 - Valores de nivel y edad de los jugadores son estimaciones.
+
+## Fase 68 — Eurocopa y Mundial
+- Eurocopa en 2028, 2032, 2036, 2040 (16 selecciones) y Mundial en 2030, 2034, 2038 (32 selecciones); se juegan en verano, tras la temporada.
+- 32 selecciones con plantillas formadas por los jugadores reales del juego según su nacionalidad (huecos cubiertos con jugadores generados).
+- Antes de los torneos las federaciones ofrecen el banquillo. Contrato sin fecha de fin, compatible con tu club: termina por destitución o dimisión.
+- Pestaña 🌍 Selección: convocatoria (23–26, se cierra al acabar la liga), amistosos en los parones, confianza de la federación e historial de torneos.
+- Torneo interactivo: grupos y eliminatorias, con táctica cauta/equilibrada/ataque total antes de cada ronda.
