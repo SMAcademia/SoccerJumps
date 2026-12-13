@@ -672,7 +672,7 @@ function econMig(s){
   s.ks=1;return s;
 }
 function fbMig(s){if(s&&s.mktS&&s.staff&&!s.staff.some(q=>q.r===FBN)&&!s.mktS.some(q=>q.r===FBN)){const lv=rnd(1,3);s.mktS.push({id:id(),r:FBN,n:`${pick(NOM)} ${pick(APE)}`,lv,b:"★".repeat(lv)+"☆".repeat(3-lv),c:+(KV*(lv*.9+.3)).toFixed(1),w:+(.03*lv).toFixed(3)});}return s;}
-function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.clubs)s.clubs=s.clubs.filter(k=>!k.gira);if(s&&s.v===11&&s.obras&&s.obras.Residencia==null)s.obras.Residencia=0;return s&&s.v===11?fbMig(itMig(deMig(frMig(enMig(euMig(obMig(rfMig2(rfMig(econMig(s)))))))))):null;}catch(e){return null;}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.ntSwap){s.me=s.ntSwap.me;s.slots=s.ntSwap.slots;s.ntSwap=null;}if(s&&s.clubs)s.clubs=s.clubs.filter(k=>!k.gira);if(s&&s.v===11&&s.obras&&s.obras.Residencia==null)s.obras.Residencia=0;return s&&s.v===11?fbMig(itMig(deMig(frMig(enMig(euMig(obMig(rfMig2(rfMig(econMig(s)))))))))):null;}catch(e){return null;}}
 
 /* ============ ALINEACIONES ============ */
 function autoSlots(c,form,skipBad){
@@ -1253,6 +1253,7 @@ function tableOrder(d){d=d||me().div;return[...S.clubs.filter(c=>c.div===d)].sor
 function play(){
   if(M)return;
   if(S.ntT&&!S.ntT.done&&!S.over){ntModal();return;}
+  if(S.ntF&&!S.ntF.done&&S.nt&&!S.over){startNt();return;}
   if(S.over)return toast("La carrera ha terminado. Empieza un juego nuevo.");
   if(me().ros.length<MINS)return toast(`Necesitas al menos ${MINS} jugadores.`);
   if(!S.tv){if(!S.tvo.length)genTv();pickTv(1);toast("TV: se firma el contrato equilibrado");}
@@ -2351,7 +2352,7 @@ function render(){
   else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
   calAckShow();troShow();
   {const n=inboxMsgs().filter(m=>m.u).length,bb=$("bbadge");if(bb){bb.textContent=n;bb.classList.toggle("hide",!n);}}
-  {const t=S.over?null:todayMatch(),b=$("bplay");if(b){b.style.display=t?"":"none";b.textContent=t?(t.t==="fr"?"🤝 JUGAR amistoso":t.t==="tn"?"🏆 JUGAR torneo":"⚽ JUGAR"):"⚽ JUGAR";}const d=$("bday"),k=$("bskip");if(d)d.style.display=t||S.over?"none":"";if(k)k.style.display=t||S.over?"none":"";}
+  {const t=S.over?null:todayMatch(),nf=!S.over&&S.nt&&S.ntF&&!S.ntF.done,b=$("bplay");if(b){b.style.display=t||nf?"":"none";b.textContent=nf?"🌍 JUGAR amistoso de selección":t?(t.t==="fr"?"🤝 JUGAR amistoso":t.t==="tn"?"🏆 JUGAR torneo":"⚽ JUGAR"):"⚽ JUGAR";}const d=$("bday"),k=$("bskip");if(d)d.style.display=t||nf||S.over?"none":"";if(k)k.style.display=t||nf||S.over?"none":"";}
 }
 /* ============ SELECCIONES: EUROCOPA Y MUNDIAL ============ */
 const NTN={ESP:["España","🇪🇸","E",90],FRA:["Francia","🇫🇷","E",90],ENG:["Inglaterra","🏴󠁧󠁢󠁥󠁮󠁧󠁿","E",89],POR:["Portugal","🇵🇹","E",87],GER:["Alemania","🇩🇪","E",86],NED:["Países Bajos","🇳🇱","E",85],ITA:["Italia","🇮🇹","E",84],BEL:["Bélgica","🇧🇪","E",82],CRO:["Croacia","🇭🇷","E",79],NOR:["Noruega","🇳🇴","E",77],DEN:["Dinamarca","🇩🇰","E",76],SUI:["Suiza","🇨🇭","E",76],TUR:["Turquía","🇹🇷","E",76],AUT:["Austria","🇦🇹","E",75],SRB:["Serbia","🇷🇸","E",74],POL:["Polonia","🇵🇱","E",73],UKR:["Ucrania","🇺🇦","E",73],SWE:["Suecia","🇸🇪","E",73],SCO:["Escocia","🏴󠁧󠁢󠁳󠁣󠁴󠁿","E",72],CZE:["Chequia","🇨🇿","E",71],HUN:["Hungría","🇭🇺","E",70],
@@ -2363,8 +2364,8 @@ const ntTitle=(k,y)=>(k==="wc"?"Mundial ":"Eurocopa ")+y;
 const ntStage=(l)=>["Fase de grupos","Octavos de final","Cuartos de final","Semifinales","Subcampeón","Campeón"][l];
 function ntNext(){for(let s=S.sea;s<=MAXSEA;s++){const k=ntKind(s);if(k)return{sea:s,k,y:2026+s};}return null;}
 function ntCands(c){const o=[];S.clubs.forEach(k=>{if(k.ros)k.ros.forEach(p=>{if(p.nat===c)o.push(p);});});return o;}
-function ntFillGen(c,p){return{id:"f"+id(),n:nmFor(c),p,o:clamp(Math.round(ntN(c)[3]-13+rnd(-5,4)),52,84),a:rnd(21,33),nat:c,f:1,inj:0};}
-function ntFillMy(){const n=S.nt;if(!n)return;n.fill=n.fill||[];const real=ntCands(n.c);
+function ntFillGen(c,p){const q=mkP(`${nmFor(c)}|${p}|${clamp(Math.round(ntN(c)[3]-13+rnd(-5,4)),52,84)}|${rnd(21,33)}|${c}`);q.f=1;return q;}
+function ntFillMy(){const n=S.nt;if(!n)return;n.fill=(n.fill||[]).filter(x=>x.at);const real=ntCands(n.c);
   POSL.forEach(p=>{const need=NTQ[p]+2,have=real.filter(x=>x.p===p).length;for(let k=have+n.fill.filter(x=>x.p===p).length;k<need;k++)n.fill.push(ntFillGen(n.c,p));});}
 function ntAll(){ntFillMy();return[...ntCands(S.nt.c),...S.nt.fill].sort((a,b)=>b.o-a.o);}
 function ntAutoSq(pool){const out=[];POSL.forEach(p=>{out.push(...pool.filter(x=>x.p===p&&!(x.inj>0)).sort((a,b)=>b.o-a.o).slice(0,NTQ[p]));});return out;}
@@ -2373,12 +2374,11 @@ function ntXI(sq){const xi=[],used=new Set(),take=(p,n)=>{sq.filter(x=>x.p===p&&
   take("POR",1);take("DEF",4);take("MED",3);take("DEL",3);
   while(xi.length<11){const r=sq.filter(x=>!used.has(x.id)&&!(x.inj>0)).sort((a,b)=>b.o-a.o)[0];if(!r)break;used.add(r.id);xi.push({...r,o:r.o-8});}
   return xi;}
+function ntMySq(){const all=ntAll(),call=(S.nt.call||[]).map(i=>all.find(p=>p.id===i)).filter(Boolean),sq=call.length>=20?call.slice():ntAutoSq(all);
+  sq.slice().forEach(p=>{if(p.inj>0){const r=all.filter(x=>x.p===p.p&&!sq.includes(x)&&!(x.inj>0)).sort((a,b)=>b.o-a.o)[0];if(r){sq[sq.indexOf(p)]=r;}}});return sq;}
 function ntTeam(c,mine){
   let sq;
-  if(mine&&S.nt){const all=ntAll(),call=(S.nt.call||[]).map(i=>all.find(p=>p.id===i)).filter(Boolean);
-    sq=call.length>=20?call.slice():ntAutoSq(all);
-    sq.slice().forEach(p=>{if(p.inj>0){const r=all.filter(x=>x.p===p.p&&!sq.includes(x)&&!(x.inj>0)).sort((a,b)=>b.o-a.o)[0];if(r){sq[sq.indexOf(p)]=r;}}});
-  }else sq=ntSq(c);
+  if(mine&&S.nt)sq=ntMySq();else sq=ntSq(c);
   const xi=ntXI(sq),a=xi.reduce((t,p)=>t+p.o,0)/Math.max(1,xi.length);
   let s;
   if(mine&&S.nt){const h=(S.hof||[]).filter(x=>x.me).length;s=a+Math.min(2,.2*h+.05*(S.nt.w||0));}
@@ -2476,7 +2476,7 @@ function ntFinish(T){
 }
 function ntAutoAll(T){let g=0;while(!T.champ&&g++<12)ntPlayRound(T);ntFinish(T);}
 function ntSack(why){if(!S.nt)return;const c=S.nt.c;S.nt=null;log(`🌍 La federación de ${ntN(c)[0]} te destituye ${why}.`);inbPush({ic:"🔥",from:"Federación",sub:`Destituido como seleccionador de ${ntN(c)[0]}`,pv:why,body:`La federación de ${ntFl(c)} rescinde tu contrato ${why}. Podrás recibir nuevas ofertas antes de los próximos torneos.`});}
-function ntPrepare(){const k=ntKind(S.sea);S.ntT=null;if(!k)return;if(S.nt&&!S.nt.callOk){S.nt.call=ntAutoSq(ntAll()).map(x=>x.id);log("📝 No confirmaste la convocatoria: la federación convoca a los mejores.");}S.ntT=ntBuild(S.sea);}
+function ntPrepare(){try{ntFrAuto();}catch(e){}const k=ntKind(S.sea);S.ntT=null;if(!k)return;if(S.nt&&!S.nt.callOk){S.nt.call=ntAutoSq(ntAll()).map(x=>x.id);log("📝 No confirmaste la convocatoria: la federación convoca a los mejores.");}S.ntT=ntBuild(S.sea);}
 function ntAfter(notes,final){
   S.ntOff=null;
   const T=S.ntT;
@@ -2498,13 +2498,44 @@ function ntTick(){
   if(S.over)return;const n=NR();
   if(S.md===Math.max(6,Math.round(n*.3))||S.md===Math.round(n*.6))ntOffers();
 }
-function ntFriendly(){
-  if(!S.nt)return;
-  const mt=ntTeam(S.nt.c,true),r0=ntN(S.nt.c)[3],L=Object.keys(NTN).filter(x=>x!==S.nt.c&&Math.abs(NTN[x][3]-r0)<=9),rc=pick(L.length?L:Object.keys(NTN).filter(x=>x!==S.nt.c));
-  const rv=ntTeam(rc,false),home=Math.random()<.5,r=ntSim(home?mt:rv,home?rv:mt,false),my=home?r.ga:r.gb,ot=home?r.gb:r.ga,n=S.nt;
-  if(my>ot){n.w=(n.w||0)+1;n.conf=clamp(n.conf+4,0,100);}else if(my<ot){n.l=(n.l||0)+1;n.conf=clamp(n.conf-5,0,100);}else{n.d=(n.d||0)+1;n.conf=clamp(n.conf+0,0,100);}
+function ntFrApply(my,ot,rc){
+  const n=S.nt;if(!n)return;
+  if(my>ot){n.w=(n.w||0)+1;n.conf=clamp(n.conf+4,0,100);}else if(my<ot){n.l=(n.l||0)+1;n.conf=clamp(n.conf-5,0,100);}else n.d=(n.d||0)+1;
   n.last=`${ntN(n.c)[1]} ${my}-${ot} ${ntN(rc)[1]}`;
   log(`🌍 Amistoso de ${ntN(n.c)[0]}: ${ntFl(n.c)} ${my}-${ot} ${ntFl(rc)}.`);
+}
+function ntFrAuto(){
+  const F=S.ntF;if(!F||F.done||!S.nt)return;F.done=true;
+  const mt=ntTeam(S.nt.c,true),rv=ntTeam(F.rc,false),r=ntSim(F.home?mt:rv,F.home?rv:mt,false);
+  ntFrApply(F.home?r.ga:r.gb,F.home?r.gb:r.ga,F.rc);
+}
+function ntFriendly(){
+  if(!S.nt)return;
+  if(S.ntF&&!S.ntF.done)ntFrAuto();
+  const r0=ntN(S.nt.c)[3],L=Object.keys(NTN).filter(x=>x!==S.nt.c&&Math.abs(NTN[x][3]-r0)<=9);
+  S.ntF={rc:pick(L.length?L:Object.keys(NTN).filter(x=>x!==S.nt.c)),home:Math.random()<.5,md:S.md,done:false};
+  S.nt.callOk=false;
+  log(`🌍 Amistoso de ${ntN(S.nt.c)[0]} contra ${ntFl(S.ntF.rc)}: prepara la convocatoria en 🌍 Selección y pulsa JUGAR.`);
+}
+const ntColOf=c=>"#"+(((hsh(c)&0x7f7f7f)+0x404040)&0xffffff).toString(16).padStart(6,"0");
+function ntClub(c,ros){return{i:S.clubs.length,n:ntN(c)[0],s:c,col:ntColOf(c),cash:0,pres:+(.4+ntN(c)[3]/100).toFixed(2),std:"Estadio nacional",coach:"—",div:98,gira:true,nt:true,pts:0,pj:0,gf:0,gc:0,sf:1,ros};}
+function ntSwapOut(){const w=S.ntSwap;if(!w)return;S.me=w.me;S.slots=w.slots;S.clubs.length=w.n0;S.ntSwap=null;}
+function startNt(){
+  const F=S.ntF;if(!F||F.done||!S.nt||M)return;
+  if(!S.nt.callOk){toast("Confirma la convocatoria en 🌍 Selección");TAB="nta";render();return;}
+  const sq=ntMySq();if(sq.length<14){toast("Convocatoria incompleta");return;}
+  const n0=S.clubs.length,mc=ntClub(S.nt.c,sq);S.clubs.push(mc);
+  const rc=ntClub(F.rc,ntSq(F.rc));rc.i=S.clubs.length;S.clubs.push(rc);
+  S.ntSwap={me:S.me,slots:S.slots,n0};S.me=mc.i;S.slots=autoSlots(mc,S.form,true);
+  M=newMatch(F.home?mc.i:rc.i,F.home?rc.i:mc.i);M.pre={kind:"nt",label:`🌍 Amistoso de selecciones · ${ntFl(S.nt.c)} vs ${ntFl(F.rc)}`};SPD=1;openMatch();
+}
+function finishNt(){
+  const m=M,F=S.ntF,c=me();clearInterval(TMR);TMR=0;
+  const my=m.h.isMe?m.h:m.a,mine=m.h.isMe?[m.h.gl,m.a.gl]:[m.a.gl,m.h.gl];
+  formUpd(m);c.ros.forEach(p=>{if(my.played.has(p.id)&&!p.f)p.e=clamp(p.e-rnd(7,12),30,100);});
+  ntSwapOut();
+  if(F){F.done=true;ntFrApply(mine[0],mine[1],F.rc);if(S.nt)S.nt.callOk=false;}
+  M=null;cancelAnimationFrame(RAF);RAF=0;$("mod").classList.add("hide");save();render();
 }
 /* --- interfaz --- */
 function ntModal(){
@@ -2537,7 +2568,8 @@ function ntView(v){
     <div style="font-size:12px">Confianza de la federación: <b class="${n.conf>=50?"g":n.conf>=25?"y":"r"}">${Math.round(n.conf)}%</b></div>
     <div style="height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin:4px 0"><div style="height:6px;width:${Math.round(n.conf)}%;background:${n.conf>=50?"#00ff87":n.conf>=25?"#facc15":"#ef4444"};border-radius:3px"></div></div>
     <button type="button" data-a="ntr" style="margin-top:6px">${S.ntrc?"⚠️ Pulsa otra vez para dimitir":"🚪 Dimitir como seleccionador"}</button></div>`;
-    if(nx&&nx.sea===S.sea){
+    if(S.ntF&&!S.ntF.done)h+=`<div class="card" style="border-color:#facc15"><strong class="y">🤝 Amistoso pendiente</strong><div class="m" style="font-size:12px;margin:4px 0">${ntFl(n.c)} vs ${ntFl(S.ntF.rc)} · ${S.ntF.home?"local":"visitante"}. Confirma la convocatoria y pulsa ⚽ JUGAR arriba: se juega como cualquier otro partido.</div><button type="button" data-a="ntfs">⏩ Simular amistoso</button></div>`;
+    if((nx&&nx.sea===S.sea)||(S.ntF&&!S.ntF.done)){
       const all=ntAll(),call=S.nt.call=(S.nt.call||[]).filter(i=>all.some(x=>x.id===i)),cl={};S.clubs.forEach(k=>(k.ros||[]).forEach(p=>{cl[p.id]=k.s0||k.s;}));
       const cnt=p=>all.filter(x=>x.p===p&&call.includes(x.id)).length;
       h+=`<div class="card"><strong class="y">📝 Convocatoria (${call.length}/26)</strong><div class="m" style="font-size:12px;margin:4px 0">Elige entre 23 y 26 jugadores (mínimo 2 porteros). Si no la confirmas antes de acabar la liga, se convoca a los mejores. Los lesionados se sustituyen solos.</div>
@@ -2961,6 +2993,7 @@ function inboxMsgs(){
   const c=me(),m=[],p=S.pre,dt=d=>fmtD(dayT(d));
   if(S.over)return m;
   if(S.ntOff&&S.ntOff.length&&!S.nt)m.push({id:"nto",ic:"🌍",from:"Federaciones",sub:"Ofertas de selecciones",pv:`${S.ntOff.length} oferta(s)`,u:true,body:"Estas selecciones quieren que seas su seleccionador. El contrato no tiene fecha de fin (termina por destitución o dimisión) y es compatible con tu club.",ac:S.ntOff.map(c=>`<button type="button" class="p" data-a="nta" data-c="${c}">${ntFl(c)}</button>`).join("")+'<button type="button" data-a="ntd">Rechazar</button>'});
+  if(S.nt&&S.ntF&&!S.ntF.done)m.push({id:"ntfr",ic:"🤝",from:"Federación",sub:`Amistoso: ${ntN(S.nt.c)[0]} vs ${ntN(S.ntF.rc)[0]}`,pv:S.nt.callOk?"Convocatoria lista":"Falta convocatoria",u:!S.nt.callOk,body:"Elige tu convocatoria y pulsa JUGAR. Se juega con el motor de partido normal y tus ajustes tácticos.",ac:'<button type="button" data-a="go" data-t="nta">Ir a Selección</button>'});
   if(S.nt&&!S.nt.callOk){const nx=ntNext();if(nx&&nx.sea===S.sea&&S.md>=NR()-4)m.push({id:"ntcv",ic:"📝",from:"Federación",sub:`Convocatoria ${ntTitle(nx.k,nx.y)}`,pv:"Cierra al acabar la liga",u:true,body:"Prepara y confirma tu lista de convocados. Si no lo haces, se convocará a los mejores.",ac:'<button type="button" data-a="go" data-t="nta">Ir a Selección</button>'});}
   const st=S.slots.map(s=>c.ros.find(x=>x.id===s.pid));
   if(p&&!p.done&&S.md===1&&S.day<0){
@@ -3405,6 +3438,7 @@ function startPre(kind,i){
 }
 function simQ(a,b){const m=newMatch(a,b);m.pre={};while(!m.done)step(m);return m.h.gl>m.a.gl?a:m.h.gl<m.a.gl?b:(Math.random()<.5?a:b);}
 function finishPre(){
+  if(M.pre.kind==="nt")return finishNt();
   const m=M,pr=m.pre,c=me();clearInterval(TMR);TMR=0;
   const hg=m.h.gl,ag=m.a.gl,my=m.h.isMe?m.h:m.a,mine=m.h.isMe?[hg,ag]:[ag,hg],opp=m.h.isMe?m.a.c:m.h.c;
   formUpd(m);
@@ -3895,6 +3929,7 @@ const ACT={
  ntc:d=>{if(!S.nt)return;const c=S.nt.call=S.nt.call||[],i=c.indexOf(d.id);if(i>=0)c.splice(i,1);else{if(c.length>=26)return toast("Máximo 26 convocados");c.push(d.id);}S.nt.callOk=false;save();render();},
  ntauto:()=>{if(!S.nt)return;S.nt.call=ntAutoSq(ntAll()).map(x=>x.id);S.nt.callOk=false;save();render();},
  ntcf:()=>{if(!S.nt)return;const all=ntAll(),c=S.nt.call||[];if(c.length<23||c.length>26)return toast("La lista debe tener entre 23 y 26 jugadores");if(all.filter(x=>x.p==="POR"&&c.includes(x.id)).length<2)return toast("Necesitas al menos 2 porteros");S.nt.callOk=true;toast("✅ Convocatoria confirmada");save();render();},
+ ntfs:()=>{ntFrAuto();save();render();},
  ntst:d=>{if(S.ntT){S.ntT.stance=+d.s;ntModal();}},
  ntgo:()=>{const T=S.ntT;if(!T||T.done)return;ntPlayRound(T);if(T.champ)ntFinish(T);save();ntModal();},
  ntall:()=>{const T=S.ntT;if(!T||T.done)return;ntAutoAll(T);save();ntModal();},
