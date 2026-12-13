@@ -304,3 +304,8 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 
 ## Fase 44 — Intercambio por toques en Dirección del equipo
 - Un toque en un jugador (campo o lista) lo selecciona; otro toque en otro jugador los intercambia al instante: titular ⇄ titular o titular ⇄ suplente. Tocar al mismo jugador deselecciona. Se eliminan el modo "Cambios" y el paso de confirmar.
+
+## Fase 45 — Cartera de ojeadores
+- Nueva pestaña **⭐ Cartera** en Mercado: jugadores por los que declaras interés (botón ⭐/★ en cada fila del mercado y en los informes). Se mantienen estables hasta fichar, que los fiche otro club o los quites.
+- Los informes de ojeadores que no pasan a la cartera **caducan a los 45 días**.
+- Al volver un ojeador llega un aviso al Buzón con los mejores informes.
