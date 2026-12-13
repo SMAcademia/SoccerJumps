@@ -377,3 +377,10 @@ Tarjeta de prestigio del buzón compactada y con segunda escala: prestigio del m
 
 ## Fase 61
 Prestigio del mánager más realista: curva con rendimientos decrecientes (5 estrellas solo tras una carrera larga), títulos ponderados por división y Champions/Europa muy por encima de liga/copa; el Entrenador del Mes ya no cuenta.
+
+## Fase 62 (parte 1): Inglaterra
+- Premier League (20 clubes) y EFL Championship (24) con plantillas reales 2026-27 (nombres, posiciones y nacionalidades de Wikipedia; medias y edades estimadas, ~1.070 jugadores).
+- Ambas ligas se juegan en segundo plano cada jornada, con ascensos y descensos (3 bajan, 2 suben + play-off) y aparecen en la pestaña Liga.
+- Los clubes ingleses participan en Champions/Europa League según su fuerza y pueden aparecer en el mercado y en ofertas. Los 12 clubes ingleses genéricos de antes quedan inactivos.
+- Partidas antiguas: se migran solas al cargar.
+- Pendiente (parte 2): elegir un club inglés al empezar y jugar la carrera con FA Cup y objetivos propios.
