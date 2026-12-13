@@ -359,3 +359,9 @@ La pierna débil (1–5★) influye en el juego para todos los jugadores y posic
 ## Fase 56
 - Las cantidades escritas en las negociaciones usan un cuadro propio (en vez del `prompt` del navegador) con teclado numérico. Al aceptar, cancelar o pulsar Intro se cierra y el teclado desaparece. Además, cualquier botón de la app y la tecla Intro quitan el foco de los campos de texto.
 - Pasos de los botones − y + en importes en millones: +0,1 por debajo de 1, +0,5 hasta 10, +5 hasta 100, +50 hasta 1000. Salarios, primas y porcentajes siguen con sus pasos de siempre.
+
+## Fase 57
+Escena al cerrar un traspaso o cesión (imagen aportada por el usuario). Al terminar con éxito una negociación de fichaje, pago de cláusula o cesión de entrada se muestra "¡Nueva incorporación!"; al vender o ceder a un jugador, "Salida del club".
+- Colores del club: en la incorporación, camiseta y fondo con los colores de tu club; en la salida, la camiseta con los del club de destino.
+- Avatar del jugador: piel y pelo de la escena se adaptan al avatar que usa ese jugador en el juego (según su nacionalidad), con la misma técnica de máscaras que las celebraciones.
+- Texto bajo la imagen con las condiciones del acuerdo. Renovaciones y primeros contratos de cantera no cambian.
