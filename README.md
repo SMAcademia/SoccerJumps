@@ -410,3 +410,9 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Bundesliga (18), 2. Bundesliga (18), 3. Liga (18, solo carreras alemanas) y amateurs para la DFB-Pokal (64 equipos). Plantillas reales 2026-27 (ovr/edad estimados). Selector 🇩🇪.
 - Mismo sistema de ascensos, play-off y descenso; Supercup; competiciones europeas con los líderes de cada país.
 - Nombres y apellidos típicos de cada país de nacimiento (cantera, jugadores generados, ojeadores y personal). La cantera es 78 % del país del club.
+
+## Fase 67 — Italia y equilibrio de ligas
+- Serie A y Serie B con plantillas reales (20+20), Serie C (20 clubes) y aficionados; Coppa Italia y Supercoppa Italiana.
+- Mismo funcionamiento que España: ascensos/descensos, play-off, copa de 64, Champions/Europa, supercopas y ofertas entre países.
+- Equilibrio: Ligue 1/2 (+2/+3) y Serie A/B (+2/+3) ajustadas para que la fuerza media quede entre Bundesliga y Premier.
+- Valores de nivel y edad de los jugadores son estimaciones.
