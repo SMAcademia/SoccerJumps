@@ -371,3 +371,6 @@ Pantalla de estadísticas del partido (pestaña Resumen): nombre del estadio, as
 
 ## Fase 59
 Buzón: tarjeta de prestigio del club en estrellas (0,5–5, con medias estrellas) sobre la tarjeta de próximo partido.
+
+## Fase 60
+Tarjeta de prestigio del buzón compactada y con segunda escala: prestigio del mánager (temporadas, palmarés de liga/copa/Europa/Champions/mundial y confianza de la directiva), de 0,5 a 5 estrellas.

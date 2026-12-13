@@ -2637,7 +2637,11 @@ function inboxMsgs(){
 function inbView(v,c){
   const ms=inboxMsgs(),nm=nextMatchDay(),t=S.over?null:todayMatch(),n=nextOpp();
   const pst=Math.round(clamp(.5+(c.pres-.3)/1.3*4.5,.5,5)*2)/2,pstr=[0,1,2,3,4].map(i=>{const f=pst-i;return f>=1?`<span class="y">★</span>`:f>=.5?`<span style="background:linear-gradient(90deg,#facc15 50%,#334155 50%);-webkit-background-clip:text;background-clip:text;color:transparent">★</span>`:`<span style="color:#334155">★</span>`;}).join("");
-  const prc=`<div class="card" style="text-align:center;margin-bottom:10px"><div class="m" style="font-size:11px">PRESTIGIO DEL CLUB</div><div style="font-size:26px;letter-spacing:3px;margin:2px 0">${pstr}</div><div style="font-size:12px"><b class="y">${pst.toFixed(1)}</b> / 5 · ${pst>=4.5?"Gigante mundial":pst>=3.5?"Grande":pst>=2.5?"Equipo consolidado":pst>=1.5?"Modesto":"Humilde"}</div></div>`;
+  const stars=x=>[0,1,2,3,4].map(i=>{const f=x-i;return f>=1?`<span class="y">★</span>`:f>=.5?`<span style="background:linear-gradient(90deg,#facc15 50%,#334155 50%);-webkit-background-clip:text;background-clip:text;color:transparent">★</span>`:`<span style="color:#334155">★</span>`;}).join("");
+  const tr=S.trs||{},mst=Math.round(clamp(.5+.15*(S.sea-1)+.6*(tr.lig||0)+.3*(tr.cop||0)+1*(tr.eur||0)+1.5*(tr.cl||0)+1*(tr.mes||0)+((S.conf||60)-60)/100,.5,5)*2)/2;
+  const lab=(x,a)=>a[x>=4.5?4:x>=3.5?3:x>=2.5?2:x>=1.5?1:0];
+  const side=(t,x,l)=>`<div style="flex:1"><div class="m" style="font-size:9px;letter-spacing:.5px">${t}</div><div style="font-size:15px;letter-spacing:1px;line-height:1.2">${stars(x)}</div><div style="font-size:10px"><b class="y">${x.toFixed(1)}</b> · ${l}</div></div>`;
+  const prc=`<div class="card" style="display:flex;gap:8px;text-align:center;padding:6px 8px;margin-bottom:8px">${side("PRESTIGIO DEL CLUB",pst,lab(pst,["Humilde","Modesto","Consolidado","Grande","Gigante"]))}<div style="width:1px;background:#1e293b"></div>${side("PRESTIGIO DEL MÁNAGER",mst,lab(mst,["Novato","Emergente","Respetado","Reconocido","Leyenda"]))}</div>`;
   const hero=`<div class="hero"><div class="m" style="font-size:11px">📅 ${fmtD(curT())}${S.day<0?" · pretemporada":" · semana "+(Math.floor(S.day/7)+1)}</div>
    <div style="font-size:18px;font-weight:900;margin:6px 0">${t?"¡Hoy hay partido!":nm===null?"Sin más partidos":"Próximo partido: "+fmtD(dayT(nm))}</div>
    ${n&&S.md<=NR()?`<div style="font-size:13px">Liga J${S.md}: ${n.home?"🏠 vs":"✈️ en"} <b>${n.o.n}</b></div>`:""}
