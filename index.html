@@ -3452,15 +3452,15 @@ const ACT={
   c.cash=+(c.cash-op).toFixed(2);S.ss.spend+=op;delete p.loan;p.ct=mkCt(p);p.ct.yrs=3;p.mor=75;log(`🛒 Ejerces la opción de compra de ${p.n}: €${op}M.`);toast("Opción ejercida");save();render();},
  ngi:d=>{if(!NG||NG.done)return;const k=d.k,[lo,hi]=ngBounds(k),U=["sal","gb","cb","wb","ob"].includes(k)?1000:1,
   un=U===1000?"k€":(["img","rs","pct"].includes(k)?"%":(k==="yrs"?"años":"M€")),cur=+(+NG.o[k]*U).toFixed(2);
-  const r=prompt(`${NGLAB[k]} (${un}). Escribe la cantidad:`,String(cur));if(r==null)return;
+  askNum(`${NGLAB[k]} (${un})`,cur,r=>{if(!NG||NG.done)return;
   const n=parseFloat(String(r).replace(",","."));if(!isFinite(n))return toast("Cantidad no válida");
-  NG.o[k]=+clamp(k==="yrs"?Math.round(n):n/U,lo,hi).toFixed(4);NG.cnt=null;ngDraw();},
+  NG.o[k]=+clamp(k==="yrs"?Math.round(n):n/U,lo,hi).toFixed(4);NG.cnt=null;ngDraw();});},
  ngd:d=>{if(!NG||NG.done)return;const k=d.k,[lo,hi]=ngBounds(k),sg=+d.s;
   if(k==="yrs"){NG.o[k]=+clamp(NG.o[k]+sg,lo,hi).toFixed(4);}
   else{
-   /* paso según la magnitud: +1 hasta 10, +10 hasta 100, +100 hasta 1000... */
+   /* paso según la magnitud. Millones: +0,5 hasta 10, +5 hasta 100, +50 hasta 1000... Resto: +1 hasta 10, +10 hasta 100... */
    const U=["sal","gb","cb","wb","ob"].includes(k)?1000:1,mn=["gb","cb","wb","ob","img","rs","pct"].includes(k)?1:.1,dv=(+NG.o[k]||0)*U;
-   const mag=x=>Math.max(mn,x<1?.1:Math.pow(10,Math.floor(Math.log10(x+1e-9))));
+   const isM=U===1&&!["gb","cb","wb","ob","img","rs","pct"].includes(k),mag=x=>isM?(x<1?.1:x<10?.5:Math.pow(10,Math.floor(Math.log10(x+1e-9)))/2):Math.max(mn,x<1?.1:Math.pow(10,Math.floor(Math.log10(x+1e-9))));
    let nv;
    if(sg>0){const st=mag(dv);nv=(Math.floor(dv/st+1e-6)+1)*st;}
    else{const st=mag(Math.max(dv-1e-6,.0001));nv=(Math.ceil(dv/st-1e-6)-1)*st;}
@@ -3681,10 +3681,25 @@ const ACT={
  msadd:subAdd,msdel:subDel,prs:pressStart,prso:d=>pressPick(d.i),prsn:pressNext,
  mend:()=>{if(M&&M.done&&!M.ss){showMatchStats();return;}finishMatch();}
 };
+function askNum(title,cur,cb){
+  const old=document.getElementById("asknum");if(old)old.remove();
+  const o=document.createElement("div");o.id="asknum";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding-top:18vh";
+  o.innerHTML=`<div class="mcard" style="width:86%;max-width:340px"><strong class="c" style="font-size:13px">${title}</strong><input id="asknv" type="text" inputmode="decimal" autocomplete="off" value="${String(cur).replace(/"/g,"")}" style="width:100%;margin:10px 0;font-size:18px;background:#090d16;color:#00f3ff;padding:8px;border:1px solid #1e293b;border-radius:8px"><div style="display:flex;gap:8px"><button type="button" class="p" id="askok" style="flex:1">Aceptar</button><button type="button" id="askno" style="flex:1">Cancelar</button></div></div>`;
+  document.body.appendChild(o);const inp=o.querySelector("#asknv");
+  const close=()=>{try{inp.blur();}catch(e){}o.remove();try{if(document.activeElement)document.activeElement.blur();}catch(e){}};
+  const ok=()=>{const v=inp.value;close();cb(v);};
+  o.querySelector("#askok").onclick=ok;o.querySelector("#askno").onclick=close;
+  o.addEventListener("click",e=>{if(e.target===o)close();});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ok();}});
+  setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},30);
+}
+/* el teclado se cierra al pulsar cualquier botón de la app o al dar a Intro en un campo */
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.tagName==="INPUT"&&e.target.id!=="asknv"&&e.target.type!=="color")e.target.blur();});
 document.addEventListener("click",e=>{
   const tb=e.target.closest("#tabs [data-t]");
   if(tb&&S){TAB=tb.dataset.t;SW={on:false,a:null,b:null};$("tabs").classList.remove("open");$("bk").classList.remove("open");window.scrollTo(0,0);render();return;}
   const b=e.target.closest("[data-a]");if(!b)return;
+  {const ae=document.activeElement;if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")&&ae.id!=="asknv")ae.blur();}
   const f=ACT[b.dataset.a];
   const ml=b.closest&&b.closest(".mail"),mid=ml&&ml.dataset.id,isBtn=b.tagName==="BUTTON"&&ml&&b!==ml&&!["mail","dis"].includes(b.dataset.a);
   if(f)f(b.dataset,e);

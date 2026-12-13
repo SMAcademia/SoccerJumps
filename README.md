@@ -355,3 +355,7 @@ La pierna débil (1–5★) influye en el juego para todos los jugadores y posic
 - Dónde atacar (izquierda, centro, derecha): el 70% de las ocasiones salen por esa zona y los jugadores de ese lado cobran peso en el remate y en la asistencia. Cada botón muestra tu ataque por esa zona frente a la defensa rival; si tu ataque es mejor, la probabilidad de gol sube (hasta +10%) y si es peor, baja.
 - Ultra ofensivo: +ataque, −defensa, más ocasiones para los dos. Ultra defensivo: +defensa, −ataque, menos ocasiones. Balones al 10: el mediapunta (o mediocentro) recibe más remates y asistencias y su nivel suma al ataque. Balón largo al 9: más ocasiones y remates de delanteros, menos control del medio. Cerrar el partido: menos ocasiones para los dos. Presionar arriba: más recuperación y desgaste físico.
 - El partido muestra las instrucciones activas bajo el minuto y deja un aviso en el relato.
+
+## Fase 56
+- Las cantidades escritas en las negociaciones usan un cuadro propio (en vez del `prompt` del navegador) con teclado numérico. Al aceptar, cancelar o pulsar Intro se cierra y el teclado desaparece. Además, cualquier botón de la app y la tecla Intro quitan el foco de los campos de texto.
+- Pasos de los botones − y + en importes en millones: +0,1 por debajo de 1, +0,5 hasta 10, +5 hasta 100, +50 hasta 1000. Salarios, primas y porcentajes siguen con sus pasos de siempre.
