@@ -2471,7 +2471,7 @@ function inboxMsgs(){
   if(st.filter(x=>x.e<68).length>=2)m.push({id:"tir",ic:"⚡",from:"Preparador físico",sub:"Titulares cansados",pv:"Rota o recupera",u:false,body:"Varios titulares están por debajo del 68% de energía. Elige Recuperación Activa o rota la plantilla.",ac:`<button type="button" data-a="go" data-t="trn">Ir a Entrenos</button>`});
   {const pend=S.trn.filter(i=>!S.trd.includes(i)).length;if(pend&&S.day>=0)m.push({id:"trp",ic:"🏋️",from:"Segundo entrenador",sub:`${pend} entreno(s) pendientes`,pv:"Esta semana",u:false,body:"Puedes ejecutarlos cualquier día que no sea de partido. Si saltas al siguiente partido se harán solos.",ac:`<button type="button" data-a="trxa">▶ Entrenar todo</button><button type="button" data-a="go" data-t="trn">Ver entrenos</button>`});}
   if(!S.tv)m.push({id:"tv",ic:"📺",from:"Director comercial",sub:"Elige patrocinador de TV",pv:"Pendiente",u:true,body:"Tienes que firmar un contrato de televisión.",ac:`<button type="button" data-a="go" data-t="biz">Ir a Club</button>`});
-  if(S.offers&&S.offers.length&&S.md===1)m.push({id:"off",ic:"🧳",from:"Agente",sub:"Ofertas de otros clubes",pv:`${S.offers.length} oferta(s)`,u:false,body:"Hay clubes interesados en ti como entrenador.",ac:`<button type="button" data-a="go" data-t="biz">Ver ofertas</button>`});
+  if(S.offers&&S.offers.length&&S.md===1)m.push({id:"off",ic:"🧳",from:"Agente",sub:"Ofertas de otros clubes",pv:`${S.offers.length} oferta(s)`,u:false,body:"Hay clubes interesados en ti como entrenador.",ac:`<button type="button" data-a="mkt2go">Ver ofertas</button>`});
   m.push({id:"obj",ic:"🎯",from:"Directiva",sub:`Objetivo: terminar ${S.obj}º o mejor`,pv:`Ahora vas ${pos}º · confianza ${Math.round(S.conf)}`,u:false,body:`La directiva espera que termines <b>${S.obj}º</b> o mejor. Posición actual: <b class="${pos<=S.obj?"g":"k"}">${pos}º</b>.`,ac:`<button type="button" data-a="go" data-t="off">Ver objetivos</button>`});
   if(NATREQ[c.n])m.push({id:"nat",ic:"🛡️",from:"Directiva",sub:`${c.n} solo admite jugadores ${NATREQ[c.n]}`,pv:"Norma del club",u:false,body:"Por política del club, solo puedes fichar jugadores de esa nacionalidad.",ac:""});
   m.push({id:"win",ic:"🔁",from:"Secretario técnico",sub:"Mercado de fichajes",pv:winTxt().replace(/<[^>]+>/g,"").slice(0,60),u:false,body:winTxt(),ac:`<button type="button" data-a="go" data-t="mkt">Ir a Mercado</button>`});
@@ -3116,13 +3116,18 @@ function trfView(v,c){
   v.innerHTML=`<div class="card">${mktTabs()}<div style="font-size:12px;margin:4px 0">${winTxt()}</div><div class="m" style="font-size:11px;margin-bottom:6px">${w==="tl"?"Jugadores que otros clubes quieren traspasar.":"Jugadores que otros clubes ceden."} Sus condiciones de contrato son públicas; su MED sigue oculta hasta que lo observes (🔭). La cesión solo se puede pedir con la MED conocida.</div>
    ${L.length?`<table><tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th></tr>${L.map(row).join("")}</table>`:'<div class="m">Ahora mismo no hay jugadores en esta lista.</div>'}${mineList(w)}</div>`;
 }
-const mktTabs=()=>`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="${MKTT==="t"?"p":""}" data-a="mkt2" data-w="t">📋 Transferibles (${trfList("tl").length})</button><button type="button" class="${MKTT==="c"?"p":""}" data-a="mkt2" data-w="c">🔁 Cedibles (${trfList("cl").length})</button><button type="button" class="${MKTT==="m"?"p":""}" data-a="mkt2" data-w="m">🆓 Libres</button><button type="button" class="${MKTT==="w"?"p":""}" data-a="mkt2" data-w="w">⭐ Cartera (${(S.cart||[]).length})</button></div>`;
+const mktTabs=()=>`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="${MKTT==="t"?"p":""}" data-a="mkt2" data-w="t">📋 Transferibles (${trfList("tl").length})</button><button type="button" class="${MKTT==="c"?"p":""}" data-a="mkt2" data-w="c">🔁 Cedibles (${trfList("cl").length})</button><button type="button" class="${MKTT==="m"?"p":""}" data-a="mkt2" data-w="m">🆓 Libres</button><button type="button" class="${MKTT==="w"?"p":""}" data-a="mkt2" data-w="w">⭐ Cartera (${(S.cart||[]).length})</button><button type="button" class="${MKTT==="e"?"p":""}" data-a="mkt2" data-w="e">🧳 Entrenadores (${(S.offers||[]).length})</button></div>`;
 function cartView(v,c){
   const L=cartList(),full=c.ros.length>=MAXS,head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";
   v.innerHTML=`<div class="card">${mktTabs()}<strong class="y">⭐ Cartera (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0 8px">Jugadores por los que has declarado interés. Se quedan aquí hasta que los ficha otro club, los fichas tú o los quitas. Los informes de ojeadores que no pasan a la cartera caducan a los ${SPOOL_DAYS} días.</div>
    ${L.length?`<table>${head}${L.map(x=>prow(x.p,x.k,c,full)).join("")}</table>`:'<div class="m" style="font-size:12px">Aún no hay nadie. Pulsa ⭐ en cualquier lista del mercado o en un informe de ojeador.</div>'}</div>`;
 }
+function offView(v,c){
+  const can=S.md===1&&!S.over,body=S.offers&&S.offers.length?offCard(c)||`<div class="card"><strong class="g">🧳 Ofertas para entrenar</strong><div class="m" style="font-size:12px;margin-top:6px">${S.offers.length} club(es) se interesaron por ti, pero solo puedes aceptar antes de jugar la jornada 1.</div></div>`:"";
+  v.innerHTML=`<div class="card">${mktTabs()}<strong class="g">🧳 Mercado de entrenadores</strong><div class="m" style="font-size:11px;margin-top:4px">Aquí llegan las ofertas de otros clubes para ficharte como entrenador, al terminar cada temporada. Se pueden aceptar hasta la jornada 1.</div></div>${body||'<div class="card"><div class="m" style="font-size:12px">No hay ofertas ahora mismo. Llegan al acabar la temporada si cumples objetivos.</div></div>'}`;
+}
 function mktView(v,c){
+  if(MKTT==="e")return offView(v,c);
   if(MKTT==="t"||MKTT==="c")return trfView(v,c);
   if(MKTT==="w")return cartView(v,c);
   const full=c.ros.length>=MAXS,sr=SRCH.length>=2?searchP(SRCH):[],head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";
@@ -3346,6 +3351,7 @@ const ACT={
  menu:()=>{$("tabs").classList.toggle("open");$("bk").classList.toggle("open");},
  stc:d=>{STC=d.d;render();},sts:d=>{STS=d.d;render();},
  trox:()=>{$("mod").classList.add("hide");$("mod").innerHTML="";render();},
+ mkt2go:d=>{MKTT="e";TAB="mkt";$("tabs").classList.remove("open");$("bk").classList.remove("open");render();},
  go:d=>{TAB=d.t;$("tabs").classList.remove("open");$("bk").classList.remove("open");render();},
  mail:d=>{OPEN=OPEN===d.id?"":d.id;render();},
  pfd:d=>{const f=S.pre.fr[+d.i];if(!f||f.done)return;f.done=true;f.skip=true;toast("Amistoso descartado");save();render();},
@@ -3417,10 +3423,10 @@ const ACT={
    const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${p.val}M.`);toast(`Fichado ${q.n}`);save();render();
  },
- mkt2:d=>{MKTT=["t","c","w"].includes(d.w)?d.w:"m";render();},
+ mkt2:d=>{MKTT=["t","c","w","e"].includes(d.w)?d.w:"m";render();},
  cart:d=>{if(cartHas(d.p)){cartDel(d.p);toast("Quitado de la cartera");}else{cartAdd(d.p);toast("⭐ Añadido a la cartera");}save();render();},
  tlt:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p||p.loan)return;const w=d.w==="cl"?"cl":"tl";p[w]=p[w]?0:1;if(!p[w])delete p[w];
-   log(p[w]?`📋 ${p.n} ${w==="tl"?"en la lista de transferibles":"en la lista de cedibles"}.`:`↩️ ${p.n} retirado de la lista.`);save();render();},
+   const msg=p[w]?`${p.n} ${w==="tl"?"puesto en transferibles":"puesto en cedibles"}`:`${p.n} retirado de la lista`;log((p[w]?"📋 ":"↩️ ")+msg+".");toast(msg);save();render();try{if(!$("mod").classList.contains("hide"))pcard(p);}catch(e){}},
  pc:d=>{if(M)return;const f=findPC(d.p)||{p:me().ros.find(x=>x.id===d.p)||S.mktP.find(x=>x.id===d.p)};if(f.p)pcard(f.p);},
  pko:d=>{if(!PK||PK.ph!=="order"||PK.pick.length>=5||PK.pick.includes(d.p))return;PK.pick.push(d.p);pkDraw();},
  pku:()=>{if(PK&&PK.ph==="order"){PK.pick.pop();pkDraw();}},
