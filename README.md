@@ -321,3 +321,10 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 ## Fase 48 — Ficha y ofertas de entrenador
 - En la ficha, Transferible/Cedible ahora refresca el botón al instante y muestra aviso.
 - Nueva pestaña **🧳 Entrenadores** en Mercado con las ofertas de otros clubes (también siguen en Club). El aviso del Buzón lleva allí.
+
+## Fase 49 — Decisiones de negocio y afición
+- 🎫 Abonos de temporada (junto al precio de las entradas, antes de la J1): cobro por adelantado, público asegurado, menos taquilla por entrada.
+- 🏟️ Medidor de ambiente (0–100): resultados, ánimo, precio, abonos, zona de animación. Afecta a asistencia y ventaja de local (±1,5%).
+- 📣 Peticiones de la peña (Buzón, cada ~6 jornadas): tifo, zona de animación, homenaje, entradas populares, entrenamiento abierto.
+- 🤝 Patrocinios de camiseta, estadio y marca técnica con ingreso semanal y bonus por objetivos (clasificación, ambiente, ánimo). Naming del estadio: más dinero, menos ambiente.
+- ✈️ Pretemporada: gira (Asia o EE. UU.) en lugar de los 3 amistosos.
