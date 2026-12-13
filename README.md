@@ -365,3 +365,6 @@ Escena al cerrar un traspaso o cesión (imagen aportada por el usuario). Al term
 - Colores del club: en la incorporación, camiseta y fondo con los colores de tu club; en la salida, la camiseta con los del club de destino.
 - Avatar del jugador: piel y pelo de la escena se adaptan al avatar que usa ese jugador en el juego (según su nacionalidad), con la misma técnica de máscaras que las celebraciones.
 - Texto bajo la imagen con las condiciones del acuerdo. Renovaciones y primeros contratos de cantera no cambian.
+
+## Fase 58
+Pantalla de estadísticas del partido (pestaña Resumen): nombre del estadio, asistentes y porcentaje sobre el aforo. El aforo sale del prestigio del club (y, en el tuyo, de gradas, aparcamientos y accesos PMR); la asistencia de tu estadio usa la demanda ya existente y la de los rivales se estima.
