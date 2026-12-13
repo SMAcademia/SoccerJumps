@@ -1214,7 +1214,7 @@ function weekEnd(m,extra){
   /* obras */
   if(S.obraAct){S.obraAct.left--;if(S.obraAct.left<=0){S.obras[S.obraAct.k]++;log(`🏗️ Obra terminada: ${S.obraAct.k} Nv.${S.obras[S.obraAct.k]}.`);toast(`Obra terminada: ${S.obraAct.k}`);S.obraAct=null;}}
   S.clubs.forEach(k=>k.ros.forEach(p=>{if(p.sel>0)p.sel--;}));
-  S.md++;
+  S.md++;if(S.ntV&&S.md>=4){try{ntVRes(1);}catch(e){}}
   try{penTick();}catch(e){}
   stfTick(c);
   {const wo=winOpen();if(S.winPrev!==undefined&&wo!==S.winPrev)log(wo?"🔓 Se abre el mercado de fichajes.":"🔒 Se cierra el mercado de fichajes.");S.winPrev=wo;}
@@ -2367,7 +2367,7 @@ function ntCands(c){const o=[];S.clubs.forEach(k=>{if(k.ros)k.ros.forEach(p=>{if
 function ntFillGen(c,p){const q=mkP(`${nmFor(c)}|${p}|${clamp(Math.round(ntN(c)[3]-13+rnd(-5,4)),52,84)}|${rnd(21,33)}|${c}`);q.f=1;return q;}
 function ntFillMy(){const n=S.nt;if(!n)return;n.fill=(n.fill||[]).filter(x=>x.at);const real=ntCands(n.c);
   POSL.forEach(p=>{const need=NTQ[p]+2,have=real.filter(x=>x.p===p).length;for(let k=have+n.fill.filter(x=>x.p===p).length;k<need;k++)n.fill.push(ntFillGen(n.c,p));});}
-function ntAll(){ntFillMy();return[...ntCands(S.nt.c),...S.nt.fill].sort((a,b)=>b.o-a.o);}
+function ntAll(){ntFillMy();const bn=S.nt.ban||{};return[...ntCands(S.nt.c),...S.nt.fill].filter(p=>!(bn[p.id]>=S.sea)).sort((a,b)=>b.o-a.o);}
 function ntAutoSq(pool){const out=[];POSL.forEach(p=>{out.push(...pool.filter(x=>x.p===p&&!(x.inj>0)).sort((a,b)=>b.o-a.o).slice(0,NTQ[p]));});return out;}
 function ntSq(c){const pool=ntCands(c),out=[];POSL.forEach(p=>{const L=pool.filter(x=>x.p===p&&!(x.inj>0)).sort((a,b)=>b.o-a.o).slice(0,NTQ[p]);while(L.length<NTQ[p])L.push(ntFillGen(c,p));out.push(...L);});return out;}
 function ntFN(f){const t=String(f||"4-3-3").split(" ")[0].split("-").map(Number);if(t.length<3||t.some(isNaN))return[4,3,3];const d=t[0],a=t[t.length-1],m=10-d-a;return(m<1||m>6)?[4,3,3]:[d,m,a];}
@@ -2468,18 +2468,19 @@ function ntFinish(T){
   }
   S.nth=S.nth||[];S.nth.push({sea:T.sea,y:T.y,k:T.k,champ:T.champ,run:T.run,top:T.top,mine:mc,reach:mc?T.reach[mc]:-1,nat:n?n.c:null});if(S.nth.length>10)S.nth.shift();
   /* efectos en jugadores */
-  const ids=new Set(),hurt=[];Object.values(T.teams).forEach(t=>(t.rids||[]).forEach(i=>ids.add(i)));
+  const ids=new Set(),hurt=[],vac=[];Object.values(T.teams).forEach(t=>(t.rids||[]).forEach(i=>ids.add(i)));
   S.clubs.forEach(k=>{if(!k.ros)return;k.ros.forEach(p=>{if(!ids.has(p.id))return;const g=(T.gl[p.id]||[0,0,0])[2];
     if(g>=3&&p.a<=30&&Math.random()<.3)p.o=Math.min(95,p.o+1);
-    if(k.i===S.me){const fz=n&&n.campK===1;p.e=Math.max(25,p.e-(fz?5:10));if(p.inj<=0&&Math.random()<(fz?.03:.06)){p.inj=rnd(2,5);hurt.push(p.n);}}});});
+    if(k.i===S.me){vac.push(p.id);const fz=n&&n.campK===1;p.e=Math.max(25,p.e-(fz?5:10));if(p.inj<=0&&Math.random()<(fz?.03:.06)){p.inj=rnd(2,5);hurt.push(p.n);}}});});
   if(hurt.length)log(`🚑 Vuelven lesionados del torneo: ${hurt.join(", ")}.`);
+  if(vac.length){S.ntV={ids:vac,sea:S.sea};inbPush({ic:"🏖️",from:"Jugadores",sub:"Piden vacaciones tras el torneo",pv:`${vac.length} internacionales de tu club`,body:"Tus internacionales vuelven agotados y piden días extra antes de la pretemporada. Decide en 🌍 Selección."});}
   log("🌍 "+txt);inbPush({ic:"🌍",from:"Federación",sub:T.name,pv:`Campeón: ${ntN(T.champ)[0]}`,body:txt});
   Object.values(T.teams).forEach(t=>{delete t.xi;delete t.rids;});
   return txt;
 }
 function ntAutoAll(T){let g=0;while(!T.champ&&g++<12)ntPlayRound(T);ntFinish(T);}
 function ntSack(why){if(!S.nt)return;const c=S.nt.c;S.nt=null;log(`🌍 La federación de ${ntN(c)[0]} te destituye ${why}.`);inbPush({ic:"🔥",from:"Federación",sub:`Destituido como seleccionador de ${ntN(c)[0]}`,pv:why,body:`La federación de ${ntFl(c)} rescinde tu contrato ${why}. Podrás recibir nuevas ofertas antes de los próximos torneos.`});}
-function ntPrepare(){try{ntFrAuto();}catch(e){}const k=ntKind(S.sea);S.ntT=null;if(!k)return;if(S.nt&&!S.nt.callOk){S.nt.call=ntAutoSq(ntAll()).map(x=>x.id);log("📝 No confirmaste la convocatoria: la federación convoca a los mejores.");}S.ntT=ntBuild(S.sea);}
+function ntPrepare(){try{if(S.ntV)ntVRes(1);}catch(e){}try{if(S.nt&&S.nt.ev)ntEvRes(1);}catch(e){}try{ntFrAuto();}catch(e){}const k=ntKind(S.sea);S.ntT=null;if(!k)return;if(S.nt&&!S.nt.callOk){S.nt.call=ntAutoSq(ntAll()).map(x=>x.id);log("📝 No confirmaste la convocatoria: la federación convoca a los mejores.");}S.ntT=ntBuild(S.sea);}
 function ntAfter(notes,final){
   S.ntOff=null;
   const T=S.ntT;
@@ -2508,7 +2509,7 @@ function ntFrApply(my,ot,rc){
   log(`🌍 Amistoso de ${ntN(n.c)[0]}: ${ntFl(n.c)} ${my}-${ot} ${ntFl(rc)}.`);
 }
 function ntFrAuto(){
-  const F=S.ntF;if(!F||F.done||!S.nt)return;F.done=true;
+  const F=S.ntF;if(!F||F.done||!S.nt)return;if(S.nt.ev)ntEvRes(1);F.done=true;
   const mt=ntTeam(S.nt.c,true),rv=ntTeam(F.rc,false),r=ntSim(F.home?mt:rv,F.home?rv:mt,false);
   const T0={gl:{}},my=F.home?r.ga:r.gb;ntScore(T0,mt,my);mt.xi.forEach(x=>ntPst(x[3],x[0],x[1],1,(T0.gl[x[3]]||[0,0,0])[2]));
   ntFrApply(my,F.home?r.gb:r.ga,F.rc);
@@ -2527,6 +2528,7 @@ function ntSwapOut(){const w=S.ntSwap;if(!w)return;S.me=w.me;S.slots=w.slots;if(
 function startNt(){
   const F=S.ntF;if(!F||F.done||!S.nt||M)return;
   if(!S.nt.callOk){toast("Confirma la convocatoria en 🌍 Selección");TAB="nta";render();return;}
+  if(S.nt.ev){TAB="nta";render();ntEvModal();return;}
   const sq=ntMySq();if(sq.length<14){toast("Convocatoria incompleta");return;}
   const n0=S.clubs.length,mc=ntClub(S.nt.c,sq);S.clubs.push(mc);
   const rc=ntClub(F.rc,ntSq(F.rc));rc.i=S.clubs.length;S.clubs.push(rc);
@@ -2609,8 +2611,56 @@ function ntCampCard(){
   <div style="display:flex;gap:4px;flex-wrap:wrap">${T.map((t,i)=>`<button type="button" data-a="ntcamp" data-v="${i}" class="${(n.camp||0)===i?"p":""}" style="flex:1;font-size:11px;padding:6px 2px">${t[1]} ${t[0]}</button>`).join("")}</div>
   <div class="m" style="font-size:11px;margin-top:6px">💪 Físico: +0,6 de nivel y menos fatiga/lesiones al volver al club · 🧠 Táctico: +0,9 de nivel · 🤝 Cohesión: +0,6 y más confianza de la federación. Requiere convocatoria confirmada.</div></div>`;
 }
+
+/* --- Selección: eventos inesperados con decisión --- */
+function ntSubst(pid){const n=S.nt,all=ntAll(),old=all.find(x=>x.id===pid);n.call=(n.call||[]).filter(i=>i!==pid);
+  if(!old)return null;const r=all.filter(x=>x.p===old.p&&!n.call.includes(x.id)&&x.id!==pid&&!(x.inj>0)).sort((a,b)=>b.o-a.o)[0];if(r)n.call.push(r.id);return r;}
+function ntRollEv(){
+  const n=S.nt;if(!n||n.ev)return;const tour=ntCampOn(),key=S.sea+(tour?"t":"f");if(n.evK===key)return;n.evK=key;
+  const all=ntAll(),call=all.filter(x=>(n.call||[]).includes(x.id)),r=Math.random();
+  if(r<(tour?.05:.02)&&call.length){
+    const q=call.slice(0,15),pl=pick(q),es=n.c==="ESP",why=es?pick(["catalán","vasco"]):null;
+    n.ev={t:"ref",pid:pl.id,pn:pl.n,po:pl.o,tx:es?`${pl.n} (${pl.p} ${pl.o}), jugador ${why}, comunica que se niega a acudir con la selección por motivos identitarios.`:`${pl.n} (${pl.p} ${pl.o}) comunica que no quiere ir con la selección: alega motivos personales y quiere descansar.`};
+  }else if(r<(tour?.05:.02)+(tour?.08:.03)){
+    const st=all.filter(x=>!(n.call||[]).includes(x.id)&&!(x.inj>0)&&!x.f).sort((a,b)=>b.o-a.o)[0];
+    if(st&&st.o>=74)n.ev={t:"prs",pid:st.id,pn:st.n,po:st.o,tx:`La prensa y la afición exigen convocar a ${st.n} (${st.p} ${st.o}), que no está en tu lista.`};
+  }
+  if(n.ev){inbPush({ic:"📰",from:"Federación",sub:n.ev.t==="ref"?`${n.ev.pn} se niega a ir`:`Presión por convocar a ${n.ev.pn}`,pv:"Hay que tomar una decisión",body:n.ev.tx});}
+}
+function ntEvOpts(e){return e.t==="ref"?["Insistir: es obligatorio","Respetarlo y sustituirlo","Vetarlo un año"]:["Convocarlo","Mantener tu lista","Explicarlo en rueda de prensa"];}
+function ntEvRes(o){
+  const n=S.nt,e=n&&n.ev;if(!e)return;n.ev=null;let m="";
+  if(e.t==="ref"){
+    if(o===0){if(Math.random()<.5)m=`${e.pn} cede y acude a la concentración.`;else{ntSubst(e.pid);n.ban=n.ban||{};n.ban[e.pid]=S.sea+1;n.conf=clamp(n.conf-5,0,100);m=`${e.pn} mantiene su negativa. Lo sustituyes y la federación lo ve como un fracaso de autoridad (−5 de confianza).`;}}
+    else if(o===1){const r=ntSubst(e.pid);m=`Respetas la decisión de ${e.pn}${r?` y llamas a ${r.n} (${r.o})`:""}. Sin consecuencias.`;}
+    else{const r=ntSubst(e.pid);n.ban=n.ban||{};n.ban[e.pid]=S.sea+1;n.conf=clamp(n.conf+3,0,100);m=`Vetas a ${e.pn} durante un año${r?` y llamas a ${r.n} (${r.o})`:""}. La federación aprueba la mano dura (+3 de confianza).`;}
+  }else{
+    if(o===0){const all=ntAll(),pl=all.find(x=>x.id===e.pid);if(pl){if((n.call||[]).length>=26){const w=all.filter(x=>x.p===pl.p&&(n.call||[]).includes(x.id)).sort((a,b)=>a.o-b.o)[0]||all.filter(x=>(n.call||[]).includes(x.id)).sort((a,b)=>a.o-b.o)[0];if(w)n.call=n.call.filter(i=>i!==w.id);}n.call.push(pl.id);}n.conf=clamp(n.conf+4,0,100);m=`Convocas a ${e.pn}. La afición lo celebra (+4 de confianza).`;}
+    else if(o===1){const d=e.po>=80?6:3;n.conf=clamp(n.conf-d,0,100);m=`Mantienes tu lista y la presión crece (−${d} de confianza).`;}
+    else{if(Math.random()<.5){n.conf=clamp(n.conf+2,0,100);m="Tu explicación convence a la prensa (+2 de confianza).";}else{n.conf=clamp(n.conf-4,0,100);m="La rueda de prensa sale mal y se te acusa de cabezota (−4 de confianza).";}}
+  }
+  log("🌍 "+m);toast("🌍 "+m.slice(0,60));save();
+  $("mod").classList.add("hide");render();
+}
+function ntEvCard(){const e=S.nt&&S.nt.ev;if(!e)return"";
+  return `<div class="card" style="border-color:#facc15"><strong class="y">${e.t==="ref"?"⚠️ Un convocado se niega":"📰 Presión mediática"}</strong><div style="font-size:13px;margin:6px 0">${e.tx}</div>${ntEvOpts(e).map((t,i)=>`<button type="button" data-a="nte" data-o="${i}" style="display:block;width:100%;text-align:left;margin:4px 0">${i+1}. ${t}</button>`).join("")}</div>`;}
+function ntEvModal(){if(!S.nt||!S.nt.ev)return false;$("mod").innerHTML=`<div class="mcard">${ntEvCard()}</div>`;$("mod").classList.remove("hide");return true;}
+
+/* --- vacaciones de internacionales --- */
+function ntVNames(){const c=me(),V=S.ntV;return V?V.ids.map(i=>c.ros.find(p=>p.id===i)).filter(Boolean):[];}
+function ntVCard(){const V=S.ntV;if(!V)return"";const ps=ntVNames();if(!ps.length){S.ntV=null;return"";}
+  return `<div class="card" style="border-color:#facc15"><strong class="y">🏖️ Vacaciones de internacionales</strong><div style="font-size:13px;margin:6px 0">${ps.map(p=>p.n).join(", ")} vuelven del torneo y piden días extra antes de la pretemporada.</div>
+  ${["Concederlas (2 semanas): descansan del todo y se motivan","Descanso corto (1 semana)","Denegar: todos a pretemporada (se enfadan, riesgo de lesión)"].map((t,i)=>`<button type="button" data-a="ntv" data-o="${i}" style="display:block;width:100%;text-align:left;margin:4px 0">${i+1}. ${t}</button>`).join("")}</div>`;}
+function ntVRes(o){const ps=ntVNames();if(!S.ntV)return;S.ntV=null;let hurt=[];
+  ps.forEach(p=>{p.mor=p.mor==null?70:p.mor;
+    if(o===0){p.e=100;p.mor=Math.min(100,p.mor+8);}
+    else if(o===1){p.e=Math.min(100,p.e+15);}
+    else{p.mor=Math.max(5,p.mor-8);if(p.inj<=0&&Math.random()<.06){p.inj=rnd(2,5);hurt.push(p.n);}}});
+  const m=o===0?"Concedes vacaciones extra: vuelven descansados y motivados.":o===1?"Concedes una semana de descanso.":`Denegadas: moral a la baja${hurt.length?` y lesionados: ${hurt.join(", ")}`:""}.`;
+  log("🏖️ "+m);toast("🏖️ "+m.slice(0,60));save();$("mod").classList.add("hide");render();}
+function ntVModal(){if(!S.ntV||!ntVNames().length)return false;$("mod").innerHTML=`<div class="mcard">${ntVCard()}</div>`;$("mod").classList.remove("hide");return true;}
 function ntView(v){
-  const nx=ntNext(),n=S.nt;let h="";
+  const nx=ntNext(),n=S.nt;let h=ntVCard();
   h+=`<div class="card"><strong class="c">🌍 Selecciones</strong><div class="m" style="font-size:12px;margin-top:6px">${nx?`Próximo torneo: <b>${ntTitle(nx.k,nx.y)}</b> (verano tras la temporada ${nx.sea}${nx.sea===S.sea?", esta temporada":""}).`:"No quedan torneos en tu carrera."} Las federaciones ofrecen el banquillo antes de los torneos. El contrato no tiene fecha de fin: solo termina si te destituyen o dimites, y es compatible con tu club. En los parones juegas amistosos.</div></div>`;
   if(n){
     h+=`<div class="card" style="border-color:#00ff87"><strong class="g">${ntFl(n.c)}</strong><div class="m" style="font-size:12px;margin:4px 0">Seleccionador desde la temporada ${n.since} · Amistosos ${n.w||0}G ${n.d||0}E ${n.l||0}P${n.tt?` · Torneos: ${n.tt}${n.tw?` (títulos: ${n.tw})`:""}`:""}${n.last?`<br>Último amistoso: ${n.last}`:""}</div>
@@ -2618,7 +2668,7 @@ function ntView(v){
     <div style="height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin:4px 0"><div style="height:6px;width:${Math.round(n.conf)}%;background:${n.conf>=50?"#00ff87":n.conf>=25?"#facc15":"#ef4444"};border-radius:3px"></div></div>
     <button type="button" data-a="ntr" style="margin-top:6px">${S.ntrc?"⚠️ Pulsa otra vez para dimitir":"🚪 Dimitir como seleccionador"}</button></div>`;
     if(S.ntF&&!S.ntF.done)h+=`<div class="card" style="border-color:#facc15"><strong class="y">🤝 Amistoso pendiente</strong><div class="m" style="font-size:12px;margin:4px 0">${ntFl(n.c)} vs ${ntFl(S.ntF.rc)} · ${S.ntF.home?"local":"visitante"}. Confirma la convocatoria y pulsa ⚽ JUGAR arriba: se juega como cualquier otro partido.</div><button type="button" data-a="ntfs">⏩ Simular amistoso</button></div>`;
-    ntInit();h+=ntSubNav(n);if((n.sub||"cv")!=="cv"){h+=ntSubView(n.sub,nx);v.innerHTML=h;{const sf=$("ntform");if(sf)sf.onchange=e=>{S.nt.form=e.target.value;save();render();};}return;}
+    ntInit();if(n.ev)h+=ntEvCard();h+=ntSubNav(n);if((n.sub||"cv")!=="cv"){h+=ntSubView(n.sub,nx);v.innerHTML=h;{const sf=$("ntform");if(sf)sf.onchange=e=>{S.nt.form=e.target.value;save();render();};}return;}
     if((nx&&nx.sea===S.sea)||(S.ntF&&!S.ntF.done)){
       const all=ntAll(),call=S.nt.call=(S.nt.call||[]).filter(i=>all.some(x=>x.id===i)),cl={};S.clubs.forEach(k=>(k.ros||[]).forEach(p=>{cl[p.id]=k.s0||k.s;}));
       const cnt=p=>all.filter(x=>x.p===p&&call.includes(x.id)).length;
@@ -3979,7 +4029,8 @@ const ACT={
  ntr:()=>{if(!S.ntrc){S.ntrc=true;render();return;}S.ntrc=false;const c=S.nt&&S.nt.c;S.nt=null;if(c)log(`🌍 Dimites como seleccionador de ${ntN(c)[0]}.`);save();render();},
  ntc:d=>{if(!S.nt)return;const c=S.nt.call=S.nt.call||[],i=c.indexOf(d.id);if(i>=0)c.splice(i,1);else{if(c.length>=26)return toast("Máximo 26 convocados");c.push(d.id);}S.nt.callOk=false;save();render();},
  ntauto:()=>{if(!S.nt)return;S.nt.call=ntAutoSq(ntAll()).map(x=>x.id);S.nt.callOk=false;save();render();},
- ntcf:()=>{if(!S.nt)return;const all=ntAll(),c=S.nt.call||[];if(c.length<23||c.length>26)return toast("La lista debe tener entre 23 y 26 jugadores");if(all.filter(x=>x.p==="POR"&&c.includes(x.id)).length<2)return toast("Necesitas al menos 2 porteros");S.nt.callOk=true;toast("✅ Convocatoria confirmada");save();render();},
+ ntcf:()=>{if(!S.nt)return;const all=ntAll(),c=S.nt.call||[];if(c.length<23||c.length>26)return toast("La lista debe tener entre 23 y 26 jugadores");if(all.filter(x=>x.p==="POR"&&c.includes(x.id)).length<2)return toast("Necesitas al menos 2 porteros");S.nt.callOk=true;toast("✅ Convocatoria confirmada");ntRollEv();save();render();ntEvModal();},
+ nte:d=>ntEvRes(+d.o),
  ntfs:()=>{ntFrAuto();save();render();},
  ntsub:d=>{if(!S.nt)return;S.nt.sub=d.s;save();render();},
  ntsty:d=>{if(!S.nt)return;ntInit();S.nt.sty[d.k]=+d.v;save();render();},
@@ -3987,7 +4038,8 @@ const ACT={
  ntst:d=>{if(S.ntT){S.ntT.stance=+d.s;ntModal();}},
  ntgo:()=>{const T=S.ntT;if(!T||T.done)return;ntPlayRound(T);if(T.champ)ntFinish(T);save();ntModal();},
  ntall:()=>{const T=S.ntT;if(!T||T.done)return;ntAutoAll(T);save();ntModal();},
- ntend:()=>{S.ntLast=S.ntT;S.ntT=null;$("mod").classList.add("hide");TAB="inb";save();render();},
+ ntend:()=>{S.ntLast=S.ntT;S.ntT=null;$("mod").classList.add("hide");TAB="inb";save();render();ntVModal();},
+ ntv:d=>ntVRes(+d.o),
 
  sel:d=>start(+d.i),
  ngs:d=>ngStart(d.kind,d.p),
