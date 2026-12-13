@@ -328,3 +328,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 - 📣 Peticiones de la peña (Buzón, cada ~6 jornadas): tifo, zona de animación, homenaje, entradas populares, entrenamiento abierto.
 - 🤝 Patrocinios de camiseta, estadio y marca técnica con ingreso semanal y bonus por objetivos (clasificación, ambiente, ánimo). Naming del estadio: más dinero, menos ambiente.
 - ✈️ Pretemporada: gira (Asia o EE. UU.) en lugar de los 3 amistosos.
+
+## Fase 50 — Giras jugables
+- La gira (Asia o EE. UU.) ahora se juega: 3 partidos contra equipos del destino, con plantillas inventadas (9 por destino, 3 por nivel: Fácil/Medio/Difícil) y nombres reales de clubes.
+- Cada partido paga un tercio del ingreso de la gira; más nivel = más dinero y rival más fuerte. El club rival existe solo durante el partido.
