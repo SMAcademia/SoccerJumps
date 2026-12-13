@@ -349,3 +349,9 @@ La pierna débil (1–5★) influye en el juego para todos los jugadores y posic
 - Lado contrario: en un hueco por la banda izquierda o derecha, un jugador de ese lado pierde un 2,5% por estrella que le falta si es lateral, carrilero, medio banda o extremo, y un 1% por estrella en el resto de posiciones. 5★ no pierde nada. Delanteros centro y porteros en el eje no se ven afectados por el lado.
 - El desajuste de lado ya no cuenta como "fuera de posición" para la cohesión del equipo; solo resta rendimiento al jugador.
 - Las etiquetas de posición muestran 🦶n★.
+
+## Fase 55
+📣 Banda: instrucciones rápidas desde la banda durante el partido (botón "Banda" junto a Táctica, Equipo y Arenga). No pausan el partido, duran 8 minutos y hay 4 de espera para repetir la misma. Se puede tener una de zona y una de estilo a la vez; se anulan con "Cancelar instrucciones".
+- Dónde atacar (izquierda, centro, derecha): el 70% de las ocasiones salen por esa zona y los jugadores de ese lado cobran peso en el remate y en la asistencia. Cada botón muestra tu ataque por esa zona frente a la defensa rival; si tu ataque es mejor, la probabilidad de gol sube (hasta +10%) y si es peor, baja.
+- Ultra ofensivo: +ataque, −defensa, más ocasiones para los dos. Ultra defensivo: +defensa, −ataque, menos ocasiones. Balones al 10: el mediapunta (o mediocentro) recibe más remates y asistencias y su nivel suma al ataque. Balón largo al 9: más ocasiones y remates de delanteros, menos control del medio. Cerrar el partido: menos ocasiones para los dos. Presionar arriba: más recuperación y desgaste físico.
+- El partido muestra las instrucciones activas bajo el minuto y deja un aviso en el relato.
