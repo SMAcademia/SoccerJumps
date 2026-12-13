@@ -1733,6 +1733,7 @@ function endSeason(){
   {const z=S.stc||{},lg=z.lig||{pj:0,w:0,d:0,l:0,gf:0,gc:0},cp=S.cup,eu=S.cl&&S.cl.inC?{k:"CL",w:S.cl.champ===S.me}:S.el&&S.el.inC?{k:"EL",w:S.el.champ===S.me}:null;
    S.pal=S.pal||[];S.pal.push({s:S.sea,n:c.n,d,p:pos,champ:champ.i===S.me,rec:{pj:lg.pj,w:lg.w,d:lg.d,l:lg.l,gf:lg.gf,gc:lg.gc},cup:cp?(cp.champ===S.me?"Campeón":(cp.reach>0||(cp.alive||[]).includes(S.me)||cp.champ!==null?(cupN()[cp.reach]||"—"):"")):"",cupW:!!(cp&&cp.champ===S.me),eu,eur:z.eur?{pj:z.eur.pj,w:z.eur.w,d:z.eur.d,l:z.eur.l}:null});}
   S.hof.push({s:S.sea,c:champ.n,p:pos,me:champ.i===S.me,d,cup:S.cup&&S.cup.champ!==null?cn(S.cup.champ):"",cl:S.cl&&S.cl.champ!==null?cn(S.cl.champ):"",el:S.el&&S.el.champ!==null?cn(S.el.champ):""});
+  try{supDef(S.hof[S.hof.length-1]);}catch(e){}
   const top=S.clubs.filter(k=>k.div===d).flatMap(k=>k.ros.map(p=>({...p,cs:k.s}))).sort((a,b)=>b.g-a.g)[0];
   const notes=[];
   const AW=calcAwards();
@@ -2652,8 +2653,8 @@ function inboxMsgs(){
   const st=S.slots.map(s=>c.ros.find(x=>x.id===s.pid));
   if(p&&!p.done&&S.md===1&&S.day<0){
     p.fr.forEach((f,i)=>{if(f.done||f.skip)return;const hoy=S.day===f.day;
-      m.push({id:"fr"+i,ic:"🤝",from:"Secretario técnico",sub:`Amistoso ${f.home?"en casa":"fuera"} vs ${f.gn!==undefined?f.gn:S.clubs[f.i].n}`,pv:dt(f.day),u:hoy,
-      body:`Partido de rodaje opcional. Fecha: <b>${dt(f.day)}</b>. Una vez empiece la competición ya no se puede jugar. Cuesta energía pero da rodaje al equipo.`,
+      m.push({id:"fr"+i,ic:"🤝",from:"Secretario técnico",sub:f.sc?`🏅 ${f.sn} vs ${S.clubs[f.i].n}`:`Amistoso ${f.home?"en casa":"fuera"} vs ${f.gn!==undefined?f.gn:S.clubs[f.i].n}`,pv:dt(f.day),u:hoy,
+      body:f.sc?`Partido a un solo encuentro por el título. Fecha: <b>${dt(f.day)}</b>. Si no lo juegas, se simula y decide el azar.`:`Partido de rodaje opcional. Fecha: <b>${dt(f.day)}</b>. Una vez empiece la competición ya no se puede jugar. Cuesta energía pero da rodaje al equipo.`,
       ac:`<button type="button" class="p" data-a="pf" data-i="${i}" ${hoy?"":"disabled"}>${hoy?"▶ Jugar hoy":"Programado"}</button><button type="button" data-a="pfd" data-i="${i}">🚫 Descartar</button>`});});
     if(!p.tn&&!p.tnNo&&S.day<p.tnDay[0]){
       m.push({id:"tnq",ic:"🏆",from:"Secretario técnico",sub:"Invitaciones a cuadrangular de pretemporada",pv:`Semifinal ${dt(p.tnDay[0])} · final ${dt(p.tnDay[1])}`,u:true,
@@ -2971,7 +2972,7 @@ function ligView(v){
   v.innerHTML=`<div class="row"><div class="col"><div class="card"><div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">${PYR.map(x=>`<button type="button" class="${d===x?"p":""}" data-a="lg" data-d="${x}" style="font-size:11px">${dvn(x)}</button>`).join("")}</div><strong class="c">🏆 Clasificación T${Math.min(10,S.sea)}</strong><table><tr><th>#</th><th>Club</th><th>PJ</th><th>DG</th><th>PTS</th></tr>
    ${ord.map((c,i)=>`<tr style="${c.i===S.me?"background:rgba(0,243,255,.12);":""}"><td style="border-left:3px solid ${zone(i+1)||"transparent"}">${i+1}</td><td style="white-space:nowrap">${crest(c,16)} ${c.n}${c.par===S.me?" 🧒":""}</td><td>${c.pj}</td><td>${c.gf-c.gc}</td><td class="g">${c.pts}</td></tr>`).join("")}</table>
    <div class="m" style="font-size:10px;margin-top:6px">${d===1?"🔴 descenso":d===2?"🟢 ascenso directo · 🟡 play-off · 🔴 descenso":tier(d)===3?"🟢 campeón sube · 🟡 opta a subir como mejor segundo · 🔴 último puede descender":"🟢 ascenso · 🔴 descenso"}</div></div></div>
-   <div class="col"><div class="card"><strong class="y">🏛️ Palmarés (${MAXSEA} Temp)</strong>${S.hof.length?S.hof.map(h=>`<div style="font-size:12px;padding:4px 0">T${h.s} (${dvn(h.d)}): 🏆 ${h.c} (Tú: ${h.p}º)${h.cup?`<br><span class="m">Copa: ${h.cup}${h.cl?` · UCL: ${h.cl}`:""}</span>`:""}</div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Aún no hay temporadas completas.</div>'}</div>
+   <div class="col"><div class="card"><strong class="y">🏛️ Palmarés (${MAXSEA} Temp)</strong>${S.hof.length?S.hof.map(h=>`<div style="font-size:12px;padding:4px 0">T${h.s} (${dvn(h.d)}): 🏆 ${h.c} (Tú: ${h.p}º)${h.cup?`<br><span class="m">Copa: ${h.cup}${h.cl?` · UCL: ${h.cl}`:""}</span>`:""}</div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Aún no hay temporadas completas.</div>'}${(S.scw||[]).length?`<div style="border-top:1px solid #1e293b;margin-top:6px;padding-top:6px;font-size:12px"><strong class="c">🏅 Supercopas</strong>${S.scw.slice(-8).reverse().map(x=>`<div class="m" style="font-size:11px">T${x.s+1} · ${x.n}: ${x.w}</div>`).join("")}</div>`:""}</div>
    <div class="card"><strong class="k">👟 Goleadores</strong>${sc.length?sc.map((p,i)=>`<div style="font-size:12px;padding:3px 0">${i+1}. ${p.n} <span class="m">(${p.s})</span> <b class="g">${p.g}</b></div>`).join(""):'<div class="m" style="font-size:12px;padding:6px 0">Sin goles todavía.</div>'}</div></div></div>`;
 }
 
@@ -3073,6 +3074,7 @@ function genPre(){
   fr.forEach((f,i)=>f.day=[-23,-16,-9][i]);
   S.pre={fr,tn:null,opts:tnOptions(),done:false,tnDay:[-5,-2]};
   c.ros.forEach(p=>{p.e=100;});
+  try{supInject();}catch(e){}
 }
 function tnOptions(){
   const all=S.clubs.filter(k=>k.i!==S.me),t0=tier(me().div),byT=t=>all.filter(k=>k.div!==3&&!k.par&&tier(k.div)===t).sort((a,b)=>a.pres-b.pres);
@@ -3085,7 +3087,7 @@ function tnOptions(){
 function startPre(kind,i){
   if(M||S.over||S.md!==1||!S.pre||S.pre.done||S.day>=0)return;
   SUSX=false;fixXI();let hi,ai,label;
-  if(kind==="fr"){const f=S.pre.fr[i];if(!f||f.done)return;if(f.gn!==undefined&&S.pre.gira){giraClean();const t=S.pre.gira.teams[f.gt];S.clubs.push({i:S.clubs.length,n:t.n,s:t.s,col:t.col,cash:0,pres:t.pres,std:t.std,coach:"—",div:98,gira:true,pts:0,pj:0,gf:0,gc:0,ros:t.ros});hi=S.me;ai=S.clubs.length-1;label=`${GIRA[S.pre.gira.k].n} · ${t.n}`;}else{hi=f.home?S.me:f.i;ai=f.home?f.i:S.me;label="Amistoso de pretemporada";}}
+  if(kind==="fr"){const f=S.pre.fr[i];if(!f||f.done)return;if(f.gn!==undefined&&S.pre.gira){giraClean();const t=S.pre.gira.teams[f.gt];S.clubs.push({i:S.clubs.length,n:t.n,s:t.s,col:t.col,cash:0,pres:t.pres,std:t.std,coach:"—",div:98,gira:true,pts:0,pj:0,gf:0,gc:0,ros:t.ros});hi=S.me;ai=S.clubs.length-1;label=`${GIRA[S.pre.gira.k].n} · ${t.n}`;}else{hi=f.home?S.me:f.i;ai=f.home?f.i:S.me;label=f.sc?f.sn:"Amistoso de pretemporada";}}
   else{const tn=S.pre.tn;if(!tn||tn.done)return;hi=S.me;ai=tn.stage===0?tn.t[1]:tn.o;label=`${tn.n} · ${tn.stage===0?"semifinal":tn.fin?"final":"partido por el 3er puesto"}`;}
   M=newMatch(hi,ai);M.pre={kind,i,label};SPD=1;openMatch();
 }
@@ -3099,7 +3101,8 @@ function finishPre(){
   if(pr.kind==="fr"){
     S.pre.fr[pr.i].done=true;S.pf=Math.min(40,S.pf+12);
     const fx=S.pre.fr[pr.i];
-    if(fx&&fx.gn!==undefined&&S.pre.gira){
+    if(fx&&fx.sc){supPlay(fx,res,mine);}
+    else if(fx&&fx.gn!==undefined&&S.pre.gira){
       const G=S.pre.gira,g=GIRA[G.k],w=mine[0]>mine[1],dd=mine[0]===mine[1];
       if(w)G.w++;else if(dd)G.d++;else G.l++;G.inc=+(G.inc+G.per).toFixed(2);c.cash=+(c.cash+G.per).toFixed(2);S.ss.inc+=G.per;
       S.pf=Math.min(40,S.pf-12+g.pf/3);S.hype=clamp(S.hype+g.h*(w?.6:dd?.3:.1),0,1);ambAdd(g.a/3);
@@ -3122,17 +3125,56 @@ function finishPre(){
 }
 function endPre(){
   if(!S.pre||S.pre.done)return;S.pre.done=true;
+  try{supSim();}catch(e){}
+}
+/* ===== SUPERCOPAS ===== */
+const SUPN={nat:{ES:"Supercopa de España",EN:"Community Shield"},eu:{ES:"Supercopa de Europa",EN:"Supercopa de Europa"}};
+const supNm=e=>SUPN[e.k][e.ct||"ES"];
+function supDef(h){
+  const ct=S.ctry||"ES",top=S.clubs.filter(c=>c.div===(ct==="EN"?21:1)),ord=tableOrder(ct==="EN"?21:1);
+  S.sup=[];
+  const ch=ord[0]&&ord[0].i,cu=S.cup&&S.cup.champ!==null?S.cup.champ:null;
+  if(ch!=null&&cu!=null){const b=cu!==ch?cu:(ord[1]&&ord[1].i);if(b!=null)S.sup.push({k:"nat",ct,a:ch,b,s:S.sea,done:false});}
+  const cl=S.cl&&S.cl.champ!==null?S.cl.champ:null,el=S.el&&S.el.champ!==null?S.el.champ:null;
+  if(cl!=null&&el!=null&&cl!==el)S.sup.push({k:"eu",ct,a:cl,b:el,s:S.sea,done:false});
+}
+function supInject(){
+  if(!S.sup||!S.pre)return;
+  S.sup.forEach((e,j)=>{
+    if(e.done||(e.a!==S.me&&e.b!==S.me))return;
+    S.pre.fr.push({i:e.a===S.me?e.b:e.a,home:Math.random()<.5,done:false,day:e.k==="nat"?-3:-1,sc:e.k,sn:supNm(e)});
+  });
+}
+function supWin(e,w){
+  e.done=true;e.w=w;S.scw=S.scw||[];S.scw.push({s:e.s,k:e.k,n:supNm(e),w:cn(w)});
+  if(w===S.me){S.trs=S.trs||{};const kk=e.k==="nat"?"sup":"sue";S.trs[kk]=(S.trs[kk]||0)+1;S.mp=(S.mp||0)+(e.k==="nat"?.8:1.5);}
+}
+function supPlay(fx,res,mine){
+  const e=(S.sup||[]).find(x=>x.k===fx.sc&&!x.done);if(!e)return;
+  const c=me(),pen=mine[0]===mine[1],won=mine[0]>mine[1]||(pen&&Math.random()<.5),w=won?S.me:fx.i;
+  const f=c.div===1||c.div===21?1:.6*lf(c.div),pz=+((e.k==="nat"?1.5:3.2)*(won?1:.5)*KR*f).toFixed(2);
+  c.cash=+(c.cash+pz).toFixed(2);supWin(e,w);
+  S.hype=clamp(S.hype+(won?(e.k==="nat"?.04:.06):0),0,1);ambAdd(won?3:1);
+  log(`🏅 ${supNm(e)}: ${res}${pen?" (pen.)":""} ${won?"✅ ¡CAMPEONES!":"❌"} · premio €${pz}M.`);
+  if(won)toast("🏅 ¡"+supNm(e)+"!");
+}
+function supSim(){
+  (S.sup||[]).forEach(e=>{
+    if(e.done)return;
+    if(e.a===S.me||e.b===S.me){e.done=true;e.w=null;log(`🏅 ${supNm(e)}: no se disputa.`);return;}
+    const w=simQ(e.a,e.b);supWin(e,w);log(`🏅 ${supNm(e)}: ${cn(e.a)} vs ${cn(e.b)} · campeón ${cn(w)}.`);
+  });
 }
 function preCard(){
   const p=S.pre;if(!p||p.done||S.md!==1||S.over)return"";
   const tn=p.tn,nm=i=>S.clubs[i].n,dt=d=>fmtD(dayT(d));
-  const fr=p.fr.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid #1e293b;font-size:12px"><span>${x.gn!==undefined?"🌍 "+x.gn:(x.home?"🏠":"✈️")+" "+nm(x.i)}<br><span class="m" style="font-size:10px">${dt(x.day)}</span></span><button type="button" data-a="pf" data-i="${i}" ${x.done||S.day!==x.day?"disabled":""}>${x.done?(x.skip?"No jugado":"Jugado ✓"):S.day===x.day?"▶ Jugar hoy":"Programado"}</button></div>`).join("");
+  const fr=p.fr.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid #1e293b;font-size:12px"><span>${x.sc?"🏅 <b>"+x.sn+"</b> vs "+nm(x.i):x.gn!==undefined?"🌍 "+x.gn:(x.home?"🏠":"✈️")+" "+nm(x.i)}<br><span class="m" style="font-size:10px">${dt(x.day)}</span></span><button type="button" data-a="pf" data-i="${i}" ${x.done||S.day!==x.day?"disabled":""}>${x.done?(x.skip?"No jugado":"Jugado ✓"):S.day===x.day?"▶ Jugar hoy":"Programado"}</button></div>`).join("");
   const tt=!tn?p.opts.map((o,k)=>`<div style="padding:6px 0;border-top:1px solid #1e293b;font-size:12px"><b>${o.n}</b> <span class="y">${["Fácil","Medio","Difícil"][o.lv]}</span><br><span class="m">${o.teams.map(nm).join(" · ")}</span><br><span class="m">Premio hasta €${o.pz}M</span><br><button type="button" data-a="ptn" data-k="${k}" ${S.day>=p.tnDay[0]?"disabled":""}>Elegir (semifinal ${dt(p.tnDay[0])})</button></div>`).join("")
    :`<div style="font-size:12px;padding:6px 0;border-top:1px solid #1e293b"><b>${tn.name||tn.n}</b> · ${tn.t.map(nm).join(" · ")}<br>${tn.done?(tn.skip?"No disputado":`Terminaste ${tn.place}º`):`${tn.stage===0?"Semifinal":tn.fin?"Final":"3er puesto"} vs ${nm(tn.stage===0?tn.t[1]:tn.o)} · ${dt(p.tnDay[tn.stage])}`}${tn.done?"":`<br><button type="button" data-a="ptp" ${S.day===p.tnDay[tn.stage]?"":"disabled"}>${S.day===p.tnDay[tn.stage]?"▶ Jugar hoy":"Programado"}</button>`}</div>`;
   return `<div class="card" style="border-color:#38bdf8"><strong style="color:#38bdf8">🏖️ Pretemporada</strong> <span class="m" style="font-size:11px">· rodaje +${Math.round(S.pf)}</span>
    <div class="m" style="font-size:11px;margin:4px 0">Cada partido tiene su día. Usa ⏭ Sig. partido para avanzar o ☀️ +1 para pasar un día (si pasas un partido sin jugarlo, se descarta). La energía se recupera cada día. La liga empieza el ${dt(5)}.</div>
    ${p.gira?`<div style="padding:6px 0;border-top:1px solid #1e293b;font-size:12px"><b>${GIRA[p.gira.k].ic} ${GIRA[p.gira.k].n}</b> · ${GLV[p.gira.lv]} · ${p.gira.w}V ${p.gira.d}E ${p.gira.l}D · <span class="g">+€${p.gira.inc}M</span><br><span class="m" style="font-size:10px">Cada partido de la gira paga €${p.gira.per}M.${p.gira.inj.length?` Lesionados en el viaje: ${p.gira.inj.join(", ")}.`:""}</span></div><strong class="y" style="font-size:12px">Partidos de la gira (3)</strong>${fr}`:`${!p.fr.some(f=>f.done)&&S.day<p.fr[0].day?`<div style="padding:6px 0;border-top:1px solid #1e293b;font-size:12px"><b>✈️ ¿Gira o amistosos?</b><div class="m" style="font-size:11px;margin:3px 0">Por defecto juegas los 3 amistosos. Si prefieres una gira, juegas 3 partidos contra equipos de allí. Más nivel = más dinero y más riesgo.</div>${Object.entries(GIRA).map(([k,g])=>`<div style="margin:6px 0"><span>${g.ic} <b>${g.n}</b></span><br><span class="m" style="font-size:10px">${g.d}</span>${GLV.map((n,l)=>`<button type="button" data-a="gira" data-k="${k}" data-lv="${l}" style="display:block;width:100%;text-align:left;margin-top:4px;font-size:11px"><b>${n}</b> · ${g.T[l].map(t=>t[0]).join(" · ")}</button>`).join("")}</div>`).join("")}</div>`:""}
-   <strong class="y" style="font-size:12px">Amistosos (3)</strong>${fr}`}<strong class="y" style="font-size:12px;display:block;margin-top:8px">Cuadrangular</strong>${tt}</div>`;
+   <strong class="y" style="font-size:12px">Amistosos${p.fr.some(x=>x.sc)?" y supercopas":" (3)"}</strong>${fr}`}<strong class="y" style="font-size:12px;display:block;margin-top:8px">Cuadrangular</strong>${tt}</div>`;
 }
 function boardCard(e,pos){
   const cf=Math.round(S.conf),cc=cf>=60?"g":cf>=30?"y":"k",f=me().div===1?1:.5*lf(me().div);

@@ -384,3 +384,8 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Los clubes ingleses participan en Champions/Europa League según su fuerza y pueden aparecer en el mercado y en ofertas. Los 12 clubes ingleses genéricos de antes quedan inactivos.
 - Partidas antiguas: se migran solas al cargar.
 - Pendiente (parte 2): elegir un club inglés al empezar y jugar la carrera con FA Cup y objetivos propios.
+
+## Fase 63 · Supercopas
+- Al acabar la temporada se fijan dos supercopas a partido único: **nacional** (campeón de liga vs campeón de copa; si es el mismo club, juega el subcampeón de liga) y **Supercopa de Europa** (campeón de Champions vs campeón de Europa League).
+- Si tu club participa, el partido aparece en la pretemporada (nacional el día −3, europea el −1) con premio, ambiente, ilusión y prestigio de míster. Si no lo juegas o lo descartas, se simula al empezar la liga; el resto se simula siempre.
+- El historial sale en Palmarés (🏅 Supercopas).
