@@ -368,3 +368,6 @@ Escena al cerrar un traspaso o cesión (imagen aportada por el usuario). Al term
 
 ## Fase 58
 Pantalla de estadísticas del partido (pestaña Resumen): nombre del estadio, asistentes y porcentaje sobre el aforo. El aforo sale del prestigio del club (y, en el tuyo, de gradas, aparcamientos y accesos PMR); la asistencia de tu estadio usa la demanda ya existente y la de los rivales se estima.
+
+## Fase 59
+Buzón: tarjeta de prestigio del club en estrellas (0,5–5, con medias estrellas) sobre la tarjeta de próximo partido.
