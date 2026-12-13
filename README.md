@@ -338,3 +338,6 @@ Corrección: la pestaña Oficina mostraba el mercado de entrenadores (dos funcio
 
 ## Fase 52
 Plan individual automático: ✨ Sugerir ahora también propone una posición a aprender (la más cercana a la natural) para primer equipo hasta 25 años y cantera; antes solo sugería planes de cantera, así que Aplicar no tenía posiciones que poner. Los avisos de "nada que aplicar" explican el motivo.
+
+## Fase 53
+Pierna menos hábil de 1 a 5 estrellas (5 = ambidiestro). Cada jugador tiene un nivel (reparto inicial: mayoría 2–3★). En un lado que no es el suyo, un lateral/carrilero/medio banda/extremo rinde un 2,5% menos por cada estrella que le falta (1★ −10%, 5★ sin pérdida). Se entrena con el botón "Pierna débil" de Posiciones y roles (unas 30 semanas de 1★ a 5★ para un jugador de 23–26 años; menos en la cantera y con Fútbol Base). El Plan individual automático admite "Pierna débil" y ✨ Sugerir la propone a los laterales y extremos de 3★ o menos. Los jugadores de 4★ o más muestran la etiqueta del otro lado y suben su valor de mercado.
