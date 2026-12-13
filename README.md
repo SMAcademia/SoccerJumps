@@ -389,3 +389,13 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Al acabar la temporada se fijan dos supercopas a partido único: **nacional** (campeón de liga vs campeón de copa; si es el mismo club, juega el subcampeón de liga) y **Supercopa de Europa** (campeón de Champions vs campeón de Europa League).
 - Si tu club participa, el partido aparece en la pretemporada (nacional el día −3, europea el −1) con premio, ambiente, ilusión y prestigio de míster. Si no lo juegas o lo descartas, se simula al empezar la liga; el resto se simula siempre.
 - El historial sale en Palmarés (🏅 Supercopas).
+
+## Fase 64 · Carrera en Inglaterra (Fase 62 parte 2)
+- La pantalla de inicio tiene selector de país: 🇪🇸 España / 🏴 Inglaterra. En Inglaterra eliges club de **Premier League** o **EFL Championship** (plantillas oficiales 2026-27).
+- Misma jugabilidad que en España: objetivos, directiva, economía y premios por división, obras, fichajes, cantera, pretemporada, abonos/ambiente/patrocinios, premios individuales y ofertas de otros clubes (solo del mismo país).
+- **FA Cup** de 64 equipos (20 Premier + 24 Championship + 20 mejores de League One).
+- **League One** jugable (24 clubes con plantillas inventadas): suben 2 directos + play-off; baja del Championship el trío inferior. Los 3 últimos de League One suponen el fin de carrera (no hay categoría inferior modelada).
+- Premier: bajan 3; Championship: suben 2 directos + play-off (3º–6º). Calendario de 46 jornadas en Championship/League One.
+- Europa: Champions (4 primeros de Premier) y Europa League (5º-6º), con clubes españoles de Primera en el pool extranjero.
+- Supercopas: **Community Shield** (campeón de liga vs FA Cup) y Supercopa de Europa.
+- Los saves antiguos siguen siendo de España.
