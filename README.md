@@ -341,3 +341,11 @@ Plan individual automático: ✨ Sugerir ahora también propone una posición a 
 
 ## Fase 53
 Pierna menos hábil de 1 a 5 estrellas (5 = ambidiestro). Cada jugador tiene un nivel (reparto inicial: mayoría 2–3★). En un lado que no es el suyo, un lateral/carrilero/medio banda/extremo rinde un 2,5% menos por cada estrella que le falta (1★ −10%, 5★ sin pérdida). Se entrena con el botón "Pierna débil" de Posiciones y roles (unas 30 semanas de 1★ a 5★ para un jugador de 23–26 años; menos en la cantera y con Fútbol Base). El Plan individual automático admite "Pierna débil" y ✨ Sugerir la propone a los laterales y extremos de 3★ o menos. Los jugadores de 4★ o más muestran la etiqueta del otro lado y suben su valor de mercado.
+
+## Fase 54
+La pierna débil (1–5★) influye en el juego para todos los jugadores y posiciones.
+- Ejecución técnica: cada estrella sobre 3 suma/resta un 1% al rendimiento del jugador (×1,2 delanteros, ×1 medios, ×0,8 defensas, ×0,3 porteros).
+- Rapidez de acción: cada estrella sobre 3 sube un 0,6% la aportación del jugador al ataque y al medio y un 0,3% a la defensa.
+- Lado contrario: en un hueco por la banda izquierda o derecha, un jugador de ese lado pierde un 2,5% por estrella que le falta si es lateral, carrilero, medio banda o extremo, y un 1% por estrella en el resto de posiciones. 5★ no pierde nada. Delanteros centro y porteros en el eje no se ven afectados por el lado.
+- El desajuste de lado ya no cuenta como "fuera de posición" para la cohesión del equipo; solo resta rendimiento al jugador.
+- Las etiquetas de posición muestran 🦶n★.

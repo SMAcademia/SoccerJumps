@@ -206,7 +206,7 @@ const wfOf=p=>{const f=sfOf(p);return f>=100?5:1+Math.floor(f/25);};
 const wfStars=p=>{const n=wfOf(p);return "★".repeat(n)+"☆".repeat(5-n);};
 const fitG=(p,g,q,x)=>{const b0=FIT[p.p][g];if(!q||q==="POR")return b0;let f;
   if(q===finePos(p))f=b0;else if(sameCl(q,finePos(p)))f=b0*.985;else{const b=b0*(p.p===g?.93:1),v=p.vf&&p.vf[q];f=v?b+(1-b)*Math.min(100,v)/100:b;}
-  if(x!=null&&SIDEPOS.includes(q)){const sd=slotSide(x);if(sd!=="C"&&sideOf(p)!==sd)f*=1-.025*(5-wfOf(p));}
+  if(x!=null&&p.p!=="POR"){const sd=slotSide(x);if(sd!=="C"&&sideOf(p)!==sd)f*=1-(SIDEPOS.includes(q)?.025:.01)*(5-wfOf(p));}
   return f;};
 const FIT={POR:{POR:1,DEF:.3,MED:.25,DEL:.2},DEF:{POR:.25,DEF:1,MED:.9,DEL:.72},MED:{POR:.25,DEF:.9,MED:1,DEL:.9},DEL:{POR:.25,DEF:.72,MED:.9,DEL:1}};
 const FORMS={"4-3-3":[[50,90,0],[18,74,2],[38,77,1],[62,77,1],[82,74,2],[35,55,3],[65,55,4],[50,40,5],[18,24,6],[50,18,9],[82,24,7]],
@@ -551,10 +551,11 @@ function calc(c,slots,o){
   for(const s of slots){
     if(s.out){outs++;continue;}
     const p=c.ros.find(x=>x.id===s.pid),R=ROLES[s.r];
-    const q=slotPos(s),ri=slotRI(s),fi=fitG(p,R.g,q,s.x);if(fi<.97)oop++;
+    const q=slotPos(s),ri=slotRI(s),fi=fitG(p,R.g,q,s.x);if(fitG(p,R.g,q)<.97)oop++;
+    const wv=wfOf(p)-3,wg=R.g==="DEL"?1.2:R.g==="MED"?1:R.g==="DEF"?.8:.3;
     const rdf=ROLEDEF[q]&&ROLEDEF[q][ri],rm=rdf?rdf.m:[1,1,1],ap=clamp(1+(roleApt(p,q,ri)-70)*.0015,.96,1.04),fv=(!POSROLES[q]||roleOf(p,q).i===ri)?1.01:.985,W=slotW(s);
-    const e=p.o*fi*ap*fv*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
-    sa+=e*(1+.12*(rm[0]-1))*W.a;wa+=W.a;sm+=e*(1+.12*(rm[1]-1))*W.m;wm+=W.m;sd+=e*(1+.12*(rm[2]-1))*W.d;wd+=W.d;
+    const e=p.o*fi*ap*fv*(1+.01*wv*wg)*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
+    sa+=e*(1+.12*(rm[0]-1))*W.a*(1+.006*wv);wa+=W.a;sm+=e*(1+.12*(rm[1]-1))*W.m*(1+.006*wv);wm+=W.m;sd+=e*(1+.12*(rm[2]-1))*W.d*(1+.003*wv);wd+=W.d;
     if(R.g==="POR")gk=e;
     if(R.g==="DEF"){dy+=s.y;dn++;}
   }
@@ -2592,7 +2593,7 @@ function posTags(p,sl){const n=finePos(p),sd=sideOf(p),vf=p.vf||{},od=sd==="I"?"
   const ex=Object.keys(vf).filter(q=>q!==n&&vf[q]>=60).map(q=>posCode(q,sd));
   if(SIDEPOS.includes(n)&&wfOf(p)>=4)ex.unshift(posCode(n,od));
   const nat=posCode(n,sd),pl=sl?posCode(slotPos(sl),slotSide(sl.x)==="D"?"D":"I"):null;
-  return (pl?`<b class="g" title="juega de">${pl}</b>${pl!==nat?` <span class="m" style="font-size:10px">(nat. ${nat})</span>`:""}`:`<b>${nat}</b>`)+(ex.length?`<div class="m" style="font-size:10px">${ex.join(" ")}</div>`:"");}
+  return (pl?`<b class="g" title="juega de">${pl}</b>${pl!==nat?` <span class="m" style="font-size:10px">(nat. ${nat})</span>`:""}`:`<b>${nat}</b>`)+`<div class="m" style="font-size:10px">${ex.join(" ")}${ex.length?" · ":""}🦶${wfOf(p)}★</div>`;}
 function tacView(v,c){
   const sl=S.slots[SEL],ap=c.ros.find(p=>p.id===sl.pid),xids=new Set(S.slots.map(s=>s.pid));
   const r=calc(c,S.slots,{min:0,me:true,home:false});
@@ -2658,7 +2659,7 @@ function vsBlock(p){const vf=p.vf||{},n=finePos(p),Q=Object.keys(FPN).filter(q=>
   return `<div class="y" style="margin-top:4px">🔄 Posiciones y roles <span class="m">(suma, no resta)</span></div><div style="font-size:11px;margin:4px 0">${posCode(n,sd)} ${FPN[n]} <span class="g">natural</span>${SIDEPOS.includes(n)?` · lado ${sd==="I"?"izquierdo":"derecho"}`:""} · 🦶 pierna débil <b class="y">${wfStars(p)}</b>${wfOf(p)<5&&SIDEPOS.includes(n)?` <span class="m">(−${(5-wfOf(p))*2.5}% por el lado contrario)</span>`:""}</div>${roles}
    <div class="y" style="margin-top:6px;font-size:11px">Entrenar posición</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px">${Q.map(q=>`<button type="button" class="${p.vt===q?"p":""}" data-a="vtr" data-id="${p.id}" data-g="${q}" ${(vf[q]||0)>=100?"disabled":""} style="font-size:11px">${p.vt===q?"🏋️ ":""}${posCode(q,sd)}<br><span class="m" style="font-size:9px">${(vf[q]||0)>=100?"dominada":wk(q)}</span></button>`).join("")}<button type="button" class="${p.vt==="SIDE"?"p":""}" data-a="vtr" data-id="${p.id}" data-g="SIDE" ${sfOf(p)>=100?"disabled":""} style="font-size:11px">${p.vt==="SIDE"?"🏋️ ":""}🦶 Pierna débil ${wfStars(p)}<br><span class="m" style="font-size:9px">${sfOf(p)>=100?"ambidiestro":"★★★★★ en "+wk("SIDE")}</span></button>${p.vt?`<button type="button" data-a="vtr" data-id="${p.id}" data-g="stop">Parar</button>`:""}</div>
-   <div class="m" style="font-size:10px">Rol marcado = su rol preferido (+1% si el entrenador lo pone en ese rol; otro rol: −1,5%). Número = aptitud según sus atributos. A/M/D: aporta más (▲) o menos (▼) a ataque, medio o defensa. El rol que juega lo decide el entrenador en cada hueco del once.</div><div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":posCode(p.vt,sd)+" · "+FPN[p.vt]}. Avanza cada semana de liga.`:"Las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
+   <div class="m" style="font-size:10px">🦶 Pierna débil (1–5★): cada estrella suma ejecución técnica y rapidez de acción en cualquier posición; en el lado contrario al suyo el jugador rinde menos hasta llegar a 5★ (ambidiestro). Rol marcado = su rol preferido (+1% si el entrenador lo pone en ese rol; otro rol: −1,5%). Número = aptitud según sus atributos. A/M/D: aporta más (▲) o menos (▼) a ataque, medio o defensa. El rol que juega lo decide el entrenador en cada hueco del once.</div><div class="m" style="font-size:10px">${p.vt?`Entrenando: ${p.vt==="SIDE"?"lado contrario":posCode(p.vt,sd)+" · "+FPN[p.vt]}. Avanza cada semana de liga.`:"Las semanas dependen de lo lejos que esté de su posición natural y de su edad (máx. una temporada). Fuera de su posición o lado, el jugador y el once rinden menos."}</div>`;}
 const ytSum=y=>{const b=y.tb||{},t=Object.keys(b).filter(g=>Math.round(b[g])>0).map(g=>`${YTN[g].split(" ")[1].slice(0,3)} +${Math.round(b[g])}`).join(" ");
   return (y.tp&&y.tps===S.sea||t)?`<br><span class="m" style="font-size:9px">${y.tp&&y.tps===S.sea?"🏋️ "+YTN[y.tp]:"sin plan"}${t?" · "+t:""}</span>`:"";};
 function ytPanel(y){const act=y.tp&&y.tps===S.sea,pc=y.pc===S.sea;
