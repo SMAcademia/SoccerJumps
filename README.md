@@ -309,3 +309,7 @@ Cada jugador tiene una posición natural fina (Central, Lateral, Pivote, Interio
 - Nueva pestaña **⭐ Cartera** en Mercado: jugadores por los que declaras interés (botón ⭐/★ en cada fila del mercado y en los informes). Se mantienen estables hasta fichar, que los fiche otro club o los quites.
 - Los informes de ojeadores que no pasan a la cartera **caducan a los 45 días**.
 - Al volver un ojeador llega un aviso al Buzón con los mejores informes.
+
+## Fase 46 — Celebraciones con ilustraciones y objetivos pendientes
+- Imágenes de celebración para campeón de Liga, Copa, Champions y Europa League, y viñetas de ascenso/descenso en el resumen de temporada.
+- Los objetivos de la directiva no cumplidos (fichaje, nacionalidad, cantera) que siguen teniendo sentido pasan a la temporada siguiente marcados "↩ pendiente" (máx. 2 arrastres). Si además sale un objetivo de otra nacionalidad, se añade al anterior.
