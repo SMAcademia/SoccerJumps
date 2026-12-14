@@ -757,8 +757,8 @@ function paintSel(){
   if(SELD==="c"){
     const opt=d=>DB.map((c,i)=>[c,i]).filter(([c])=>c[7]===d&&!FILD[c[0]]).map(([c,i])=>`<option value="${i}">${c[0]}</option>`).join("");
     $("tgrid").innerHTML=`<div class="card" style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px"><strong class="c">➕ Crea tu club</strong>
-     <label style="font-size:12px">Nombre<input id="cn" maxlength="24" value="SM Academia FC" style="width:100%;margin-top:3px"></label>
-     <label style="font-size:12px">Siglas (3 letras)<input id="cs" maxlength="3" value="SMA" style="width:100%;margin-top:3px"></label>
+     <label style="font-size:12px">Nombre<input id="cn" maxlength="24" readonly data-ask="text" data-t="Nombre del club" value="SM Academia FC" style="width:100%;margin-top:3px"></label>
+     <label style="font-size:12px">Siglas (3 letras)<input id="cs" maxlength="3" readonly data-ask="text" data-t="Siglas (3 letras)" value="SMA" style="width:100%;margin-top:3px"></label>
      <label style="font-size:12px">Color<input id="cc" type="color" value="#00f3ff" style="width:100%;height:36px;margin-top:3px"></label>
      <label style="font-size:12px">Segundo color<input id="cc2" type="color" value="#ffffff" style="width:100%;height:36px;margin-top:3px"></label>
      <label style="font-size:12px">Diseño de la camiseta<select id="ckp" style="width:100%;margin-top:3px;background:#090d16;color:#00f3ff;padding:6px">${Object.entries(KPAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
@@ -3854,7 +3854,7 @@ function mktView(v,c){
   const nr=NATREQ[c.n]?`<div class="y" style="font-size:11px">⚠️ ${c.n} solo admite jugadores de nacionalidad ${NATREQ[c.n]}.</div>`:"";
   v.innerHTML=`<div class="card">${mktTabs()}<strong class="c">🆓 Agentes libres y búsqueda (${c.ros.length}/${MAXS})</strong><div style="font-size:12px;margin:4px 0">${winTxt()}</div>${nr}
    <div style="font-size:11px" class="m">Los jugadores que no conoces muestran "?" en MED y no se pueden fichar hasta observarlos (🔭 con un ojeador libre, €0.2M) o verlos jugar contra ti.</div>
-   <div style="display:flex;gap:6px;margin:8px 0"><input id="qn" value="${SRCH.replace(/"/g,"")}" placeholder="Buscar por nombre" style="flex:1;background:#090d16;color:#00f3ff;padding:6px;border:1px solid #1e293b;border-radius:6px"><button type="button" data-a="srch">Buscar</button></div>
+   <div style="display:flex;gap:6px;margin:8px 0"><input id="qn" readonly data-ask="text" data-t="Buscar por nombre" value="${SRCH.replace(/"/g,"")}" placeholder="Buscar por nombre" style="flex:1;background:#090d16;color:#00f3ff;padding:6px;border:1px solid #1e293b;border-radius:6px"><button type="button" data-a="srch">Buscar</button></div>
    ${sr.length?`<strong class="y" style="font-size:12px">Resultados</strong><table>${head}${sr.map(x=>prow(x.p,x.k,c,full)).join("")}</table>`:""}
    <div style="display:flex;justify-content:space-between;margin-top:8px"><strong class="y" style="font-size:12px">Agentes libres</strong><button type="button" data-a="rmk">🎲 Renovar (€2M)</button></div>
    <table>${head}${S.mktP.map(p=>prow(p,p.fi!==null&&p.fi!==undefined?S.clubs[p.fi]:null,c,full)).join("")}</table>
@@ -3872,7 +3872,7 @@ function scoutView(v,c){
    <div class="card"><strong class="y">🌍 Enviar de viaje</strong><div class="m" style="font-size:11px;margin:4px 0">Toca una región. Elige duración y filtros: el ojeador vuelve con informes de jugadores (atributos completos).</div>${map}${cpanel}
    <div style="margin:8px 0;font-size:12px">Destino: <b class="c">${SC.c?fl(SC.c)+" "+CNM[SC.c]+" ("+REG[SC.r].n+")":REG[SC.r].n+" · aleatorio"}</b> · Duración: ${[3,6,9].map(m=>`<button type="button" class="${SC.mo===m?"p":""}" data-a="smo" data-m="${m}">${m} meses</button>`).join(" ")}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px"><select id="sca" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Atributo: cualquiera</option>${AK.map(a=>`<option value="${a}" ${SC.a===a?"selected":""}>${AN[a]}</option>`).join("")}</select>
-    <input id="scm" type="number" min="0" max="95" value="${SC.min||""}" placeholder="mín." style="width:64px;background:#090d16;color:#00f3ff;padding:4px"><select id="scp" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Cualquier posición</option>${["POR","DEF","MED","DEL"].map(p=>`<option ${SC.pos===p?"selected":""}>${p}</option>`).join("")}</select></div>
+    <input id="scm" type="text" readonly data-ask="num" data-t="Valoración mínima" value="${SC.min||""}" placeholder="mín." style="width:64px;background:#090d16;color:#00f3ff;padding:4px"><select id="scp" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Cualquier posición</option>${["POR","DEF","MED","DEL"].map(p=>`<option ${SC.pos===p?"selected":""}>${p}</option>`).join("")}</select></div>
    <div style="margin-top:8px"><button type="button" class="p" data-a="trip" ${free&&c.cash>=SC.mo*.6?"":"disabled"}>Enviar (€${(SC.mo*.6).toFixed(1)}M)</button></div></div></div>
   <div class="col">${acadCard(c)}</div></div>`;
 }
@@ -4161,8 +4161,8 @@ const ACT={
  cont:()=>{S=load();$("sel").classList.add("hide");$("app").classList.remove("hide");TAB="inb";SEL=0;render();if(S.over||S.jobs)openSeasonModal();else if(S.ntT&&!S.ntT.done)ntModal();},
  play,
  sl:d=>tapPlayer(S.slots[+d.i].pid),
- fsave:()=>{const n=(prompt("Nombre del sistema (ej. 4-4-2 mi rombo):","")||"").trim().slice(0,28);if(!n)return;if(FORMS_BASE.includes(n))return toast("Ese nombre es de un sistema predefinido");if(FORMS[n]&&!confirm("Ya existe «"+n+"». ¿Sobrescribir?"))return;
-   FORMS[n]=S.slots.map(s=>[Math.round(s.x),Math.round(s.y),s.r]);saveCF();S.form=n;toast("Sistema «"+n+"» guardado");render();},
+ fsave:()=>{askText("Nombre del sistema (ej. 4-4-2 mi rombo)","",v=>{const n=(v||"").trim().slice(0,28);if(!n)return;if(FORMS_BASE.includes(n))return toast("Ese nombre es de un sistema predefinido");if(FORMS[n]&&!confirm("Ya existe «"+n+"». ¿Sobrescribir?"))return;
+   FORMS[n]=S.slots.map(s=>[Math.round(s.x),Math.round(s.y),s.r]);saveCF();S.form=n;toast("Sistema «"+n+"» guardado");render();},28);},
  fdel:()=>{const n=S.form;if(FORMS_BASE.includes(n)||!FORMS[n])return;if(!confirm("¿Borrar el sistema «"+n+"»?"))return;delete FORMS[n];saveCF();S.form="4-3-3";S.slots=autoSlots(me(),S.form,true);SEL=0;toast("Sistema borrado");render();},
  mv:d=>{const s=S.slots[SEL];s.x=clamp(s.x+(+d.dx),6,94);s.y=clamp(s.y+(+d.dy),8,94);render();},
  auto:()=>{S.slots=autoSlots(me(),S.form,true);toast("XI automático aplicado");render();},
@@ -4296,10 +4296,12 @@ const ACT={
  msadd:subAdd,msdel:subDel,prs:pressStart,prso:d=>pressPick(d.i),prsn:pressNext,
  mend:()=>{if(M&&M.done&&!M.ss){showMatchStats();return;}finishMatch();}
 };
-function askNum(title,cur,cb){
+function askNum(title,cur,cb){askIn(title,cur,cb,"decimal",0);}
+function askText(title,cur,cb,max){askIn(title,cur,cb,"text",max||40);}
+function askIn(title,cur,cb,mode,max){
   const old=document.getElementById("asknum");if(old)old.remove();
   const o=document.createElement("div");o.id="asknum";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding-top:18vh";
-  o.innerHTML=`<div class="mcard" style="width:86%;max-width:340px"><strong class="c" style="font-size:13px">${title}</strong><input id="asknv" type="text" inputmode="decimal" autocomplete="off" value="${String(cur).replace(/"/g,"")}" style="width:100%;margin:10px 0;font-size:18px;background:#090d16;color:#00f3ff;padding:8px;border:1px solid #1e293b;border-radius:8px"><div style="display:flex;gap:8px"><button type="button" class="p" id="askok" style="flex:1">Aceptar</button><button type="button" id="askno" style="flex:1">Cancelar</button></div></div>`;
+  o.innerHTML=`<div class="mcard" style="width:86%;max-width:340px"><strong class="c" style="font-size:13px">${title}</strong><input id="asknv" type="text" inputmode="${mode}" ${max?`maxlength="${max}"`:""} autocomplete="off" value="${String(cur).replace(/"/g,"")}" style="width:100%;margin:10px 0;font-size:18px;background:#090d16;color:#00f3ff;padding:8px;border:1px solid #1e293b;border-radius:8px"><div style="display:flex;gap:8px"><button type="button" class="p" id="askok" style="flex:1">Aceptar</button><button type="button" id="askno" style="flex:1">Cancelar</button></div></div>`;
   document.body.appendChild(o);const inp=o.querySelector("#asknv");
   const close=()=>{try{inp.blur();}catch(e){}o.remove();try{if(document.activeElement)document.activeElement.blur();}catch(e){}};
   const ok=()=>{const v=inp.value;close();cb(v);};
@@ -4311,6 +4313,8 @@ function askNum(title,cur,cb){
 /* el teclado se cierra al pulsar cualquier botón de la app o al dar a Intro en un campo */
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.tagName==="INPUT"&&e.target.id!=="asknv"&&e.target.type!=="color")e.target.blur();});
 document.addEventListener("click",e=>{
+  const ia=e.target.closest&&e.target.closest("input[data-ask]");
+  if(ia){e.preventDefault();try{ia.blur();}catch(x){}const f=v=>{ia.value=ia.dataset.ask==="num"?String(parseInt(v,10)||""):String(v).slice(0,+ia.maxLength>0?+ia.maxLength:40);ia.dispatchEvent(new Event("change",{bubbles:true}));};if(ia.dataset.ask==="num")askNum(ia.dataset.t||"Valor",ia.value,f);else askText(ia.dataset.t||"Texto",ia.value,f,+ia.maxLength>0?+ia.maxLength:40);return;}
   const tb=e.target.closest("#tabs [data-t]");
   if(tb&&S){TAB=tb.dataset.t;SW={on:false,a:null,b:null};$("tabs").classList.remove("open");$("bk").classList.remove("open");window.scrollTo(0,0);render();return;}
   const b=e.target.closest("[data-a]");if(!b)return;
