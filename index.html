@@ -1215,7 +1215,7 @@ function weekEnd(m,extra){
   scoutTick();healthTick(c);focusTick(c);moodTick(c);loanTick(c);aptTick(c);incidentTick(c);bidTick(c);if(winOpen())clauseBuyouts();
   if(m){const my=m.h.isMe?m.h:m.a,ot=m.h.isMe?m.a:m.h,res=my.gl>ot.gl?1:my.gl<ot.gl?.1:.45;
     S.conf=clamp(S.conf+(res-.45)*1.6,0,100);
-    S.hype=clamp(S.hype*.85+.15*res+S.mer.filter(q=>q.lv&&q.t===0).length*.004+.002*(S.obras.Fanzone||0)+.0015*(S.obras.PMR||0),0,1);ambTick(home,res,priceX(S.md));}
+    S.hype=clamp(S.hype*.85+.15*res+S.mer.filter(q=>q.lv&&q.t===0).length*.004+.002*(S.obras.Fanzone||0)+.0015*(S.obras.PMR||0)+.002*capAfi(c),0,1);ambTick(home,res,priceX(S.md));if(home)ambAdd(Math.round(capAfi(c)*.5));}
   /* obras */
   if(S.obraAct){S.obraAct.left--;if(S.obraAct.left<=0){S.obras[S.obraAct.k]++;log(`🏗️ Obra terminada: ${S.obraAct.k} Nv.${S.obras[S.obraAct.k]}.`);toast(`Obra terminada: ${S.obraAct.k}`);S.obraAct=null;}}
   S.clubs.forEach(k=>k.ros.forEach(p=>{if(p.sel>0)p.sel--;}));
@@ -2101,7 +2101,7 @@ let HT=null;
 function halfCtx(m){
   const sd=m.h.isMe?"h":"a",t=m[sd],ot=m[sd==="h"?"a":"h"],on=t.slots.filter(x=>!x.out).map(x=>t.c.ros.find(p=>p.id===x.pid)).filter(Boolean),fld=on.filter(p=>p.p!=="POR");
   const sc=p=>{const q=m.ps[p.id]||{};return(q.g||0)*3+(q.a||0)*2+(q.sot||0)*.5+(q.sv||0)*.6;};
-  const cap=[...on].sort((a,b)=>(b.a+b.o*.3)-(a.a+a.o*.3))[0],best=[...fld].sort((a,b)=>sc(b)-sc(a))[0],tired=[...on].sort((a,b)=>a.e-b.e)[0];
+  const cap=captOf(t.c,on,t),best=[...fld].sort((a,b)=>sc(b)-sc(a))[0],tired=[...on].sort((a,b)=>a.e-b.e)[0];
   const yel=fld.filter(p=>(t.yc||{})[p.id]>=1),worst=yel[0]||[...fld].filter(p=>p!==best).sort((a,b)=>sc(a)-sc(b)||a.o-b.o)[0];
   return{res:t.gl>ot.gl?"w":t.gl<ot.gl?"l":"d",gf:t.gl,ga:ot.gl,red:t.slots.some(x=>x.out),cap,best,worst,tired,avgE:on.reduce((a,p)=>a+p.e,0)/Math.max(1,on.length),opp:ot.c.n};
 }
@@ -2718,6 +2718,7 @@ function moodT(p,c){const t=ct(p),pr=[],xi=S.slots.some(x=>x.pid===p.id);let v=6
  const sg=Math.round(clamp((t.sal/mktSal(p)-1)*30,-12,12));v+=sg;pr.push(["Salario frente a mercado",sg]);
  if(p.a<=21){if(t.resi){v+=8;pr.push(["Vive en la residencia del club",8]);}else if(p.nat!=="ESP"){v-=8;pr.push(["Lejos de casa y sin residencia",-8]);}if(t.fam){v+=6;pr.push(["Familia desplazada por el club",6]);}}
  const cf=Math.round((S.conf-50)/12);v+=cf;pr.push(["Clima del club",cf]);
+ {const cb=Math.round(capTeamB(c));if(cb){v+=cb;pr.push(["Capitanes",cb]);}}
  return{v:clamp(v,10,95),pr};}
 function moodTick(c){c.ros.forEach(p=>{const m=moodT(p,c).v;p.mor=Math.round(clamp(morOf(p)+(m-morOf(p))*.12,5,100));});}
 function seasonCt(c,objOk,notes){let pay=0;
@@ -2897,12 +2898,30 @@ function ngDraw(){
 }
 /* ============ PLANTILLA ============ */
 let PLT={p:null,tab:"dep"};
+
+/* --- capitanes: 3-4 de la plantilla; el 1º sano en el once lleva el brazalete --- */
+let CAPOPEN=false;
+const capScore=p=>p.a+p.o*.3;
+function capIds(c){c=c||me();c.caps=(c.caps||[]).filter((id,i,ar)=>ar.indexOf(id)===i&&c.ros.some(p=>p.id===id));
+  if(c.caps.length<3){const add=c.ros.filter(p=>!c.caps.includes(p.id)&&!p.loan).sort((a,b)=>capScore(b)-capScore(a));while(c.caps.length<3&&add.length)c.caps.push(add.shift().id);}
+  if(c.caps.length>4)c.caps.length=4;return c.caps;}
+function capTeamB(c){c=c||me();const ps=capIds(c).map(i=>c.ros.find(p=>p.id===i)).filter(Boolean);if(!ps.length)return 0;return Math.round(clamp(ps.reduce((t,p)=>t+(p.a-24)*.35+(p.o-65)*.12+(morOf(p)-60)*.08,0)/ps.length,-4,6)*10)/10;}
+function capAfi(c){c=c||me();const x=capIds(c).some(i=>S.slots.some(z=>z.pid===i));return capTeamB(c)+(x?0:-2);}
+function captOf(c,on,t){const ids=capIds(c);for(const id of ids){const p=on.find(x=>x.id===id);if(p)return p;}
+  if(t){const q=on.find(x=>x.id===t.capR);if(q)return q;}const r=on[Math.floor(Math.random()*on.length)];if(t&&r)t.capR=r.id;return r;}
+function capAv(x,sz){if(!x.cp)return"";const p=me().ros.find(q=>q.id===x.cp);if(!p)return"";try{return avImg("neutral",avPick("player",(p.nat||"ESP")+"|"+p.id),false,sz);}catch(e){return"";}}
+function capCard(c){const ids=capIds(c),ps=ids.map(i=>c.ros.find(p=>p.id===i)).filter(Boolean),xi=new Set(S.slots.map(x=>x.pid));
+  const pool=c.ros.filter(p=>!ids.includes(p.id)&&!p.loan).sort((a,b)=>capScore(b)-capScore(a));
+  return `<div class="card"><strong class="y">🎖️ Capitanes (${ps.length}/4 · mín. 3)</strong><div class="m" style="font-size:11px;margin:4px 0">Lleva el brazalete el primero de la lista que esté en el once. Si ninguno juega, el sistema elige un capitán al azar entre los titulares.</div><div style="font-size:12px;margin:4px 0">Peso: moral del vestuario <b class="${capTeamB(c)>=0?"g":"k"}">${capTeamB(c)>0?"+":""}${Math.round(capTeamB(c))}</b> · ánimo de la afición <b class="${capAfi(c)>=0?"g":"k"}">${capAfi(c)>0?"+":""}${Math.round(capAfi(c))}</b>${ps.some(p=>xi.has(p.id))?"":" <span class='k'>(ningún capitán en el once)</span>"}<br><span class="m" style="font-size:10px">Cuentan edad, nivel y ánimo de los capitanes: veteranos, buenos y contentos dan más.</span></div>
+  ${ps.map((p,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #1e293b;font-size:13px"><b class="y" style="width:18px">${i+1}º</b><span style="flex:1">${p.n} <span class="m">${p.p} ${p.o} · ${p.a} años</span>${xi.has(p.id)?" <span class='g'>[XI]</span>":""}</span><button type="button" data-a="capx" data-p="${p.id}" style="padding:3px 8px">✕</button></div>`).join("")}
+  <button type="button" data-a="capo" style="width:100%;margin-top:8px">${CAPOPEN?"▲ Cerrar":"➕ Añadir capitán"}</button>
+  ${CAPOPEN?`<div style="max-height:220px;overflow:auto;margin-top:6px">${pool.map(p=>`<div data-a="capa" data-p="${p.id}" style="display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid #1e293b;font-size:13px;cursor:pointer"><span>${p.n}</span><span class="m">${p.p} ${p.o} · ${p.a} años</span></div>`).join("")}</div>`:""}</div>`;}
 function plView(v,c){
   const xi=new Set(S.slots.map(s=>s.pid)),pay=c.ros.reduce((a,p)=>a+wageOf(p),0),avg=c.ros.reduce((a,p)=>a+morOf(p),0)/Math.max(1,c.ros.length);
-  v.innerHTML=`<div class="card"><strong class="c">👥 Plantilla (${c.ros.length}/${MAXS})</strong>
+  v.innerHTML=capCard(c)+`<div class="card"><strong class="c">👥 Plantilla (${c.ros.length}/${MAXS})</strong>
    <div class="m" style="font-size:11px;margin:4px 0">Masa salarial: <b class="y">${(pay*1000).toFixed(0)} k€/sem</b> · Ánimo medio: <b class="${avg>=60?"g":"k"}">${Math.round(avg)}</b>. Toca un jugador para ver atributos, datos personales y contrato.</div>
    <table><tr><th>Jugador</th><th>Dem</th><th>MED</th><th>Edad</th><th>Contr.</th><th>€/sem</th></tr>
-   ${[...c.ros].sort((a,b)=>(xi.has(b.id)-xi.has(a.id))||b.o-a.o).map(p=>{const t=ct(p),l=p.loan;return`<tr style="cursor:pointer" data-a="plc" data-p="${p.id}"><td>${p.n}${xi.has(p.id)?" <span class='g'>[XI]</span>":""} ${tagChip(roleTag(p,c))}${p.apt?" 🚫":""}${l?` <span class="y" style="font-size:10px">${l.dir==="in"?"(cedido aquí)":"(cedido)"}</span>`:""}</td><td>${p.p}</td><td class="c">${p.o}</td><td>${p.a}</td><td class="${t.yrs<=1?"k":""}">${l?l.left+"c":t.yrs+"a"}</td><td>${(wageOf(p)*1000).toFixed(1)}k</td></tr>`;}).join("")}</table></div>`;
+   ${[...c.ros].sort((a,b)=>(xi.has(b.id)-xi.has(a.id))||b.o-a.o).map(p=>{const t=ct(p),l=p.loan;return`<tr style="cursor:pointer" data-a="plc" data-p="${p.id}"><td>${p.n}${capIds(c).includes(p.id)?" 🎖️":""}${xi.has(p.id)?" <span class='g'>[XI]</span>":""} ${tagChip(roleTag(p,c))}${p.apt?" 🚫":""}${l?` <span class="y" style="font-size:10px">${l.dir==="in"?"(cedido aquí)":"(cedido)"}</span>`:""}</td><td>${p.p}</td><td class="c">${p.o}</td><td>${p.a}</td><td class="${t.yrs<=1?"k":""}">${l?l.left+"c":t.yrs+"a"}</td><td>${(wageOf(p)*1000).toFixed(1)}k</td></tr>`;}).join("")}</table></div>`;
 }
 function plCard(){
   const c=me(),p=c.ros.find(x=>x.id===PLT.p);if(!p){$("mod").classList.add("hide");return;}
@@ -2939,7 +2958,8 @@ function incidentTick(c){if(S.day<-10||Math.random()>.07)return;
  const cand=c.ros.filter(p=>!p.loan&&!p.apt);if(!cand.length)return;
  const p=cand.sort(()=>Math.random()-.5).sort((a,b)=>morOf(a)-morOf(b)).slice(0,5)[rnd(0,4)]||cand[0],[d,sv]=pick(INC);p.flag={d:S.day,sv};
  log(`⚠️ ${p.n} ${d}.`);
- inbPush({ic:"⚠️",from:"Capitán / vestuario",sub:`${p.n} ${d}`,pv:"Decide cómo actuar",body:`${p.n} (${p.p} ${p.o}) ${d}. El vestuario espera tu reacción. Ignorarlo puede hundir la disciplina.`,
+ const cpt=capIds(c).map(i=>c.ros.find(x=>x.id===i)).find(x=>x&&x!==p);
+ inbPush({ic:"⚠️",from:"Capitán / vestuario",cp:cpt?cpt.id:null,sub:`${p.n} ${d}`,pv:"Decide cómo actuar",body:`${cpt?"El capitán "+cpt.n+" te avisa: ":""}${p.n} (${p.p} ${p.o}) ${d}. El vestuario espera tu reacción. Ignorarlo puede hundir la disciplina.`,
   ac:`<button type="button" data-a="inc" data-p="${p.id}" data-o="talk">🗣 Charla</button><button type="button" data-a="inc" data-p="${p.id}" data-o="fine">💶 Multa</button><button type="button" data-a="inc" data-p="${p.id}" data-o="apt">🚫 Apartar 2 partidos</button><button type="button" data-a="inc" data-p="${p.id}" data-o="ign">Ignorar</button>`});}
 const justif=p=>!!(p.flag&&S.day-p.flag.d<=21);
 function sanction(p,kind,why){const c=me(),t=ct(p),j=justif(p);let m=0,msg="";
@@ -3160,7 +3180,7 @@ function inbView(v,c){
    <div style="font-size:18px;font-weight:900;margin:6px 0">${t?"¡Hoy hay partido!":nm===null?"Sin más partidos":"Próximo partido: "+fmtD(dayT(nm))}</div>
    ${n&&S.md<=NR()?`<div style="font-size:13px">Liga J${S.md}: ${n.home?"🏠 vs":"✈️ en"} <b>${n.o.n}</b></div>`:""}
    <div class="m" style="font-size:12px;margin-top:6px">Usa los botones de arriba para jugar o avanzar de día.</div></div>`;
-  const row=x=>`<div class="mail ${x.u?"u":""}" data-a="mail" data-id="${x.id}"><div class="ic" style="${stAv(x.from,1)?"overflow:hidden;padding:0":""}">${stAv(x.from,36)||x.ic}</div><div style="flex:1;min-width:0"><div class="from">${x.from}${x.u?' <span class="k">● urgente</span>':""}</div><div class="sub">${x.sub}</div>${OPEN===x.id?`<div class="bd">${x.body}</div>${x.ac?`<div class="ac">${x.ac}</div>`:""}`:`<div class="pv">${x.pv}</div>`}</div></div>`;
+  const row=x=>`<div class="mail ${x.u?"u":""}" data-a="mail" data-id="${x.id}"><div class="ic" style="${stAv(x.from,1)||x.cp?"overflow:hidden;padding:0":""}">${stAv(x.from,36)||capAv(x,38)||x.ic}</div><div style="flex:1;min-width:0"><div class="from">${x.from}${x.u?' <span class="k">● urgente</span>':""}</div><div class="sub">${x.sub}</div>${OPEN===x.id?`<div class="bd">${x.body}</div>${x.ac?`<div class="ac">${x.ac}</div>`:""}`:`<div class="pv">${x.pv}</div>`}</div></div>`;
   const ur=ms.filter(x=>x.u),ot=ms.filter(x=>!x.u);
   v.innerHTML=prc+hero+`<div class="card" style="padding:4px 12px"><strong class="k" style="font-size:12px;display:block;margin:8px 0 0">📥 BUZÓN</strong>${ms.length?(()=>{const all=ur.concat(ot),top=all.slice(0,4),rest=all.slice(4),ex=INBALL||rest.some(x=>x.id===OPEN);return top.map(row).join("")+(rest.length?`<button type="button" data-a="inbm" style="width:100%;margin:8px 0">${ex?"▴ Ocultar":"▾ Ver "+rest.length+" mensaje"+(rest.length>1?"s":"")+" más"}</button>`+(ex?rest.map(row).join(""):""):"");})():'<div class="m" style="padding:14px 0;font-size:13px">No tienes mensajes. ✅</div>'}</div>
    <div class="card" style="padding:4px 12px"><strong class="y" style="font-size:12px;display:block;margin:8px 0 4px">📰 NOTICIAS</strong>${S.logs.slice(0,8).map(l=>`<div style="font-size:12px;padding:7px 0;border-bottom:1px solid #1e293b">${l}</div>`).join("")}</div>
@@ -4092,6 +4112,9 @@ const ACT={
  ngp:()=>{if(!NG||NG.done||NG.ph!=="player")return;NG.o.sal=ngProp();NG.cnt=null;ngSend();},
  ngk:()=>{if(!NG||NG.kind!=="loanout"||NG.done)return;NG.k=pick(S.clubs.filter(x=>x.i!==S.me&&x.div!==3&&!x.par&&tdist(x)<=1));NG.ten=Math.max(0,NG.ten-10);ngLog(`${NG.k.n} se interesa por ${NG.p.n}.`);ngDraw();},
  ngx:()=>{NG=null;$("mod").classList.add("hide");render();},
+ capo:()=>{CAPOPEN=!CAPOPEN;render();},
+ capa:d=>{const c=me(),ids=capIds(c);if(ids.length>=4){toast("Máximo 4 capitanes: quita uno antes");return;}ids.push(d.p);c.caps=ids;if(ids.length>=4)CAPOPEN=false;save();render();},
+ capx:d=>{const c=me(),ids=capIds(c);if(ids.length<=3){toast("Mínimo 3 capitanes: añade otro antes de quitar este");return;}c.caps=ids.filter(i=>i!==d.p);save();render();},
  plc:d=>{if(M)return;PLT={p:d.p,tab:"dep"};plCard();},
  plt:d=>{PLT.tab=d.tab;plCard();},
  rcl:d=>{const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||!p.loan||p.loan.dir!=="out")return;if(!winOpen())return toast("El mercado está cerrado");const pen=p.loan.pen;if(c.cash<pen)return toast("Falta presupuesto");c.cash=+(c.cash-pen).toFixed(2);delete p.loan;log(`↩️ Recuperas a ${p.n} pagando €${pen}M de penalización.`);toast("Jugador recuperado");save();render();plCard();},
