@@ -300,7 +300,8 @@ const ROLEDEF={
  MLA:[{m:[1,1.25,.9],k:["pas","con","int"]},{m:[1.25,1,1],k:["vel","res","reg"]}],
  EXT:[{m:[1.1,.9,.7],k:["vel","reg","agi"]},{m:[1.15,1.1,.6],k:["tir","pas","reg"]},{m:[1.25,.9,.4],k:["reg","agi","men"]}],
  DC:[{m:[1.25,.6,.3],k:["tir","fue","vel"]},{m:[.95,1.4,.4],k:["pas","con","reg"]},{m:[1.15,.9,.35],k:["reg","agi","men"]},{m:[1,1.2,.5],k:["vel","pas","reg"]}]};
-const roleApt=(p,q,i)=>{const a=p.ad,d=ROLEDEF[q]&&ROLEDEF[q][i];if(!a||!d)return 70;return d.k.reduce((t,k)=>t+(a[k]||60),0)/d.k.length;};
+function yAd(y){if(!y.ad0){const t={o:y.o,p:y.p};genAt(t);y.ad0=t.ad;}const a={...y.ad0};for(const g in YTG){const b=Math.round(((y.tb||{})[g])||0);if(b)YTG[g].forEach(k=>{a[k]=clamp(a[k]+b,15,97);});}return a;}
+const roleApt=(p,q,i)=>{const a=p.ad||(typeof S!=="undefined"&&S&&S.youths&&S.youths.includes(p)?yAd(p):null),d=ROLEDEF[q]&&ROLEDEF[q][i];if(!a||!d)return 70;return d.k.reduce((t,k)=>t+(a[k]||60),0)/d.k.length;};
 const roleOf=(p,q)=>{const R=POSROLES[q]||[""];let i=p.rls&&p.rls[q]!=null?p.rls[q]:-1;
   if(i<0||i>=R.length){let best=-1,bs=-1;for(let j=0;j<R.length;j++){const v=roleApt(p,q,j)+(hsh(String(p.id)+q+j)%100)/100;if(v>bs){bs=v;best=j;}}i=best;}
   const d=ROLEDEF[q]?ROLEDEF[q][i]:null;return{i,n:R[i],apt:Math.round(roleApt(p,q,i)),m:d?d.m:[1,1,1]};};
@@ -1930,7 +1931,7 @@ function endSeason(){
   while(c.ros.length<MINS){const q=genP(pick(["DEF","MED","MED","DEL"]),70,76,19,26);c.ros.push(q);notes.push(`✍️ La plantilla quedó corta: se incorpora a ${q.n} (${q.p} ${q.o}) como agente libre.`);}
   /* cantera */
   const out=[];
-  S.youths.forEach(y=>{const o0=y.o;y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0)+(y.tp&&y.tps===S.sea?1:0));if(y.o>o0)lvY.push({n:y.n,p:y.p,a:y.a,o0,o:y.o,pot:y.pot,tp:y.tp&&y.tps===S.sea,tb:y.tb});if(y.a>JMAX){out.push(y);}});
+  S.youths.forEach(y=>{const o0=y.o;y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0)+(y.tp&&y.tps===S.sea?1:0));if(y.ad0&&y.o>o0){const dd=y.o-o0;AK.forEach(k=>{y.ad0[k]=clamp(y.ad0[k]+dd,15,97);});}if(y.o>o0)lvY.push({n:y.n,p:y.p,a:y.a,o0,o:y.o,pot:y.pot,tp:y.tp&&y.tps===S.sea,tb:y.tb});if(y.a>JMAX){out.push(y);}});
   lvNotice(lvY,lvF);
   S.youths=S.youths.filter(y=>y.a<=JMAX);
   if(out.length){const fl0=filsOf().sort((a,b)=>(b.div>0)-(a.div>0))[0],mv=[],gone=[];
@@ -3770,7 +3771,7 @@ const FBN="Entrenador Fútbol Base";
 const regOf=k=>REG[k]?k:(Object.keys(REGC).find(r=>REGC[r].includes(k))||"EU");
 const acName=k=>REG[k]?REG[k].n+" (región)":fl(k)+" "+(CNM[k]||k);
 const JMAX=18,minAge=d=>tier(d)===4?15:16,yMin=()=>minAge(me().div),yOk=y=>y.a>=yMin();
-function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fp=finePos(y);p.sd=sideOf(y);if(y.rls)p.rls={...y.rls};if(y.sf)p.sf=y.sf;if(y.vf){p.vf={...y.vf};}if(y.vt)p.vt=y.vt;if(y.tb){for(const g in YTG){const b=Math.round(y.tb[g]||0);if(b)YTG[g].forEach(k=>{p.ad[k]=clamp(p.ad[k]+b,15,97);});}p.at=derive(p.ad);}p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
+function y2p(y,t){const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);if(y.ad0){p.ad={...y.ad0};p.at=derive(p.ad);}p.fp=finePos(y);p.sd=sideOf(y);if(y.rls)p.rls={...y.rls};if(y.sf)p.sf=y.sf;if(y.vf){p.vf={...y.vf};}if(y.vt)p.vt=y.vt;if(y.tb){for(const g in YTG){const b=Math.round(y.tb[g]||0);if(b)YTG[g].forEach(k=>{p.ad[k]=clamp(p.ad[k]+b,15,97);});}p.at=derive(p.ad);}p.fm=0;p.val=calcVal(p);p.mor=72;p.fo=1;if(t)p.ct=t;return p;}
 const YTG={tec:["con","tir","pas","reg"],fis:["vel","fue","agi","res"],men:["men","ant","int"],por:["blo","dsp","des"]};
 const YTN={tec:"⚽ Técnica",fis:"🏃 Físico",men:"🧠 Mental",por:"🧤 Portería"};
 const VD={"CEN-LAT":1.2,"CEN-MCD":1.4,"LAT-MCD":1.8,"LAT-MC":2.1,"LAT-EXT":1.6,"CEN-MC":2.3,"LAT-MP":2.4,"CEN-MP":3,"CEN-EXT":3.5,"LAT-DC":3.5,"CEN-DC":4.2,"MCD-MC":1.2,"MCD-MP":2,"MCD-EXT":2.9,"MCD-DC":3.6,"MC-MP":1.1,"MC-EXT":1.8,"MC-DC":2.3,"MP-EXT":1.3,"MP-DC":1.5,"EXT-DC":1.9};
