@@ -79,6 +79,7 @@ ul{padding-left:18px;margin:6px 0 0}
     <button type="button" data-t="aut">⚙️ Plan individual</button>
     <button type="button" data-t="fil">🧒 Filial</button>
     <button type="button" data-t="sco">🔭 Ojeo</button>
+    <button type="button" data-t="crt">📁 Cartera</button>
     <div class="dh">MERCADO Y CLUB</div>
     <button type="button" data-t="mkt">🔄 Mercado</button>
     <button type="button" data-t="biz">💼 Club</button>
@@ -2400,7 +2401,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
   if(TAB==="inb")inbView(v,c);else if(TAB==="nta")ntView(v);else if(TAB==="plt")plView(v,c);else if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);else if(TAB==="stf")stfView(v,c);else if(TAB==="fil")filView(v,c);else if(TAB==="sta")staView(v,c);
-  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
+  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
   calAckShow();troShow();
   {const n=inboxMsgs().filter(m=>m.u).length,bb=$("bbadge");if(bb){bb.textContent=n;bb.classList.toggle("hide",!n);}}
   {const t=S.over?null:todayMatch(),nf=!S.over&&S.nt&&S.ntF&&!S.ntF.done,b=$("bplay");if(b){b.style.display=t||nf?"":"none";b.textContent=nf?"🌍 JUGAR amistoso de selección":t?(t.t==="fr"?"🤝 JUGAR amistoso":t.t==="tn"?"🏆 JUGAR torneo":"⚽ JUGAR"):"⚽ JUGAR";}const d=$("bday"),k=$("bskip");if(d)d.style.display=t||nf||S.over?"none":"";if(k)k.style.display=t||nf||S.over?"none":"";}
@@ -3902,6 +3903,8 @@ function olCard(){
    ${fr.length?`<div style="font-size:12px;margin:4px 0">Ojeador: <select id="olsc" style="background:#090d16;color:#00f3ff;padding:4px">${fr.map(q=>`<option value="${q.id}" ${sel&&sel.id===q.id?"selected":""}>${q.n} ${"★".repeat(q.lv)}</option>`).join("")}</select></div>
     <div class="m" style="font-size:11px">Cuantos más jugadores, más tarda: <b>${t} jornadas</b> para ${L.length} (los ojeadores de más nivel son más rápidos) · Coste €${(L.length*.2).toFixed(1)}M</div>`:'<div class="y" style="font-size:12px">No hay ningún ojeador libre ahora mismo.</div>'}
    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" data-a="olgo" ${fr.length&&me().cash>=L.length*.2?"":"disabled"}>Enviar ojeador</button><button type="button" data-a="olclr">Vaciar</button></div></div>`;}
+function olMini(){if(typeof S==="undefined"||!S||!S.scouts)return"";const n=olList().length;
+  return n?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0a1226;border:1px solid #34d399;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:12px"><span>🔭 Lista de ojeo: <b>${n}/${OLMAX}</b></span><button type="button" class="p" data-a="go" data-t="crt" style="padding:4px 10px">Ver en Cartera</button></div>`:"";}
 function searchF(){
   const q=SRCH.trim().toLowerCase(),act=q.length>=2||SF.nat||SF.pos||SF.med||SF.age;if(!act)return null;
   const out=[],seen=new Set(),ok=(p,k)=>{
@@ -3933,11 +3936,22 @@ function trfView(v,c){
   v.innerHTML=`<div class="card">${mktTabs()}<div style="font-size:12px;margin:4px 0">${winTxt()}</div><div class="m" style="font-size:11px;margin-bottom:6px">${w==="tl"?"Jugadores que otros clubes quieren traspasar.":"Jugadores que otros clubes ceden."} Sus condiciones de contrato son públicas; su MED sigue oculta hasta que lo observes (🔭). La cesión solo se puede pedir con la MED conocida.</div>
    ${L.length?`<table><tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th></tr>${L.map(row).join("")}</table>`:'<div class="m">Ahora mismo no hay jugadores en esta lista.</div>'}${mineList(w)}</div>`;
 }
-const mktTabs=()=>`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="${MKTT==="t"?"p":""}" data-a="mkt2" data-w="t">📋 Transferibles (${trfList("tl").length})</button><button type="button" class="${MKTT==="c"?"p":""}" data-a="mkt2" data-w="c">🔁 Cedibles (${trfList("cl").length})</button><button type="button" class="${MKTT==="m"?"p":""}" data-a="mkt2" data-w="m">🆓 Libres</button><button type="button" class="${MKTT==="w"?"p":""}" data-a="mkt2" data-w="w">⭐ Cartera (${(S.cart||[]).length})</button><button type="button" class="${MKTT==="e"?"p":""}" data-a="mkt2" data-w="e">🧳 Entrenadores (${(S.offers||[]).length})</button></div>${olCard()}`;
-function cartView(v,c){
-  const L=cartList(),full=c.ros.length>=MAXS,head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";
-  v.innerHTML=`<div class="card">${mktTabs()}<strong class="y">⭐ Cartera (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0 8px">Jugadores por los que has declarado interés. Se quedan aquí hasta que los ficha otro club, los fichas tú o los quitas. Los informes de ojeadores que no pasan a la cartera caducan a los ${SPOOL_DAYS} días.</div>
-   ${L.length?`<table>${head}${L.map(x=>prow(x.p,x.k,c,full)).join("")}</table>`:'<div class="m" style="font-size:12px">Aún no hay nadie. Pulsa ⭐ en cualquier lista del mercado o en un informe de ojeador.</div>'}</div>`;
+const mktTabs=()=>`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="${MKTT==="t"?"p":""}" data-a="mkt2" data-w="t">📋 Transferibles (${trfList("tl").length})</button><button type="button" class="${MKTT==="c"?"p":""}" data-a="mkt2" data-w="c">🔁 Cedibles (${trfList("cl").length})</button><button type="button" class="${MKTT==="m"?"p":""}" data-a="mkt2" data-w="m">🆓 Libres</button><button type="button" data-a="go" data-t="crt">📁 Cartera (${(S.cart||[]).length})</button><button type="button" class="${MKTT==="e"?"p":""}" data-a="mkt2" data-w="e">🧳 Entrenadores (${(S.offers||[]).length})</button></div>${olMini()}`;
+function crow(p,k,c,full){
+  const kn=knw(p),t=k&&kn>=1?ct(p):null,busy=S.scouts.find(q=>q.task&&q.task.t==="obs"&&(q.task.pids||[q.task.pid]).includes(p.id));
+  let d="";
+  if(kn>=2&&p.at){const top=AK.map(a=>[a,p.ad[a]]).sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>`${AN[x[0]]} ${x[1]}`).join(" · "),lo=AK.map(a=>[a,p.ad[a]]).sort((x,y)=>x[1]-y[1])[0];
+    d=`TEC <b>${p.at.tec|0}</b> · TAC <b>${p.at.tac|0}</b> · FÍS <b>${p.at.fis|0}</b> · MEN <b>${p.at.men|0}</b><br>👍 ${top} · 👎 ${AN[lo[0]]} ${lo[1]}`;}
+  else if(busy)d=`🔭 ${busy.n} lo está observando · quedan ${busy.task.left} jornadas`;
+  else d=`Sin informe completo. Añádelo a la lista de ojeo (🔭).`;
+  if(t)d+=`<br>💶 ${(t.sal*1000).toFixed(1)} k€/sem · 📅 ${t.yrs} temp. · 🔒 cláusula €${t.clause}M`;
+  return prow(p,k,c,full)+`<tr><td colspan="6" class="m" style="font-size:10px;border-bottom:1px solid #1e293b;padding-bottom:6px">${d}</td></tr>`;}
+function crtView(v,c){
+  const L=cartList(),full=c.ros.length>=MAXS,head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>",
+    act=S.scouts.filter(q=>q.task&&q.task.t==="obs");
+  v.innerHTML=`${olCard()}${act.length?`<div class="card"><strong class="g">🔭 Ojeadores en misión</strong>${act.map(q=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #1e293b"><b>${q.n}</b> ${"★".repeat(q.lv)} · ${(q.task.pids||[1]).length} jugador(es) · quedan <b>${q.task.left}</b> jornadas</div>`).join("")}</div>`:""}
+   <div class="card"><strong class="y">📁 Cartera (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0 8px">Aquí caen los jugadores que mandas a ojear y por los que declaras interés (⭐). Cuando el ojeador termina, ves todos sus datos. Se quedan hasta que los ficha otro club, los fichas tú o los quitas. Para buscar y añadir jugadores ve a 🔄 Mercado → 🆓 Libres.</div>
+   ${L.length?`<table>${head}${L.map(x=>crow(x.p,x.k,c,full)).join("")}</table>`:'<div class="m" style="font-size:12px">Aún no hay nadie. Busca jugadores en el Mercado, tócales el 🔭 y envía al ojeador, o pulsa ⭐.</div>'}</div>`;
 }
 function cofView(v,c){
   const can=S.md===1&&!S.over,body=S.offers&&S.offers.length?offCard(c)||`<div class="card"><strong class="g">🧳 Ofertas para entrenar</strong><div class="m" style="font-size:12px;margin-top:6px">${S.offers.length} club(es) se interesaron por ti, pero solo puedes aceptar antes de jugar la jornada 1.</div></div>`:"";
@@ -3946,7 +3960,6 @@ function cofView(v,c){
 function mktView(v,c){
   if(MKTT==="e")return cofView(v,c);
   if(MKTT==="t"||MKTT==="c")return trfView(v,c);
-  if(MKTT==="w")return cartView(v,c);
   const full=c.ros.length>=MAXS,sr0=searchF(),sr=sr0?sr0.slice(0,30):[],head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";
   const nr=NATREQ[c.n]?`<div class="y" style="font-size:11px">⚠️ ${c.n} solo admite jugadores de nacionalidad ${NATREQ[c.n]}.</div>`:"";
   v.innerHTML=`<div class="card">${mktTabs()}<strong class="c">🆓 Agentes libres y búsqueda (${c.ros.length}/${MAXS})</strong><div style="font-size:12px;margin:4px 0">${winTxt()}</div>${nr}
@@ -4290,7 +4303,7 @@ const ACT={
    const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${p.val}M.`);toast(`Fichado ${q.n}`);save();render();
  },
- mkt2:d=>{MKTT=["t","c","w","e"].includes(d.w)?d.w:"m";render();},
+ mkt2:d=>{if(d.w==="w"){TAB="crt";render();return;}MKTT=["t","c","e"].includes(d.w)?d.w:"m";render();},
  cart:d=>{if(cartHas(d.p)){cartDel(d.p);toast("Quitado de la cartera");}else{cartAdd(d.p);toast("⭐ Añadido a la cartera");}save();render();},
  tlt:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p||p.loan)return;const w=d.w==="cl"?"cl":"tl";p[w]=p[w]?0:1;if(!p[w])delete p[w];
    const msg=p[w]?`${p.n} ${w==="tl"?"puesto en transferibles":"puesto en cedibles"}`:`${p.n} retirado de la lista`;log((p[w]?"📋 ":"↩️ ")+msg+".");toast(msg);save();render();try{if(!$("mod").classList.contains("hide"))pcard(p);}catch(e){}},
@@ -4322,7 +4335,7 @@ const ACT={
  olgo:()=>{
    const g=document.getElementById("olsc"),L=olList(),c=me(),q=S.scouts.find(x=>g&&x.id===g.value&&!x.task)||S.scouts.find(x=>!x.task);
    if(!q)return toast("No hay ningún ojeador libre");if(!L.length)return;const cost=+(L.length*.2).toFixed(2);if(c.cash<cost)return toast("Falta presupuesto");
-   c.cash=+(c.cash-cost).toFixed(2);const n=olTime(q,L.length);q.task={t:"obs",pids:[...L],left:n,tot:n};S.ol=[];
+   c.cash=+(c.cash-cost).toFixed(2);const n=olTime(q,L.length);L.forEach(id=>cartAdd(id));q.task={t:"obs",pids:[...L],left:n,tot:n};S.ol=[];
    log(`🔭 ${q.n} irá a observar a ${L.length} jugador(es) (${n} jornadas).`);toast("🔭 Observación en marcha");save();render();
  },
  sfclr:()=>{SRCH="";SF={nat:"",pos:"",med:"",age:""};render();},
