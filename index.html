@@ -79,6 +79,7 @@ ul{padding-left:18px;margin:6px 0 0}
     <button type="button" data-t="aut">⚙️ Plan individual</button>
     <button type="button" data-t="fil">🧒 Filial</button>
     <button type="button" data-t="sco">🔭 Ojeo</button>
+    <button type="button" data-t="bus">🔎 Buscador</button>
     <button type="button" data-t="crt">📁 Cartera</button>
     <div class="dh">MERCADO Y CLUB</div>
     <button type="button" data-t="mkt">🔄 Mercado</button>
@@ -2401,7 +2402,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
   if(TAB==="inb")inbView(v,c);else if(TAB==="nta")ntView(v);else if(TAB==="plt")plView(v,c);else if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);else if(TAB==="stf")stfView(v,c);else if(TAB==="fil")filView(v,c);else if(TAB==="sta")staView(v,c);
-  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
+  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="bus")srcView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
   calAckShow();troShow();
   {const n=inboxMsgs().filter(m=>m.u).length,bb=$("bbadge");if(bb){bb.textContent=n;bb.classList.toggle("hide",!n);}}
   {const t=S.over?null:todayMatch(),nf=!S.over&&S.nt&&S.ntF&&!S.ntF.done,b=$("bplay");if(b){b.style.display=t||nf?"":"none";b.textContent=nf?"🌍 JUGAR amistoso de selección":t?(t.t==="fr"?"🤝 JUGAR amistoso":t.t==="tn"?"🏆 JUGAR torneo":"⚽ JUGAR"):"⚽ JUGAR";}const d=$("bday"),k=$("bskip");if(d)d.style.display=t||nf||S.over?"none":"";if(k)k.style.display=t||nf||S.over?"none":"";}
@@ -3936,7 +3937,7 @@ function trfView(v,c){
   v.innerHTML=`<div class="card">${mktTabs()}<div style="font-size:12px;margin:4px 0">${winTxt()}</div><div class="m" style="font-size:11px;margin-bottom:6px">${w==="tl"?"Jugadores que otros clubes quieren traspasar.":"Jugadores que otros clubes ceden."} Sus condiciones de contrato son públicas; su MED sigue oculta hasta que lo observes (🔭). La cesión solo se puede pedir con la MED conocida.</div>
    ${L.length?`<table><tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th></tr>${L.map(row).join("")}</table>`:'<div class="m">Ahora mismo no hay jugadores en esta lista.</div>'}${mineList(w)}</div>`;
 }
-const mktTabs=()=>`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="${MKTT==="t"?"p":""}" data-a="mkt2" data-w="t">📋 Transferibles (${trfList("tl").length})</button><button type="button" class="${MKTT==="c"?"p":""}" data-a="mkt2" data-w="c">🔁 Cedibles (${trfList("cl").length})</button><button type="button" class="${MKTT==="m"?"p":""}" data-a="mkt2" data-w="m">🆓 Libres</button><button type="button" data-a="go" data-t="crt">📁 Cartera (${(S.cart||[]).length})</button><button type="button" class="${MKTT==="e"?"p":""}" data-a="mkt2" data-w="e">🧳 Entrenadores (${(S.offers||[]).length})</button></div>${olMini()}`;
+const mktTabs=()=>`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button type="button" class="${MKTT==="t"?"p":""}" data-a="mkt2" data-w="t">📋 Transferibles (${trfList("tl").length})</button><button type="button" class="${MKTT==="c"?"p":""}" data-a="mkt2" data-w="c">🔁 Cedibles (${trfList("cl").length})</button><button type="button" class="${MKTT==="m"?"p":""}" data-a="mkt2" data-w="m">🆓 Libres</button><button type="button" data-a="go" data-t="bus">🔎 Buscador</button><button type="button" data-a="go" data-t="crt">📁 Cartera (${(S.cart||[]).length})</button><button type="button" class="${MKTT==="e"?"p":""}" data-a="mkt2" data-w="e">🧳 Entrenadores (${(S.offers||[]).length})</button></div>${olMini()}`;
 function crow(p,k,c,full){
   const kn=knw(p),t=k&&kn>=1?ct(p):null,busy=S.scouts.find(q=>q.task&&q.task.t==="obs"&&(q.task.pids||[q.task.pid]).includes(p.id));
   let d="";
@@ -3950,7 +3951,7 @@ function crtView(v,c){
   const L=cartList(),full=c.ros.length>=MAXS,head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>",
     act=S.scouts.filter(q=>q.task&&q.task.t==="obs");
   v.innerHTML=`${olCard()}${act.length?`<div class="card"><strong class="g">🔭 Ojeadores en misión</strong>${act.map(q=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #1e293b"><b>${q.n}</b> ${"★".repeat(q.lv)} · ${(q.task.pids||[1]).length} jugador(es) · quedan <b>${q.task.left}</b> jornadas</div>`).join("")}</div>`:""}
-   <div class="card"><strong class="y">📁 Cartera (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0 8px">Aquí caen los jugadores que mandas a ojear y por los que declaras interés (⭐). Cuando el ojeador termina, ves todos sus datos. Se quedan hasta que los ficha otro club, los fichas tú o los quitas. Para buscar y añadir jugadores ve a 🔄 Mercado → 🆓 Libres.</div>
+   <div class="card"><strong class="y">📁 Cartera (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0 8px">Aquí caen los jugadores que mandas a ojear y por los que declaras interés (⭐). Cuando el ojeador termina, ves todos sus datos. Se quedan hasta que los ficha otro club, los fichas tú o los quitas. Para buscar y añadir jugadores ve a 🔎 Buscador.</div>
    ${L.length?`<table>${head}${L.map(x=>crow(x.p,x.k,c,full)).join("")}</table>`:'<div class="m" style="font-size:12px">Aún no hay nadie. Busca jugadores en el Mercado, tócales el 🔭 y envía al ojeador, o pulsa ⭐.</div>'}</div>`;
 }
 function cofView(v,c){
@@ -3960,16 +3961,22 @@ function cofView(v,c){
 function mktView(v,c){
   if(MKTT==="e")return cofView(v,c);
   if(MKTT==="t"||MKTT==="c")return trfView(v,c);
-  const full=c.ros.length>=MAXS,sr0=searchF(),sr=sr0?sr0.slice(0,30):[],head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";
+  const full=c.ros.length>=MAXS,head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";
   const nr=NATREQ[c.n]?`<div class="y" style="font-size:11px">⚠️ ${c.n} solo admite jugadores de nacionalidad ${NATREQ[c.n]}.</div>`:"";
-  v.innerHTML=`<div class="card">${mktTabs()}<strong class="c">🆓 Agentes libres y búsqueda (${c.ros.length}/${MAXS})</strong><div style="font-size:12px;margin:4px 0">${winTxt()}</div>${nr}
+  v.innerHTML=`<div class="card">${mktTabs()}<strong class="c">🆓 Agentes libres (${c.ros.length}/${MAXS})</strong><div style="font-size:12px;margin:4px 0">${winTxt()}</div>${nr}
    <div style="font-size:11px" class="m">Los jugadores que no conoces muestran "?" en MED y no se pueden fichar hasta observarlos (🔭 los añade a la lista de ojeo: hasta 10 por ojeador, €0.2M cada uno) o verlos jugar contra ti.</div>
-   <div style="display:flex;gap:6px;margin:8px 0"><input id="qn" readonly data-ask="text" data-t="Jugador o equipo" value="${SRCH.replace(/"/g,"")}" placeholder="Jugador o equipo" style="flex:1;background:#090d16;color:#00f3ff;padding:6px;border:1px solid #1e293b;border-radius:6px"><button type="button" class="p" data-a="srch">Buscar</button></div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:6px"><select id="sfn" style="background:#090d16;color:#00f3ff;padding:4px;max-width:46%"><option value="">País: todos</option>${natOpts()}</select><select id="sfp" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Posición</option>${["POR","DEF","MED","DEL"].map(x=>`<option ${SF.pos===x?"selected":""}>${x}</option>`).join("")}</select><select id="sfm" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">MED aprox.</option>${[["50-59","50-59"],["60-69","60-69"],["70-79","70-79"],["80-99","80+"]].map(([v,l])=>`<option value="${v}" ${SF.med===v?"selected":""}>${l}</option>`).join("")}</select><select id="sfa" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Edad</option>${[[19,"≤ 19"],[21,"≤ 21"],[25,"≤ 25"],[30,"≤ 30"]].map(([v,l])=>`<option value="${v}" ${SF.age==v?"selected":""}>${l}</option>`).join("")}</select><button type="button" data-a="sfclr">Limpiar</button></div>
-   ${sr0?`<strong class="y" style="font-size:12px">Resultados (${sr0.length}${sr0.length>30?", se muestran 30 — afina los filtros":""})</strong>${sr.length?`<table>${head}${sr.map(x=>prow(x.p,x.k,c,full)).join("")}</table>`:'<div class="m" style="font-size:12px">Nadie cumple esos filtros.</div>'}`:'<div class="m" style="font-size:11px">Busca por nombre o equipo (p. ej. un club para ver su plantilla) y filtra por país, posición, MED aproximada o edad. Toca 🔭 para añadir jugadores a la lista de ojeo (hasta 10 por ojeador).</div>'}
    <div style="display:flex;justify-content:space-between;margin-top:8px"><strong class="y" style="font-size:12px">Agentes libres</strong><button type="button" data-a="rmk">🎲 Renovar (€2M)</button></div>
    <table>${head}${S.mktP.map(p=>prow(p,p.fi!==null&&p.fi!==undefined?S.clubs[p.fi]:null,c,full)).join("")}</table>
    ${S.spool.length?`<strong class="g" style="font-size:12px;display:block;margin-top:8px">🔭 Informes de ojeadores <span class="m" style="font-size:10px">(caducan a los ${SPOOL_DAYS} días; ⭐ los guarda en Cartera)</span></strong><table>${head}${S.spool.map(p=>prow(p,null,c,full)).join("")}</table>`:""}
+</div>`;
+}
+function srcView(v,c){
+  const full=c.ros.length>=MAXS,sr0=searchF(),sr=sr0?sr0.slice(0,30):[],head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>";
+  v.innerHTML=`${olMini()}<div class="card"><strong class="c">🔎 Buscador de jugadores</strong><div style="font-size:12px;margin:4px 0">${winTxt()}</div>
+   <div style="font-size:11px" class="m">Busca en toda la liga y en el mercado. Los que no conoces muestran "?" en MED: toca 🔭 para añadirlos a la lista de ojeo (hasta 10 por ojeador) y se guardan en 📁 Cartera.</div>
+   <div style="display:flex;gap:6px;margin:8px 0"><input id="qn" readonly data-ask="text" data-t="Jugador o equipo" value="${SRCH.replace(/"/g,"")}" placeholder="Jugador o equipo" style="flex:1;background:#090d16;color:#00f3ff;padding:6px;border:1px solid #1e293b;border-radius:6px"><button type="button" class="p" data-a="srch">Buscar</button></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:6px"><select id="sfn" style="background:#090d16;color:#00f3ff;padding:4px;max-width:46%"><option value="">País: todos</option>${natOpts()}</select><select id="sfp" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Posición</option>${["POR","DEF","MED","DEL"].map(x=>`<option ${SF.pos===x?"selected":""}>${x}</option>`).join("")}</select><select id="sfm" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">MED aprox.</option>${[["50-59","50-59"],["60-69","60-69"],["70-79","70-79"],["80-99","80+"]].map(([v,l])=>`<option value="${v}" ${SF.med===v?"selected":""}>${l}</option>`).join("")}</select><select id="sfa" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Edad</option>${[[19,"≤ 19"],[21,"≤ 21"],[25,"≤ 25"],[30,"≤ 30"]].map(([v,l])=>`<option value="${v}" ${SF.age==v?"selected":""}>${l}</option>`).join("")}</select><button type="button" data-a="sfclr">Limpiar</button></div>
+   ${sr0?`<strong class="y" style="font-size:12px">Resultados (${sr0.length}${sr0.length>30?", se muestran 30 — afina los filtros":""})</strong>${sr.length?`<table>${head}${sr.map(x=>prow(x.p,x.k,c,full)).join("")}</table>`:'<div class="m" style="font-size:12px">Nadie cumple esos filtros.</div>'}`:'<div class="m" style="font-size:11px">Busca por nombre o equipo (p. ej. un club para ver su plantilla) y filtra por país, posición, MED aproximada o edad. Toca 🔭 para añadir jugadores a la lista de ojeo (hasta 10 por ojeador).</div>'}
 </div>`;
 }
 function scoutView(v,c){
