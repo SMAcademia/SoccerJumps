@@ -975,12 +975,14 @@ function step(m){
       if(!m.x&&!m.pre)t.c.cr=(t.c.cr||0)+1;s.out=true;t.cd.push([p.id,"r"]);t.mo[p.id]=m.min;if(t.isMe&&!m.pre){const a0=pickW(RJ);ban(m,p,a0[1],a0[0],1);}ev.push({t:"r",min:m.min,sd,tx:`🟥 ¡Roja directa a ${p.n} (${t.c.s})!`});
     }
     /* lesiones (solo del club del usuario) */
-    if(t.isMe&&Math.random()<.0006*(1-.08*(S.obras.Cesped-1))*(1-.0015*S.tr.fis)*(1-.2*ef("Médico"))*(1-.06*(S.obras.Gimnasio||0))){
+    if(t.isMe&&m.live&&!m.injq){const hs=t.slots.find(z=>z.hurtOn&&!z.out),hp=hs&&t.c.ros.find(x=>x.id===hs.pid);if(hp&&Math.random()<.03){hp.inj+=rnd(2,4);delete hs.hurtOn;m.injq={sd,pid:hp.id,min:m.min,ag:1};ev.push({t:"i",min:m.min,sd,tx:`🚑 ${hp.n} se resiente de la lesión: ahora son ${hp.inj} jornadas.`});}}
+    if(t.isMe&&!m.injq&&Math.random()<.0006*(1-.08*(S.obras.Cesped-1))*(1-.0015*S.tr.fis)*(1-.2*ef("Médico"))*(1-.06*(S.obras.Gimnasio||0))){
       const cand=t.slots.filter(s=>!s.out),s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
       p.inj=Math.max(1,Math.round(rnd(1,5)*inj7()));
       ev.push({t:"i",min:m.min,sd,tx:`🚑 Lesión de ${p.n}: baja ${p.inj} jornada(s).`});
-      const sub=bestSub(t,s);
-      if(sub&&subsLeft(m,t)>0){doSub(m,sd,s,sub);ev.push({t:"x",min:m.min,sd,tx:`🔁 Entra ${sub.n} por la lesión.`});}else{s.out=true;ev.push({t:"x",min:m.min,sd,tx:"⚠ Sin cambios: juegas con uno menos."});}
+      if(m.live&&!m.injq&&!(m.skip&&p.inj<=1)){m.injq={sd,pid:p.id,min:m.min};ev.push({t:"x",min:m.min,sd,tx:`⏸ Juego detenido: ${p.n} no puede continuar con normalidad.`});}
+      else{const sub=bestSub(t,s);
+      if(sub&&subsLeft(m,t)>0){doSub(m,sd,s,sub);ev.push({t:"x",min:m.min,sd,tx:`🔁 Entra ${sub.n} por la lesión.`});}else{s.out=true;ev.push({t:"x",min:m.min,sd,tx:"⚠ Sin cambios: juegas con uno menos."});}}
     }
   }
   if(m.min===45&&!m.half){m.half=true;ev.push({t:"h",min:45,sd:"h",tx:`⏸ Descanso: ${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s}`});}
@@ -1471,6 +1473,21 @@ function stfView(v,c){
    <div class="card"><strong class="y">📨 Mensajes del cuerpo técnico</strong>${msgs.length?msgs.map(m=>`<div style="padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px;display:flex;gap:8px;align-items:flex-start">${stAv(m.r,34)||m.ic}<div><b>${m.ic} ${m.r}</b> · <span class="m">${m.sub}</span><div style="margin-top:2px">${m.t}</div></div></div>`).join(""):'<div class="m" style="font-size:12px;margin-top:6px">Aún no hay mensajes. Llegarán con lesiones, fatiga, informes de rival y promesas.</div>'}</div></div></div>`;
 }
 
+/* Valor añadido por el debut de un canterano o de un fichaje reciente (más si rinde) */
+function debutTick(m){
+  const sd=m.h.isMe?"h":"a",F=matchStats(m),rows=F.t[sd].rows,c=me();
+  rows.forEach(r=>{const p=r.p;if(!p||!p.dbt||r.mn<10)return;
+    const can=p.dbt==="c",q=clamp((r.r-6)/2,0,1.2),tag=r.r>=7.5?"brillante":r.r>=6.5?"sólido":"discreto";
+    delete p.dbt;p.dbd=1;
+    S.conf=clamp(S.conf+(can?1.2:.6)+(can?2:1.2)*q,0,100);
+    S.hype=clamp(S.hype+(can?.02:.01)+(can?.04:.02)*q,0,1);
+    try{ambAdd((can?2:1)+(can?4:2)*q);}catch(e){}
+    const mo=Math.round((can?1.5:.5)+(can?2.5:1.2)*q);c.ros.forEach(z=>{if(z!==p&&!z.loan)z.mor=Math.round(clamp(morOf(z)+mo,5,100));});
+    p.mor=Math.round(clamp(morOf(p)+(can?5:3)+4*q,5,100));
+    const mer=+((can?.12:.06)*KR*(1+2.2*q)).toFixed(2);c.cash=+(c.cash+mer).toFixed(2);
+    log(`${can?"🌱":"✨"} ${can?"Debut del canterano":"Debut del fichaje"} ${p.n}: actuación ${tag} (${r.r}). Directiva, vestuario y afición lo celebran · camisetas vendidas +€${mer}M.`);
+    inbPush({ic:can?"🌱":"✨",from:"Directiva",sub:`${can?"Debut de":"Debut de"} ${p.n}: ${tag}`,pv:`Nota ${r.r} · merchandising +€${mer}M`,u:true,body:`${p.n} ${can?"(formado en casa) ":""}debutó con ${r.mn}' y una nota de ${r.r}. La directiva valora ${can?"la apuesta por la cantera":"el acierto del fichaje"}, el vestuario lo celebra, la grada responde y el club ha vendido más camisetas con su nombre (+€${mer}M).`});});
+}
 function finishMatch(){
   if(M.pre)return finishPre();
   if(M.x)return finishExtra();
@@ -1478,7 +1495,7 @@ function finishMatch(){
   const rd=S.fix[S.md-1];
   applyResult(m.h.c.i,m.a.c.i,m.h.gl,m.a.gl);
   const mine=m.h.isMe?m.h:m.a;
-  m.me_played=mine.played;recStats(m,"lig");discLog(m);
+  m.me_played=mine.played;recStats(m,"lig");discLog(m);try{debutTick(m);}catch(e){}
   /* los que acabaron de titular o entraron */
   const my=m.h.isMe?[m.h.gl,m.a.gl]:[m.a.gl,m.h.gl],opp=m.h.isMe?m.a.c.n:m.h.c.n;
   log(`${my[0]>my[1]?"✅ Victoria":my[0]<my[1]?"❌ Derrota":"➖ Empate"} ${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s} (J${S.md}).`);
@@ -1738,7 +1755,7 @@ function finishExtra(){
   if(pen&&!x.pk)return startPK();
   ev.open=false;
   const w=x.ko?(pen?x.pk.w:koWinner(pr[0],pr[1],hg,ag)):null;
-  recordRes(ev,pr,hg,ag,pen?x.pk.txt:false,w);formUpd(m);recStats(m,ev.k==="cup"?"cop":"eur");discLog(m);
+  recordRes(ev,pr,hg,ag,pen?x.pk.txt:false,w);formUpd(m);recStats(m,ev.k==="cup"?"cop":"eur");discLog(m);try{debutTick(m);}catch(e){}
   const mine=m.h.isMe?[hg,ag]:[ag,hg],opp=m.h.isMe?m.a.c.n:m.h.c.n;
   const won=x.ko?w===S.me:mine[0]>mine[1],draw=!x.ko&&mine[0]===mine[1];
   const pz=prizeX(ev,won,draw);if(pz){c_bonus(pz);}
@@ -2076,7 +2093,7 @@ function openSeasonModal(){
 
 /* ============ PARTIDO EN DIRECTO ============ */
 function openMatch(){
-  const h=M.h.c,a=M.a.c;
+  const h=M.h.c,a=M.a.c;M.live=true;
   $("mod").innerHTML=`<div class="mcard">${(M.x||M.pre)?`<div class="y" style="text-align:center;font-size:12px;margin-bottom:4px">${(M.x||M.pre).label}</div>`:""}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:center">
    <div style="flex:1">${crest(h,46)}<br><strong id="mh" class="c">${h.n}</strong><div>${kitSVG(matchKits(M).h,30)}</div><div class="m" style="font-size:10px">${M.h.isMe?"TÚ":"Local"}</div></div>
@@ -2098,6 +2115,7 @@ function runTimer(){clearInterval(TMR);TMR=setInterval(tick,TICK[SPD]);}
 function tick(){
   if(!M||M.paused)return;
   const ev=step(M);paintMatch(ev);
+  if(M.injq&&!M.done){if(M.skip){M.skip=false;SPD=1;runTimer();}M.paused=true;$("bpp").textContent="▶ Reanudar";try{injModal();}catch(e){}}
   if(M.done){clearInterval(TMR);$("bend").classList.remove("hide");$("bpp").disabled=true;$("bsp").disabled=true;$("bsb").disabled=true;MSV="res";setTimeout(()=>{if(M&&M.done&&!M.ss&&$("bend"))showMatchStats();},M.skip?0:1400);}
   else if(!M.skip&&ev.some(e=>e.t==="h")){M.paused=true;$("bpp").textContent="▶ Segunda parte";try{halfStart();}catch(e){}}
 }
@@ -2389,6 +2407,26 @@ function draw(){
   if(M.flash>0){M.flash--;g.fillStyle=`rgba(250,204,21,${M.flash/60})`;g.font="900 54px system-ui";g.textAlign="center";g.fillText("¡GOL!",W/2,H/2+18);}
   RAF=requestAnimationFrame(draw);
 }
+/* ---- Lesión en pleno partido: decisión del míster ---- */
+function injModal(){
+  if(!M||!M.injq)return;const q=M.injq,t=M[q.sd],p=t.c.ros.find(x=>x.id===q.pid),s=t.slots.find(z=>z.pid===q.pid),pn=$("msp");
+  if(!p||!s){M.injq=null;return;}
+  const mild=p.inj<=1&&!q.ag,left=subsLeft(M,t),xi=new Set(t.slots.map(z=>z.pid)),g=ROLES[s.r].g;
+  const bench=t.c.ros.filter(z=>!xi.has(z.id)&&!bad(z)&&!t.played.has(z.id)&&!(z.id in t.mo)).map(z=>({z,v:z.o*fitG(z,g,slotPos(s),s.x)})).sort((a,b)=>b.v-a.v).slice(0,6);
+  pn.dataset.k="i";pn.classList.remove("hide");
+  pn.innerHTML=`<div class="k" style="font-size:13px">🚑 ${p.n} lesionado (min ${q.min}')</div>
+  <div style="font-size:12px;margin:4px 0">${q.ag?"Se ha resentido de la lesión: ":mild?"Molestia leve, él dice que puede seguir: ":"Lesión seria, no puede continuar: "}baja estimada <b>${p.inj} jornada${p.inj>1?"s":""}</b>.</div>
+  ${mild?`<button type="button" data-a="injon" style="width:100%;margin:4px 0">💪 Que siga (rinde menos y puede agravarse)</button>`:""}
+  <div class="m" style="font-size:11px;margin:6px 0 2px">${left>0?`🔁 Cambio (te quedan ${left}):`:"No te quedan cambios: tendrás que seguir con uno menos."}</div>
+  ${left>0?bench.map(b=>`<button type="button" data-a="injsub" data-q="${b.z.id}" style="width:100%;margin:2px 0;text-align:left;font-size:12px">Entra ${b.z.n} · ${posCode(finePos(b.z),sideOf(b.z))} ${b.z.o}${b.z.inj>0?"":""}</button>`).join(""):""}
+  ${left>0&&!bench.length?'<div class="m" style="font-size:11px">No hay suplentes disponibles.</div>':""}
+  <button type="button" data-a="injout" style="width:100%;margin:6px 0 0;font-size:12px">⚠ Seguir con 10 (${p.n} sale sin sustituto)</button>`;
+}
+function injDone(txt){const q=M.injq;M.injq=null;if(txt)dirEv(txt);const pn=$("msp");pn.classList.add("hide");M.paused=false;$("bpp").textContent="⏸ Pausa";}
+function injSub(id){const q=M.injq;if(!q)return;const t=M[q.sd],s=t.slots.find(z=>z.pid===q.pid),n=t.c.ros.find(x=>x.id===id),o=t.c.ros.find(x=>x.id===q.pid);if(!s||!n||subsLeft(M,t)<=0)return;
+  doSub(M,q.sd,s,n);delete s.hurtOn;injDone(`🔁 ${n.n} sustituye al lesionado ${o.n}.`);}
+function injOut(){const q=M.injq;if(!q)return;const t=M[q.sd],s=t.slots.find(z=>z.pid===q.pid),o=t.c.ros.find(x=>x.id===q.pid);if(!s)return;s.out=true;t.mo[o.id]=M.min;injDone(`⚠ ${o.n} abandona el campo y juegas con uno menos.`);}
+function injOn(){const q=M.injq;if(!q)return;const t=M[q.sd],s=t.slots.find(z=>z.pid===q.pid),o=t.c.ros.find(x=>x.id===q.pid);if(!s)return;s.hurtOn=1;injDone(`💪 ${o.n} aprieta los dientes y sigue en el campo.`);}
 function subPanel(){
   const t=M.h.isMe?M.h:M.a,p=$("msp");
   if(!p.classList.contains("hide")&&p.dataset.k==="s"){p.classList.add("hide");return;}
@@ -3036,7 +3074,7 @@ function ngFinish(){
  }else if(NG.ph==="loan"){
   if(NG.kind==="loanin"){if(c.cash<o.fee){ngLog("Falta presupuesto para la tasa.");return ngDraw();}
    c.cash=+(c.cash-o.fee).toFixed(2);if(k){k.ros=k.ros.filter(x=>x.id!==p.id);fixAI(k);}
-   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;q.loan={dir:"in",from:k.i,left:o.yrs,pct:o.pct,pen:o.pen,opt:o.opt};c.ros.push(q);
+   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;q.loan={dir:"in",from:k.i,left:o.yrs,pct:o.pct,pen:o.pen,opt:o.opt};q.dbt="f";c.ros.push(q);
    S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    log(`🔁 Cesión: ${q.n} llega de ${k.n} por ${o.yrs} temporada(s); pagas el ${o.pct}% del salario.`);}
   else{p.loan={dir:"out",to:k.i,left:o.yrs,pct:o.pct,pen:o.pen,opt:o.opt};c.cash=+(c.cash+o.fee).toFixed(2);
@@ -3048,7 +3086,7 @@ function ngFinish(){
   else if(NG.kind==="youth"){
    if(c.ros.length>=MAXS){ngLog("Plantilla completa.");return ngDraw();}
    const y=p,q={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};q.at=genAt(q);q.fm=0;q.val=calcVal(q);q.ct=t;q.mor=74;q.fo=1;
-   c.ros.push(q);S.youths=S.youths.filter(x=>x.id!==y.id);S.ss.prom++;S.ss.nats.push(y.nat||"ESP");log(`🌱 ${q.n} (${q.a}) firma su primer contrato profesional.`);}
+   q.dbt="c";c.ros.push(q);S.youths=S.youths.filter(x=>x.id!==y.id);S.ss.prom++;S.ss.nats.push(y.nat||"ESP");log(`🌱 ${q.n} (${q.a}) firma su primer contrato profesional.`);}
   else{
    const fee=NG.kind==="clause"?ct(p).clause:(k?o.cash:p.val);
    if(c.cash<fee){NG.done="fail";ngLog("Falta presupuesto.");return ngDraw();}
@@ -3056,7 +3094,7 @@ function ngFinish(){
    if(k&&NG.kind==="sign"){t.rs=o.rs;t.rsTo=o.rs?k.n:"";}
    c.cash=+(c.cash-fee).toFixed(2);S.ss.spend+=fee;S.ss.signed.push({p:p.p,o:p.o,nat:p.nat});S.ss.nats.push(p.nat);
    if(k){k.ros=k.ros.filter(x=>x.id!==p.id);sw.forEach(q=>{c.ros=c.ros.filter(x=>x.id!==q.id);delete q.ct;k.ros.push(q);});fixAI(k);}
-   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=t;q.mor=72;c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
+   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=t;q.mor=72;q.dbt="f";c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    if(S.slots.some(x=>!c.ros.some(r=>r.id===x.pid)))S.slots=autoSlots(c,S.form,true);
    log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${fee}M${sw.length?` + ${sw.map(x=>x.n).join(", ")}`:""}.`);}
  }
@@ -4490,7 +4528,7 @@ const ACT={
    if(c.ros.length>=MAXS)return toast("Plantilla completa");if(c.cash<p.val)return toast("Falta presupuesto");
    c.cash=+(c.cash-p.val).toFixed(2);S.ss.spend+=p.val;S.ss.signed.push({p:p.p,o:p.o,nat:p.nat});S.ss.nats.push(p.nat);
    if(k){k.ros=k.ros.filter(x=>x.id!==p.id);fixAI(k);}
-   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
+   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;q.dbt="f";c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${p.val}M.`);toast(`Fichado ${q.n}`);save();render();
  },
  mkt2:d=>{if(d.w==="w"){TAB="crt";render();return;}MKTT=["t","c","e"].includes(d.w)?d.w:"m";render();},
@@ -4547,7 +4585,7 @@ const ACT={
  hsc:()=>{const c=me();if(S.scouts.length>=4||c.cash<6)return;c.cash=+(c.cash-6).toFixed(2);S.scouts.push({id:id(),n:nmFor(cNat(c)),lv:rnd(1,3),task:null});save();render();},
  acd:d=>{const c=me(),l=S.acads[d.r]||0,cost=(l+1)*3*KP;if(l>=3||c.cash<cost)return;c.cash=+(c.cash-cost).toFixed(2);S.acads[d.r]=l+1;log(`🏫 Academia de ${acName(d.r)} nivel ${l+1}.`);save();render();},
  fup:d=>{const c=me(),f=S.clubs[+d.f];if(!f||f.par!==S.me)return;const p=f.ros.find(x=>x.id===d.p);if(!p)return;if(c.ros.length>=MAXS)return toast("Plantilla completa");
-   f.ros=f.ros.filter(x=>x.id!==p.id);p.e=100;p.mor=72;p.fo=1;p.ct=p.ct||mkCt(p);c.ros.push(p);log(`🧒 ${p.n} (${p.a}) sube del filial al primer equipo.`);toast(`${p.n} sube al primer equipo`);save();render();},
+   f.ros=f.ros.filter(x=>x.id!==p.id);p.e=100;p.mor=72;p.fo=1;p.dbt="c";p.ct=p.ct||mkCt(p);c.ros.push(p);log(`🧒 ${p.n} (${p.a}) sube del filial al primer equipo.`);toast(`${p.n} sube al primer equipo`);save();render();},
  fdn:d=>{const c=me(),f=S.clubs[+d.f];if(!f||f.par!==S.me)return;const p=c.ros.find(x=>x.id===d.p);if(!p||p.loan)return;if(c.ros.length<=MINS)return toast("Plantilla mínima");
    if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1)return toast("Necesitas al menos un portero");
    c.ros=c.ros.filter(x=>x.id!==p.id);if(S.slots.some(s=>s.pid===p.id))S.slots=autoSlots(c,S.form,true);f.ros.push(p);log(`🧒 ${p.n} baja al filial.`);toast(`${p.n} baja al filial`);save();render();},
@@ -4596,7 +4634,7 @@ const ACT={
    const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y)return;if(!yOk(y))return toast(`Debe tener ${yMin()} años`);
    if(c.ros.length>=MAXS)return toast("Plantilla completa");
    const p={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};p.at=genAt(p);p.fm=0;p.val=calcVal(p);p.ct=mkCt(p);p.mor=72;p.fo=1;
-   c.ros.push(p);S.youths=S.youths.filter(x=>x.id!==y.id);S.ss.prom++;S.ss.nats.push(y.nat||"ESP");log(`🌱 ${p.n} (${p.a}) asciende al primer equipo.`);save();render();
+   p.dbt="c";c.ros.push(p);S.youths=S.youths.filter(x=>x.id!==y.id);S.ss.prom++;S.ss.nats.push(y.nat||"ESP");log(`🌱 ${p.n} (${p.a}) asciende al primer equipo.`);save();render();
  },
  bld:d=>{
    const c=me(),lv=S.obras[d.k],cost=obCost(d.k,lv);if(S.obraAct)return toast("Ya hay una obra en curso");if(c.cash<cost)return toast("Falta presupuesto");
@@ -4605,7 +4643,8 @@ const ACT={
  saveb:()=>{save();toast("Partida guardada");},
  new:async()=>{save();await svIdle();location.reload();},
  close:()=>{if(S.ntT&&!S.ntT.done&&!S.over){S.fin=0;save();ntModal();return;}$("mod").classList.add("hide");S.fin=0;save();TAB=S.over?"lig":"inb";render();},
- mp:()=>{if(!M||M.done)return;if(M.paused){M.paused=false;$("bpp").textContent="⏸ Pausa";$("msp").classList.add("hide");}else{M.paused=true;$("bpp").textContent="▶ Reanudar";}},
+injsub:d=>injSub(d.q),injout:()=>injOut(),injon:()=>injOn(),
+mp:()=>{if(!M||M.done)return;if(M.injq)return injModal();if(M.paused){M.paused=false;$("bpp").textContent="⏸ Pausa";$("msp").classList.add("hide");}else{M.paused=true;$("bpp").textContent="▶ Reanudar";}},
  ms:()=>{SPD=SPD%3+1;$("bsp").textContent=["","⏩ x1","⏩ x3","⏩ x8"][SPD];runTimer();},
  mk:()=>{if(!M)return;M.skip=true;M.paused=false;SPD=3;runTimer();$("bpp").textContent="⏸ Pausa";},
  msub:subPanel,
