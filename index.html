@@ -1942,6 +1942,15 @@ function enMoves(T,blk,notes){
   });
   return all;
 }
+/* Reglamento: dos equipos del mismo club no pueden jugar en la misma categoría, y cada filial debe estar al menos una categoría por debajo del anterior (primer equipo > B > C) */
+function fixFils(CL,notes){
+  const by={};CL.forEach(k=>{if(k.par!=null&&k.div>0&&CL[k.par])(by[k.par]=by[k.par]||[]).push(k);});
+  Object.keys(by).forEach(pi=>{const par=CL[pi],fl=by[pi].sort((a,b)=>tier(a.div)-tier(b.div)||(b.pts-a.pts)||a.n.localeCompare(b.n));
+    fl.forEach((k,i)=>{const up=i===0?par:fl[i-1];let g=0;
+      while(tier(k.div)<=tier(up.div)&&g++<4){const Ti=tier(k.div)+1;if(Ti>4)break;
+        const q=CL.filter(z=>z.div>0&&tier(z.div)===Ti&&z.par==null&&z.i!==k.i).sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc)))[0];if(!q)break;
+        const t0=q.div;q.div=k.div;k.div=t0;if(notes)notes.push(`⚖️ Reglamento: ${k.n} no puede jugar en la misma categoría que ${up.n}; baja una categoría y ${q.n} ocupa su plaza.`);}});});
+}
 function endSeason(){
   agenda(true);
   try{ntPrepare();}catch(e){S.ntT=null;}
@@ -1994,8 +2003,7 @@ function endSeason(){
   if(mv==="down"){notes.push(`🔽 Tu club desciende a ${dvf(to)}.`);log(`🔽 Descenso a ${dvf(to)}.`);}
   if(!fired&&S.conf<12&&!objOk){fired=true;mv="out";S.fwhy="board";}
   mvl.forEach(([x,t])=>{x.pres=+clamp(x.pres+(tier(t)<tier(x.div)?.03:-.03),.25,1.8).toFixed(2);x.div=t;});
-  S.clubs.forEach(k=>{if(k.par==null||!k.div)return;const p=S.clubs[k.par];
-    while(tier(k.div)<=tier(p.div)){const Ti=tier(k.div)+1;if(Ti>4)break;const q=S.clubs.filter(z=>z.div>0&&tier(z.div)===Ti&&z.par==null).sort((a,b)=>(b.pts-a.pts)||((b.gf-b.gc)-(a.gf-a.gc)))[0];if(!q)break;const t0=q.div;q.div=k.div;k.div=t0;}});
+  try{fixFils(S.clubs,notes);}catch(e){}
   if(out6.length&&!me6){
     const used=new Set(S.clubs.map(k=>k.n)),sg=new Set(S.clubs.map(k=>k.s)),ins=[];
     out6.forEach(x=>{let n=RFX.find(z=>!used.has(z))||("UD Nuevo "+rnd(10,99));used.add(n);const dd=rfDef(n,6,sg);S.clubs[x.i]=mkRfClub(x.i,dd);ins.push(dd.n);});
