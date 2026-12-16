@@ -81,6 +81,7 @@ ul{padding-left:18px;margin:6px 0 0}
     <button type="button" data-t="sco">🔭 Ojeo</button>
     <button type="button" data-t="bus">🔎 Buscador</button>
     <button type="button" data-t="crt">📁 Cartera</button>
+    <button type="button" data-t="baj">🩺 Bajas</button>
     <div class="dh">MERCADO Y CLUB</div>
     <button type="button" data-t="mkt">🔄 Mercado</button>
     <button type="button" data-t="biz">💼 Club</button>
@@ -2487,7 +2488,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
   if(TAB==="inb")inbView(v,c);else if(TAB==="nta")ntView(v);else if(TAB==="plt")plView(v,c);else if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);else if(TAB==="stf")stfView(v,c);else if(TAB==="fil")filView(v,c);else if(TAB==="sta")staView(v,c);
-  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="bus")srcView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
+  else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="baj")bajView(v,c);else if(TAB==="bus")srcView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
   calAckShow();troShow();try{xferFlush();}catch(e){}
   {const n=inboxMsgs().filter(m=>m.u).length,bb=$("bbadge");if(bb){bb.textContent=n;bb.classList.toggle("hide",!n);}}
   {const t=S.over?null:todayMatch(),nf=!S.over&&S.nt&&S.ntF&&!S.ntF.done,b=$("bplay");if(b){b.style.display=t||nf?"":"none";b.textContent=nf?"🌍 JUGAR amistoso de selección":t?(t.t==="fr"?"🤝 JUGAR amistoso":t.t==="tn"?"🏆 JUGAR torneo":"⚽ JUGAR"):"⚽ JUGAR";}const d=$("bday"),k=$("bskip");if(d)d.style.display=t||nf||S.over?"none":"";if(k)k.style.display=t||nf||S.over?"none":"";}
@@ -4004,10 +4005,10 @@ function acadYouth(k,l){
 }
 function healthTick(c){
   c.ros.forEach(p=>{
-    if(p.inj<=0&&!(p.mh>0))p.trt=false;
+    if(p.inj<=0)p.trt=false;if(!(p.mh>0))p.trm=false;
     if(p.mh>0){p.mh--;if(p.mh>0&&Math.random()<.3*ef("Psicólogo"))p.mh--;return;}
     const risk=.003*(1+clamp((62-(p.at?p.at.men:65))/25,0,1.2)+((p.fm||0)<-.5?1:0)+(p.e<50?.8:0)+((p.mor==null?70:p.mor)<45?1:0))*(1-.3*ef("Psicólogo"));
-    if(Math.random()<risk){p.mh=rnd(2,5);p.trt=false;log(`🧠 ${p.n} causa baja por salud mental (${p.mh}j).`);}
+    if(Math.random()<risk){p.mh=rnd(2,5);p.trm=false;log(`🧠 ${p.n} causa baja por salud mental (${p.mh}j).`);}
   });
 }
 function focusTick(c){
@@ -4100,6 +4101,25 @@ function crow(p,k,c,full){
   return prow(p,k,c,full)+`<tr><td colspan="6" class="m" style="font-size:10px;border-bottom:1px solid #1e293b;padding-bottom:6px">${d}</td></tr>`;}
 function pactCard(){const L=S.pact||[];if(!L.length)return"";const lb={sign:"Fichaje",clause:"Cláusula",loanin:"Cesión (entra)",loanout:"Cesión (sale)",sellout:"Venta"};
   return `<div class="card" style="border-color:#facc15"><strong class="y">🤝 Acuerdos pendientes (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0">Cerrados con el mercado cerrado. Se hacen efectivos cuando abra (si hay fondos, hueco y el jugador sigue disponible).</div>${L.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid #1e293b"><span><b>${a.pn}</b> · ${lb[a.kind]||a.kind} · ${a.kn}${a.o&&a.o.cash!=null?` · €${a.o.cash}M`:""}</span><button type="button" data-a="pcx" data-p="${a.pid}">Cancelar</button></div>`).join("")}</div>`;}
+function bajView(v,c){
+  const ros=c.ros,fmt=n=>`${n} ${n===1?"partido":"partidos"}`;
+  const hasMed=ef("Médico")>0,hasFis=ef("Fisioterapeuta")>0,hasPsi=ef("Psicólogo")>0;
+  const pn=p=>`<b>${p.n}</b> <span class="m">${p.p} · MED ${p.o}</span>`;
+  const row=(p,txt,btn)=>`<div style="padding:6px 0;border-top:1px solid #1e293b;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${pn(p)}<br><span class="m" style="font-size:11px">${txt}</span></span><span style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${btn||""}</span></span></div>`.replace("</span></span></div>","</span></div>");
+  const sec=(ic,t,l,help,body)=>`<div class="card"><strong class="k">${ic} ${t} (${l.length})</strong>${help?`<div class="m" style="font-size:10px;margin:2px 0 4px">${help}</div>`:""}${l.length?body:'<div class="m" style="font-size:12px;margin-top:4px">Ninguna.</div>'}</div>`;
+  const inj=ros.filter(p=>p.inj>0&&!p.mh),men=ros.filter(p=>p.mh>0),sus=ros.filter(p=>p.sus>0||p.susx>0),sel=ros.filter(p=>p.sel>0),apt=ros.filter(p=>p.apt&&p.apt.left>0),lo=ros.filter(p=>p.loan&&p.loan.dir==="out");
+  const tb=(p,w,t,ok,why)=>ok?`<button type="button" data-a="trt" data-p="${p.id}" data-w="${w}" style="font-size:11px">${t}</button>`:`<span class="m" style="font-size:10px">${why}</span>`;
+  const injBtn=p=>p.trt?'<span class="g" style="font-size:11px">✔ Tratado</span>':(tb(p,"med","🩺 Médico €0.1M",hasMed,"Sin Médico")+tb(p,"fis","💆 Fisio €0.05M",hasFis,"Sin Fisioterapeuta"));
+  const menBtn=p=>p.trm?'<span class="g" style="font-size:11px">✔ Tratado</span>':tb(p,"","🧠 Psicólogo €0.1M",hasPsi,"Contrata un Psicólogo (Oficina → Staff)");
+  const tot=inj.length+men.length+sus.length+sel.length+apt.length+lo.length;
+  v.innerHTML=`<div class="card"><strong class="y">🩺 Bajas (${tot})</strong><div class="m" style="font-size:11px;margin-top:4px">Todos los jugadores no disponibles, por tipo. Staff: ${hasMed?"🩺 Médico ":""}${hasFis?"💆 Fisio ":""}${hasPsi?"🧠 Psicólogo":""}${!(hasMed||hasFis||hasPsi)?"sin personal sanitario":""}.</div></div>
+  ${sec("🚑","Lesiones",inj,"Médico o Fisioterapeuta acortan la baja (un tratamiento por lesión).",inj.sort((a,b)=>b.inj-a.inj).map(p=>row(p,`Lesión · ${fmt(p.inj)}`,injBtn(p))).join(""))}
+  ${sec("🧠","Salud mental",men,"El Psicólogo acorta la baja (un tratamiento por baja).",men.sort((a,b)=>b.mh-a.mh).map(p=>row(p,`Baja mental · ${fmt(p.mh)}`,menBtn(p))).join(""))}
+  ${sec("🟥","Sancionados",sus,"Sanción del Comité o por acumulación de tarjetas. No se puede recurrir.",sus.map(p=>row(p,`${p.sus>0?`Liga · ${fmt(p.sus)}`:""}${p.sus>0&&p.susx>0?" · ":""}${p.susx>0?`Copa/Europa · ${fmt(p.susx)}`:""}`,"")).join(""))}
+  ${sec("🚫","Apartados por el míster",apt,"Castigo tuyo. Puedes levantarlo cuando quieras.",apt.map(p=>row(p,`Apartado · ${fmt(p.apt.left)}${p.apt.why?" · "+p.apt.why:""}`,`<button type="button" data-a="lfb" data-p="${p.id}" style="font-size:11px">Levantar castigo</button>`)).join(""))}
+  ${sec("🌍","Con su selección",sel,"Vuelven al terminar la ventana internacional.",sel.map(p=>row(p,`Convocado · ${fmt(p.sel)}`,"")).join(""))}
+  ${sec("🔁","Cedidos fuera",lo,"No están disponibles hasta que acabe la cesión.",lo.map(p=>row(p,`Cedido${p.loan&&p.loan.to!=null&&S.clubs[p.loan.to]?" a "+S.clubs[p.loan.to].n:""}`,"")).join(""))}`;
+}
 function crtView(v,c){
   const L=cartList(),full=c.ros.length>=MAXS,head="<tr><th>Nombre</th><th>Dem</th><th>MED</th><th>Edad</th><th>€</th><th></th></tr>",
     act=S.scouts.filter(q=>q.task&&q.task.t==="obs");
@@ -4158,7 +4178,7 @@ function acadCard(c){
 }
 function infCard(c){
   const l=c.ros.filter(p=>p.inj>0||p.mh>0);
-  return `<div class="card"><strong class="k">🩺 Enfermería</strong>${l.length?l.map(p=>`<div style="padding:5px 0;border-top:1px solid #1e293b;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${p.n} · ${p.mh>0?`🧠 baja mental ${p.mh}j`:`🚑 lesión ${p.inj}j`}</span><button type="button" data-a="trt" data-p="${p.id}" ${p.trt?"disabled":""}>${p.trt?"Tratado":"Tratar €0.1M"}</button></div>`).join(""):'<div class="m" style="font-size:12px;margin-top:4px">Sin bajas.</div>'}
+  return `<div class="card"><strong class="k">🩺 Enfermería</strong>${l.length?l.map(p=>`<div style="padding:5px 0;border-top:1px solid #1e293b;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${p.n} · ${p.mh>0?`🧠 baja mental ${p.mh}j`:`🚑 lesión ${p.inj}j`}</span><button type="button" data-a="trt" data-p="${p.id}" ${(p.mh>0?p.trm:p.trt)?"disabled":""}>${(p.mh>0?p.trm:p.trt)?"Tratado":"Tratar €0.1M"}</button></div>`).join(""):'<div class="m" style="font-size:12px;margin-top:4px">Sin bajas.</div>'}
    <div class="m" style="font-size:10px;margin-top:4px">El Médico/Fisioterapeuta acorta las lesiones y el Psicólogo las bajas mentales (un tratamiento por baja).</div></div>`;
 }
 function focusCard(){
@@ -4331,6 +4351,7 @@ const ACT={
   if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);log(`📤 Das de baja a ${p.n}: penalización €${cost}M.`);$("mod").classList.add("hide");save();render();},
  plmot:d=>{PLT.mot=d.m;plCard();},
  apt:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p)return;sanction(p,d.k,PLT.mot||"Indisciplina");PLT.tab="con";save();render();plCard();},
+ lfb:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p)return;delete p.apt;p.mor=Math.min(100,morOf(p)+2);log(`✅ Levantas el castigo a ${p.n}.`);save();render();},
  lft:d=>{const p=me().ros.find(x=>x.id===d.p);if(!p)return;delete p.apt;p.mor=Math.min(100,morOf(p)+2);log(`✅ Levantas el castigo a ${p.n}.`);save();render();plCard();},
  optb:d=>{const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||!p.loan||p.loan.dir!=="in"||!p.loan.opt)return;const op=p.loan.opt;if(c.cash<op)return toast("Falta presupuesto");
   c.cash=+(c.cash-op).toFixed(2);S.ss.spend+=op;delete p.loan;p.ct=mkCt(p);p.ct.yrs=3;p.mor=75;log(`🛒 Ejerces la opción de compra de ${p.n}: €${op}M.`);toast("Opción ejercida");save();render();},
@@ -4526,12 +4547,12 @@ const ACT={
  acr:d=>{AC.r=d.r;render();},
  acs:d=>{AC.c=d.c;render();},
  trt:d=>{
-   const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||p.trt)return;
+   const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p)return;if(p.mh>0?p.trm:p.trt)return toast("Ya está tratado en esta baja");
    const clr=()=>{S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-p="'+p.id+'"')&&m.ac.includes('data-a="trt"')));};
    if(!(p.inj>0||p.mh>0)){clr();save();return render();}
    const mental=p.mh>0,w=d.w||(mental?"":"auto");
    let e,cost=.1,rec=0;
-   if(mental){e=ef("Psicólogo");}
+   if(mental){e=ef("Psicólogo");if(!e)return toast("Necesitas contratar un Psicólogo (Oficina → Staff)");}
    else if(w==="fis"){e=ef("Fisioterapeuta")*.8;cost=.05;rec=1;if(!ef("Fisioterapeuta"))return toast("Necesitas un Fisioterapeuta");}
    else if(w==="med"){e=ef("Médico");if(!e)return toast("Necesitas un Médico");}
    else e=Math.max(ef("Médico"),ef("Fisioterapeuta")*.7);
@@ -4539,7 +4560,7 @@ const ACT={
    if(c.cash<cost)return toast("Falta presupuesto");c.cash=+(c.cash-cost).toFixed(2);
    const f=1-.3*e;if(mental)p.mh=Math.max(1,Math.floor(p.mh*f));else p.inj=Math.max(1,Math.floor(p.inj*f));
    if(rec)p.e=Math.min(100,(p.e||70)+8);
-   p.trt=true;clr();log(`${w==="fis"?"💆":"🩺"} ${w==="fis"?"Fisioterapia":"Tratamiento"} a ${p.n}: ${mental?`baja mental ${p.mh}j`:`lesión ${p.inj}j`}.`);save();render();
+   if(mental)p.trm=true;else p.trt=true;clr();log(`${w==="fis"?"💆":"🩺"} ${w==="fis"?"Fisioterapia":"Tratamiento"} a ${p.n}: ${mental?`baja mental ${p.mh}j`:`lesión ${p.inj}j`}.`);save();render();
  },
  rvp:d=>{S.sty.plan=+d.v;const m=(S.inb||[]).find(x=>x.ac&&x.ac.includes('data-a="rvp" data-k="'+d.k+'"'));if(m){m.ac=rvAc(d.k,+d.v,+d.b);m.pv="Plan aplicado: "+PLANS[+d.v].n;}log(`🎯 Estrategia cambiada a ${PLANS[+d.v].n}.`);save();render();},
  ytp:d=>{YTP=YTP===d.y?null:d.y;render();},
