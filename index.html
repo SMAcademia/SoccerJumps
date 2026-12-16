@@ -770,7 +770,7 @@ function calc(c,slots,o){
     const q=slotPos(s),ri=slotRI(s),fi=fitG(p,R.g,q,s.x);if(fitG(p,R.g,q)<.97)oop++;
     const wv=wfOf(p)-3,wg=R.g==="DEL"?1.2:R.g==="MED"?1:R.g==="DEF"?.8:.3;
     const rdf=ROLEDEF[q]&&ROLEDEF[q][ri],rm=rdf?rdf.m:[1,1,1],ap=clamp(1+(roleApt(p,q,ri)-70)*.0015,.96,1.04),fv=(!POSROLES[q]||roleOf(p,q).i===ri)?1.01:.985,W=slotW(s);
-    const e=p.o*fi*ap*fv*(1+.01*wv*wg)*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
+    const exm=(p.ex!=null&&p.ex===o.ox)?1.03:1,e=exm*p.o*fi*ap*fv*(1+.01*wv*wg)*fmf(p)*(1+attB(p,R.g))*(.8+(.2-(p.at?(p.at.fis-70)*.0008:0))*clamp(((o.eo||p.e)-o.min*.1)/100,0,1))*(p.inj>0?.6:1);
     sa+=e*(1+.12*(rm[0]-1))*W.a*(1+.006*wv);wa+=W.a;sm+=e*(1+.12*(rm[1]-1))*W.m*(1+.006*wv);wm+=W.m;sd+=e*(1+.12*(rm[2]-1))*W.d*(1+.003*wv);wd+=W.d;
     if(R.g==="POR")gk=e;
     if(R.g==="DEF"){dy+=s.y;dn++;}
@@ -937,7 +937,7 @@ function newMatch(hi,ai){
   const nS=()=>({sh:0,sot:0,L:0,C:0,R:0,fl:0});
   return{cap,at:Math.round(cap*frac),min:0,end:90+rnd(1,4),h,a,ev:[],goals:[],cm:[],st:{h:nS(),a:nS()},ps:{},pos:0,done:false,ball:{x:.5,y:.5,tx:.5,ty:.5},flash:0,half:false,paused:false};
 }
-const stat0=(m,sd)=>{const t=m[sd],ot=m[sd==="h"?"a":"h"];return calc(t.c,t.slots,{min:m.min,me:t.isMe,home:sd==="h",form:t.form*(t.isMe&&m.hb&&m.min>45?1+m.hb:1)*(t.isMe&&sd==='h'?1+(ambV()-50)/100*.03:1),eo:t.eo,att:t.att,mu:t.isMe?muOf(S.sty.plan,cst(ot.c)):0,late:(t.isMe&&m.min>=70&&t.gl<ot.gl)?.02*ef("Psicólogo"):0});};
+const stat0=(m,sd)=>{const t=m[sd],ot=m[sd==="h"?"a":"h"];return calc(t.c,t.slots,{ox:ot.c.i,min:m.min,me:t.isMe,home:sd==="h",form:t.form*(t.isMe&&m.hb&&m.min>45?1+m.hb:1)*(t.isMe&&sd==='h'?1+(ambV()-50)/100*.03:1),eo:t.eo,att:t.att,mu:t.isMe?muOf(S.sty.plan,cst(ot.c)):0,late:(t.isMe&&m.min>=70&&t.gl<ot.gl)?.02*ef("Psicólogo"):0});};
 const stat=(m,sd)=>{const R=stat0(m,sd);if(!m.sh)return R;const fx=shOn(m),me=m[sd].isMe;
   if(me){if(fx.UO){R.A*=1.035;R.M*=1.01;R.D*=.96;}if(fx.UD){R.D*=1.04;R.A*=.95;R.M*=.99;}if(fx.BL){R.A*=1.005;R.M*=.97;R.D*=.985;}if(fx.CL){R.M*=1.015;R.A*=.97;R.D*=1.02;}if(fx.PR){R.M*=1.035;R.D*=.995;}
     if(fx.B10){const tn=tenOf(m[sd]);if(tn){const p=m[sd].c.ros.find(x=>x.id===tn.pid);R.A*=1+clamp((p.o-72)*.0015,-.02,.03);R.M*=1.01;}}}
@@ -946,6 +946,7 @@ const stat=(m,sd)=>{const R=stat0(m,sd);if(!m.sh)return R;const fx=shOn(m),me=m[
 function nm(t,pid){return t.c.ros.find(x=>x.id===pid).n;}
 function step(m){
   m.min++;const ev=[];
+  if(m.min===1&&!m.pre){["h","a"].forEach(sd0=>{const t0=m[sd0],o0=m[sd0==="h"?"a":"h"];t0.slots.forEach(z=>{const pl=t0.c.ros.find(x=>x.id===z.pid);if(pl&&pl.ex!=null&&pl.ex===o0.c.i)ev.push({t:"x",min:1,sd:sd0,tx:`🔥 ${pl.n} se enfrenta a su ex equipo (${o0.c.n}) y sale con una motivación extra.`});});});}
   const H=stat(m,"h"),A=stat(m,"a"),ph=.5+(H.M/(H.M+A.M)-.5)*.72;m.pos=(m.pos||0)+ph;
   for(const[sd,T,O,pp]of[["h",H,A,ph],["a",A,H,1-ph]]){
     const t=m[sd],ot=m[sd==="h"?"a":"h"];
@@ -1643,6 +1644,7 @@ function dayTick(){
     if(pend&&S.day>0)log(`⚠️ Semana pasada: ${pend} entreno(s) sin ejecutar.`);
     S.trd=[];S.tr={tac:S.tr.tac*.93,tec:S.tr.tec*.93,fis:S.tr.fis*.93,por:S.tr.por*.93};
   }
+  try{bidTick(c,true);}catch(e){}
   if(S.pre&&!S.pre.done){
     S.pre.fr.forEach(f=>{if(!f.done&&f.day<S.day){f.done=true;f.skip=true;}});
     const tn=S.pre.tn;if(tn&&!tn.done&&S.pre.tnDay[tn.stage]<S.day){tn.done=true;tn.skip=true;log(`🏆 ${tn.n}: no se juega.`);}
@@ -2965,7 +2967,7 @@ function clauseBuyouts(){const c=me();if(c.ros.length<=MINS)return;
    if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1)continue;
    const bc=pick(S.clubs.filter(k=>k.i!==S.me&&k.div===topD()));if(!bc)return;
    let amt=t.clause,sh=0;if(t.rs>0){sh=+(amt*t.rs/100).toFixed(2);}
-   c.ros=c.ros.filter(x=>x.id!==p.id);delete p.ct;bc.ros.push(p);c.cash=+(c.cash+amt-sh).toFixed(2);
+   c.ros=c.ros.filter(x=>x.id!==p.id);delete p.ct;p.ex=S.me;bc.ros.push(p);c.cash=+(c.cash+amt-sh).toFixed(2);
    if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
    log(`💶 ${bc.n} paga la cláusula de ${p.n}: €${amt}M.`);xferPush("out",p,bc,`${bc.n} ha pagado los €${amt}M de su cláusula de rescisión sin negociar contigo.`);
    inbPush({ic:"💶",from:"Agente",sub:`${bc.n} paga la cláusula de ${p.n}`,pv:`€${amt}M ingresados`,body:`${bc.n} ha pagado los <b>€${amt}M</b> de la cláusula de rescisión de ${p.n} (${p.p} ${p.o}) sin negociar contigo.${sh?` Tu club paga €${sh}M por la reventa pactada.`:""}`});
@@ -3068,13 +3070,13 @@ function ngFinish(){
  const c=me(),p=NG.p,o=NG.o,k=NG.k;
  if(NG.ph==="sell"){
   let price=o.cash;const fr=fRights(p,price);price=+(price+fr).toFixed(1);c.ros=c.ros.filter(x=>x.id!==p.id);const t0=p.ct;if(t0&&t0.rs>0){const sh=+(price*t0.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}
-  c.cash=+(c.cash+price).toFixed(2);delete p.ct;delete p.tl;delete p.cl;k.ros.push(p);if(o.rs>0){S.rsr=S.rsr||[];S.rsr.push({n:p.n,pct:o.rs,v:p.val||calcVal(p)});}
+  c.cash=+(c.cash+price).toFixed(2);delete p.ct;delete p.tl;delete p.cl;p.ex=c.i;k.ros.push(p);if(o.rs>0){S.rsr=S.rsr||[];S.rsr.push({n:p.n,pct:o.rs,v:p.val||calcVal(p)});}
   S.bids=(S.bids||[]).filter(b=>b.pid!==p.id);if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
   log(`💸 Traspaso: ${p.n} a ${k.n} por €${price}M${fr?` (incl. €${fr}M de derechos de formación)`:""}${o.rs?` (te reservas el ${o.rs}% de la reventa)`:""}.`);
  }else if(NG.ph==="loan"){
   if(NG.kind==="loanin"){if(c.cash<o.fee){ngLog("Falta presupuesto para la tasa.");return ngDraw();}
    c.cash=+(c.cash-o.fee).toFixed(2);if(k){k.ros=k.ros.filter(x=>x.id!==p.id);fixAI(k);}
-   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;q.loan={dir:"in",from:k.i,left:o.yrs,pct:o.pct,pen:o.pen,opt:o.opt};q.dbt="f";c.ros.push(q);
+   const{from,fi,ext,...q}=p;if(fi!=null)q.ex=fi;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;q.loan={dir:"in",from:k.i,left:o.yrs,pct:o.pct,pen:o.pen,opt:o.opt};q.dbt="f";c.ros.push(q);
    S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    log(`🔁 Cesión: ${q.n} llega de ${k.n} por ${o.yrs} temporada(s); pagas el ${o.pct}% del salario.`);}
   else{p.loan={dir:"out",to:k.i,left:o.yrs,pct:o.pct,pen:o.pen,opt:o.opt};c.cash=+(c.cash+o.fee).toFixed(2);
@@ -3094,7 +3096,7 @@ function ngFinish(){
    if(k&&NG.kind==="sign"){t.rs=o.rs;t.rsTo=o.rs?k.n:"";}
    c.cash=+(c.cash-fee).toFixed(2);S.ss.spend+=fee;S.ss.signed.push({p:p.p,o:p.o,nat:p.nat});S.ss.nats.push(p.nat);
    if(k){k.ros=k.ros.filter(x=>x.id!==p.id);sw.forEach(q=>{c.ros=c.ros.filter(x=>x.id!==q.id);delete q.ct;k.ros.push(q);});fixAI(k);}
-   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=t;q.mor=72;q.dbt="f";c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
+   const{from,fi,ext,...q}=p;if(fi!=null)q.ex=fi;delete q.tl;delete q.cl;q.e=100;q.ct=t;q.mor=72;q.dbt="f";c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    if(S.slots.some(x=>!c.ros.some(r=>r.id===x.pid)))S.slots=autoSlots(c,S.form,true);
    log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${fee}M${sw.length?` + ${sw.map(x=>x.n).join(", ")}`:""}.`);}
  }
@@ -3216,15 +3218,15 @@ function sanction(p,kind,why){const c=me(),t=ct(p),j=justif(p);let m=0,msg="";
 function releaseCost(p){const t=ct(p);return+(t.sal*38*t.yrs*.6+(p.val||0)*.04).toFixed(2);}
 /* ofertas de otros clubes */
 function bidPool(){const cl=S.cl&&S.cl.teams||[],el=S.el&&S.el.teams||[];return S.clubs.filter(k=>k.i!==S.me&&(k.div>0&&k.ros.length>=11&&((k.div!==3&&!k.par&&tdist(k)<=1)||cl.includes(k.i)||el.includes(k.i))));}
-function bidTick(c){S.bids=(S.bids||[]).filter(b=>b.exp>=S.day&&c.ros.some(p=>p.id===b.pid));
- if(winOpen()&&S.day%15===0)aiListings();
+function bidTick(c,daily){S.bids=(S.bids||[]).filter(b=>b.exp>=S.day&&c.ros.some(p=>p.id===b.pid));
+ if(daily&&winOpen()&&S.day%15===0)aiListings();
  if(!winOpen()||S.bids.length>=5||c.ros.length<=MINS)return;
  const free=p=>!p.loan&&!S.bids.some(b=>b.pid===p.id);
  const lst=c.ros.filter(p=>free(p)&&(p.tl||p.cl));
  let p=null,spont=false;
- if(lst.length&&Math.random()<.25){const q=lst[rnd(0,lst.length-1)];
+ if(lst.length&&Math.random()<(daily?.3:.25)){const q=lst[rnd(0,lst.length-1)];
   if(Math.random()<clamp(.25+(q.o-62)*.03-(q.a>31?.15:0)-(q.a>34?.15:0),.05,.9))p=q;}
- if(!p&&Math.random()<.05){const cand=c.ros.filter(q=>free(q)&&!q.tl&&!q.cl&&q.o>=75);if(cand.length){p=cand[rnd(0,cand.length-1)];spont=true;}}
+ if(!p&&Math.random()<(daily?.06:.05)){const cand=c.ros.filter(q=>free(q)&&!q.tl&&!q.cl&&q.o>=75);if(cand.length){p=cand[rnd(0,cand.length-1)];spont=true;}}
  if(!p)return;
  const pool=bidPool(),k=pick(pool),v=p.val||calcVal(p);
  const type=spont?(Math.random()<.3?"loan":"buy"):(p.tl&&p.cl?(Math.random()<.7?"buy":"loan"):p.tl?"buy":"loan");
@@ -3234,7 +3236,7 @@ function bidTick(c){S.bids=(S.bids||[]).filter(b=>b.exp>=S.day&&c.ros.some(p=>p.
 function bidApply(b,fee,pct){const c=me(),p=c.ros.find(x=>x.id===b.pid),k=S.clubs[b.club];if(!p||!k)return false;
  if(c.ros.length<=MINS){toast("Plantilla mínima");return false;}
  if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1){toast("Necesitas al menos un portero");return false;}
- if(b.type==="buy"){c.ros=c.ros.filter(x=>x.id!==p.id);c.cash=+(c.cash+fee).toFixed(2);const t=p.ct;if(t&&t.rs>0){const sh=+(fee*t.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}delete p.ct;delete p.tl;delete p.cl;k.ros.push(p);log(`💸 Traspaso: ${p.n} a ${k.n} por €${fee}M.`);}
+ if(b.type==="buy"){c.ros=c.ros.filter(x=>x.id!==p.id);c.cash=+(c.cash+fee).toFixed(2);const t=p.ct;if(t&&t.rs>0){const sh=+(fee*t.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}delete p.ct;delete p.tl;delete p.cl;p.ex=c.i;k.ros.push(p);log(`💸 Traspaso: ${p.n} a ${k.n} por €${fee}M.`);}
  else{delete p.tl;delete p.cl;p.loan={dir:"out",to:k.i,left:1,pct:pct||b.pct,pen:Math.round((p.val||calcVal(p))*.3),opt:b.opt||0};log(`🔁 ${p.n} cedido a ${k.n}.`);}
  if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
  S.bids=S.bids.filter(x=>x.id!==b.id);return true;}
@@ -4528,7 +4530,7 @@ const ACT={
    if(c.ros.length>=MAXS)return toast("Plantilla completa");if(c.cash<p.val)return toast("Falta presupuesto");
    c.cash=+(c.cash-p.val).toFixed(2);S.ss.spend+=p.val;S.ss.signed.push({p:p.p,o:p.o,nat:p.nat});S.ss.nats.push(p.nat);
    if(k){k.ros=k.ros.filter(x=>x.id!==p.id);fixAI(k);}
-   const{from,fi,ext,...q}=p;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;q.dbt="f";c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
+   const{from,fi,ext,...q}=p;if(fi!=null)q.ex=fi;delete q.tl;delete q.cl;q.e=100;q.ct=q.ct||mkCt(q);q.mor=70;q.dbt="f";c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${p.val}M.`);toast(`Fichado ${q.n}`);save();render();
  },
  mkt2:d=>{if(d.w==="w"){TAB="crt";render();return;}MKTT=["t","c","e"].includes(d.w)?d.w:"m";render();},
