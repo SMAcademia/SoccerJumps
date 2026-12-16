@@ -440,3 +440,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - sw v115: al cargar una partida guardada con la versión anterior se anulan las convocatorias del parón actual que no cumplen los nuevos criterios (MED mínima por país/liga/edad).
 - sw v116: con la plantilla llena y el mercado cerrado ya se pueden iniciar negociaciones (botones Fichar/Cláusula/Cesión activos); el hueco se exige al abrir el mercado.
 - v117: pantallas de fichaje/salida también para acuerdos diferidos, cláusulas pagadas por la IA y cesiones recuperadas; peticiones inesperadas de jugadores (minutos, sustituir a un compañero, titularidad por lesión/sanción) con respuestas del míster y valoración del jugador tras el partido.
+- v118: arreglo de estadísticas/tiros a cero (colisión de S.pf), mensaje de petición duplicado, y posiciones libres al cambiar de rol en partido (respeta lado izq/der y evita solapes).
