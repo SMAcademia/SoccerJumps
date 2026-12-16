@@ -450,3 +450,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - v125: acuerdos de traspaso pendientes de una temporada anterior se ejecutan aunque el mercado esté cerrado (compensa el fallo del inicio de temporada).
 - v126: valor añadido por el debut de un canterano o fichaje (según su nota: directiva, vestuario, afición y merchandising); lesión en pleno partido pausa el juego: leve = decides si sigue (riesgo de agravarse), grave = eliges el cambio o seguir con 10.
 - Fase 86: ofertas de otros clubes también cada día en ventana de fichajes (≈3-4 por ventana, más por transferibles); motivación extra (+3%) y aviso en el minuto 1 si un jugador se enfrenta a su ex club.
+- Fase 87: nota del traspaso de A a F (10 = ganga, 0 = pagar de más) al fichar, vender, pagar cláusula y ofertas; sale en el cierre del acuerdo, pantallas de llegada/salida y registro.

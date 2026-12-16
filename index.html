@@ -2969,7 +2969,7 @@ function clauseBuyouts(){const c=me();if(c.ros.length<=MINS)return;
    let amt=t.clause,sh=0;if(t.rs>0){sh=+(amt*t.rs/100).toFixed(2);}
    c.ros=c.ros.filter(x=>x.id!==p.id);delete p.ct;p.ex=S.me;bc.ros.push(p);c.cash=+(c.cash+amt-sh).toFixed(2);
    if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
-   log(`💶 ${bc.n} paga la cláusula de ${p.n}: €${amt}M.`);xferPush("out",p,bc,`${bc.n} ha pagado los €${amt}M de su cláusula de rescisión sin negociar contigo.`);
+   const gg=xgrade(false,amt,p.val||calcVal(p));log(`💶 ${bc.n} paga la cláusula de ${p.n}: €${amt}M · nota ${gg.l} (${gg.s}/10).`);xferPush("out",p,bc,`${bc.n} ha pagado los €${amt}M de su cláusula de rescisión sin negociar contigo. <b>${xgTxt(gg)}</b>`);
    inbPush({ic:"💶",from:"Agente",sub:`${bc.n} paga la cláusula de ${p.n}`,pv:`€${amt}M ingresados`,body:`${bc.n} ha pagado los <b>€${amt}M</b> de la cláusula de rescisión de ${p.n} (${p.p} ${p.o}) sin negociar contigo.${sh?` Tu club paga €${sh}M por la reventa pactada.`:""}`});
    return;}}}
 function loanTick(c){c.ros.slice().forEach(p=>{const l=p.loan;if(!l||l.dir!=="in"||!winOpen())return;
@@ -3060,19 +3060,21 @@ function pactRun(){const all=S.pact||[],L=winOpen()?all:all.filter(pactOver);S.p
   NG={kind:a.kind,p,k,ph:a.ph,ask:a.ask,o:a.o,ten:0,log:[],cnt:null,done:null,mo:"neutral",quiet:true};
   try{ngFinish();}catch(e){}
   if(NG.done==="ok"){ok.push(a.pn);const o=a.o||{};
-    xferPush(inc?"in":"out",p,inc?c:k,a.kind==="loanin"?`Cesión de ${o.yrs} temporada(s) desde ${a.kn} · pagas el ${o.pct}% del salario.`:a.kind==="loanout"?`Cedido a ${a.kn}.`:a.kind==="sellout"?`Traspasado a ${a.kn}${o.cash!=null?` por €${o.cash}M`:""}.`:`Contrato de ${o.yrs} año(s) · ${((o.sal||0)*1000).toFixed(1)} k€ semanales${o.cash!=null?` · traspaso de €${o.cash}M`:""}.`);}
+    xferPush(inc?"in":"out",p,inc?c:k,a.kind==="loanin"?`Cesión de ${o.yrs} temporada(s) desde ${a.kn} · pagas el ${o.pct}% del salario.`:a.kind==="loanout"?`Cedido a ${a.kn}.`:a.kind==="sellout"?`Traspasado a ${a.kn}${o.cash!=null?` por €${o.cash}M`:""}.`+(NG.g?` <b>${xgTxt(NG.g)}</b>`:""):`Contrato de ${o.yrs} año(s) · ${((o.sal||0)*1000).toFixed(1)} k€ semanales${o.cash!=null?` · traspaso de €${o.cash}M`:""}.`+(NG.g?` <b>${xgTxt(NG.g)}</b>`:""));}
   else ko.push(`${a.pn}: sin fondos o condiciones no válidas`);});
  NG=sv;
  inbPush({ic:"🤝",from:"Secretario técnico",sub:"Se abre el mercado: acuerdos cerrados",pv:`${ok.length} hechos, ${ko.length} cancelados`,u:true,body:`${ok.length?`<b class="g">Operaciones completadas</b>${ok.map(n=>`<div>• ${n}</div>`).join("")}`:""}${ko.length?`<b class="y" style="display:block;margin-top:6px">Canceladas</b>${ko.map(n=>`<div>• ${n}</div>`).join("")}`:""}`});
  log(`🤝 Mercado abierto: ${ok.length} operación(es) pactada(s) completadas${ko.length?`, ${ko.length} cancelada(s)`:""}.`);}
+function xgrade(buy,price,val){const r=price/Math.max(.3,val),sc=buy?clamp(10*(1.5-r)/.9,0,10):clamp(10*(r-.6)/.8,0,10),L=sc>=8.5?"A":sc>=7?"B":sc>=5.5?"C":sc>=4?"D":sc>=2.5?"E":"F";return{s:+sc.toFixed(1),l:L,r:+r.toFixed(2)};}
+const xgTxt=g=>g?`Nota del traspaso: ${g.l} (${g.s}/10)${g.l==="A"?" · ¡una ganga!":g.l==="F"?" · has pagado de más":""}`:"";
 function ngFinish(){
  if(!winOpen()&&!NG.quiet&&NG.k&&["sign","clause","loanin","loanout","sellout"].includes(NG.kind))return pactAdd();
  const c=me(),p=NG.p,o=NG.o,k=NG.k;
  if(NG.ph==="sell"){
-  let price=o.cash;const fr=fRights(p,price);price=+(price+fr).toFixed(1);c.ros=c.ros.filter(x=>x.id!==p.id);const t0=p.ct;if(t0&&t0.rs>0){const sh=+(price*t0.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}
+  let price=o.cash;const fr=fRights(p,price);price=+(price+fr).toFixed(1);NG.g=xgrade(false,price,p.val||calcVal(p));c.ros=c.ros.filter(x=>x.id!==p.id);const t0=p.ct;if(t0&&t0.rs>0){const sh=+(price*t0.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}
   c.cash=+(c.cash+price).toFixed(2);delete p.ct;delete p.tl;delete p.cl;p.ex=c.i;k.ros.push(p);if(o.rs>0){S.rsr=S.rsr||[];S.rsr.push({n:p.n,pct:o.rs,v:p.val||calcVal(p)});}
   S.bids=(S.bids||[]).filter(b=>b.pid!==p.id);if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
-  log(`💸 Traspaso: ${p.n} a ${k.n} por €${price}M${fr?` (incl. €${fr}M de derechos de formación)`:""}${o.rs?` (te reservas el ${o.rs}% de la reventa)`:""}.`);
+  log(`💸 Traspaso: ${p.n} a ${k.n} por €${price}M · nota ${NG.g.l} (${NG.g.s}/10)${fr?` (incl. €${fr}M de derechos de formación)`:""}${o.rs?` (te reservas el ${o.rs}% de la reventa)`:""}.`);
  }else if(NG.ph==="loan"){
   if(NG.kind==="loanin"){if(c.cash<o.fee){ngLog("Falta presupuesto para la tasa.");return ngDraw();}
    c.cash=+(c.cash-o.fee).toFixed(2);if(k){k.ros=k.ros.filter(x=>x.id!==p.id);fixAI(k);}
@@ -3094,13 +3096,14 @@ function ngFinish(){
    if(c.cash<fee){NG.done="fail";ngLog("Falta presupuesto.");return ngDraw();}
    const sw=(NG.kind==="sign"&&k?o.sw:[]).map(i=>c.ros.find(x=>x.id===i)).filter(Boolean);
    if(k&&NG.kind==="sign"){t.rs=o.rs;t.rsTo=o.rs?k.n:"";}
+   {const v0=p.val||calcVal(p),swv=sw.reduce((a,q)=>a+(q.val||calcVal(q)),0),ex=Math.max(0,(o.sal-mktSal(p))*52*Math.max(1,o.yrs||1))*.5;NG.g=xgrade(true,fee+ex-swv,v0);}
    c.cash=+(c.cash-fee).toFixed(2);S.ss.spend+=fee;S.ss.signed.push({p:p.p,o:p.o,nat:p.nat});S.ss.nats.push(p.nat);
    if(k){k.ros=k.ros.filter(x=>x.id!==p.id);sw.forEach(q=>{c.ros=c.ros.filter(x=>x.id!==q.id);delete q.ct;k.ros.push(q);});fixAI(k);}
    const{from,fi,ext,...q}=p;if(fi!=null)q.ex=fi;delete q.tl;delete q.cl;q.e=100;q.ct=t;q.mor=72;q.dbt="f";c.ros.push(q);S.mktP=S.mktP.filter(x=>x.id!==p.id);S.spool=S.spool.filter(x=>x.id!==p.id);cartDel(p.id);
    if(S.slots.some(x=>!c.ros.some(r=>r.id===x.pid)))S.slots=autoSlots(c,S.form,true);
-   log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${fee}M${sw.length?` + ${sw.map(x=>x.n).join(", ")}`:""}.`);}
+   log(`✍️ Fichaje: ${q.n} (${q.p} ${q.o}) por €${fee}M${sw.length?` + ${sw.map(x=>x.n).join(", ")}`:""} · nota ${NG.g.l} (${NG.g.s}/10).`);}
  }
- NG.done="ok";ngLog("🎉 ¡Acuerdo cerrado!");save();render();ngDraw();
+ NG.done="ok";ngLog("🎉 ¡Acuerdo cerrado!"+(NG.g?" · "+xgTxt(NG.g):""));save();render();ngDraw();
 }
 const NGLAB={sal:"Salario semanal",yrs:"Años de contrato",clause:"Cláusula de rescisión",gb:"Prima por gol",cb:"Prima portería imbatida",wb:"Prima por victoria",ob:"Prima objetivos del club",img:"Derechos de imagen (% jugador)",cash:"Efectivo",rs:"Cláusula de reventa (% a su club)",pct:"% de salario que asume el receptor",pen:"Penalización de recuperación",fee:"Tasa de cesión",opt:"Opción de compra"};
 function ngFmt(k,v){if(k==="opt"&&!v)return"Sin opción";return k==="sal"?`${(v*1000).toFixed(1)} k€`:k==="gb"||k==="cb"||k==="wb"?`${(v*1000).toFixed(0)} k€`:k==="ob"?`${(v*1000).toFixed(0)} k€`:k==="yrs"?`${v}`:k==="img"||k==="rs"||k==="pct"?`${v}%`:`€${(+v).toFixed(1)}M`;}
@@ -3236,7 +3239,7 @@ function bidTick(c,daily){S.bids=(S.bids||[]).filter(b=>b.exp>=S.day&&c.ros.some
 function bidApply(b,fee,pct){const c=me(),p=c.ros.find(x=>x.id===b.pid),k=S.clubs[b.club];if(!p||!k)return false;
  if(c.ros.length<=MINS){toast("Plantilla mínima");return false;}
  if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1){toast("Necesitas al menos un portero");return false;}
- if(b.type==="buy"){c.ros=c.ros.filter(x=>x.id!==p.id);c.cash=+(c.cash+fee).toFixed(2);const t=p.ct;if(t&&t.rs>0){const sh=+(fee*t.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}delete p.ct;delete p.tl;delete p.cl;p.ex=c.i;k.ros.push(p);log(`💸 Traspaso: ${p.n} a ${k.n} por €${fee}M.`);}
+ if(b.type==="buy"){c.ros=c.ros.filter(x=>x.id!==p.id);c.cash=+(c.cash+fee).toFixed(2);const t=p.ct;if(t&&t.rs>0){const sh=+(fee*t.rs/100).toFixed(2);c.cash=+(c.cash-sh).toFixed(2);}const gg=xgrade(false,fee,p.val||calcVal(p));delete p.ct;delete p.tl;delete p.cl;p.ex=c.i;k.ros.push(p);log(`💸 Traspaso (nota ${gg.l}, ${gg.s}/10): ${p.n} a ${k.n} por €${fee}M.`);}
  else{delete p.tl;delete p.cl;p.loan={dir:"out",to:k.i,left:1,pct:pct||b.pct,pen:Math.round((p.val||calcVal(p))*.3),opt:b.opt||0};log(`🔁 ${p.n} cedido a ${k.n}.`);}
  if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);
  S.bids=S.bids.filter(x=>x.id!==b.id);return true;}
