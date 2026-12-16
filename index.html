@@ -1823,7 +1823,7 @@ function pkFinish(){
   const P=PK,x=P.x,m=P.m;clearInterval(PKT);
   const homeMe=m.h.isMe,hs=homeMe?P.sc.me:P.sc.op,as=homeMe?P.sc.op:P.sc.me;
   x.pk={w:P.w==="me"?S.me:P.opp.c.i,txt:`${hs}-${as}`};
-  PK=null;finishExtra();
+  PK=null;if(typeof window!=="undefined"&&window.__TEST__)return finishExtra();M.ss=0;MSV="res";showMatchStats();
 }
 const pkPos=()=>{const t=((Date.now()-PK.t0)/1000/PK.per)%1;return t<.5?t*2:2-t*2;};
 function pkDraw(){
@@ -2086,7 +2086,8 @@ function pressCtx(m){
   const mv=[...rows].sort((a,b)=>b.r-a.r)[0],wr=[...rows].filter(r=>r.mn>=45).sort((a,b)=>a.r-b.r)[0];
   const ln={};rows.forEach(r=>{if(r.mn>=20){(ln[r.p.p]=ln[r.p.p]||[]).push(r.r);}});
   const av=Object.entries(ln).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>b[1]-a[1]);
-  return{res,gf:t.gl,ga:ot.gl,opp:ot.c.n,mvp:mv&&mv.r>=7.2?mv:null,worst:wr&&wr.r<=5.6?wr:null,red:m.cm[0]||null,best:av[0]&&av[0][0],bad:av.length>1?av[av.length-1][0]:null};
+  const pk=m.x&&m.x.pk?{won:m.x.pk.w===S.me,txt:m.x.pk.txt}:null;
+  return{res,pk,gf:t.gl,ga:ot.gl,opp:ot.c.n,mvp:mv&&mv.r>=7.2?mv:null,worst:wr&&wr.r<=5.6?wr:null,red:m.cm[0]||null,best:av[0]&&av[0][0],bad:av.length>1?av[av.length-1][0]:null};
 }
 function pressQs(x){
   const q=[],R=x.res;
@@ -2094,6 +2095,13 @@ function pressQs(x){
    {t:"Es mérito de todo el grupo",fx:[["all",3]],rx:"El vestuario lo agradece."},
    {t:"Hemos sufrido más de la cuenta",fx:[["L","DEF",-2],["all",1]],rx:"La zaga toma nota de la crítica."},
    {t:"El rival no nos ha puesto las cosas difíciles",fx:[["all",1],["hype",-1]],rx:"Algo arrogante, pero nadie se queja."}]});
+  else if(R==="d"&&x.pk)q.push({q:x.pk.won?`Pasan de ronda en los penaltis (${x.pk.txt}) tras empatar ${x.gf}-${x.ga} ante ${x.opp}. ¿Cómo se vive una tanda así?`:`Eliminados en los penaltis (${x.pk.txt}) tras empatar ${x.gf}-${x.ga} ante ${x.opp}. ¿Cómo se asimila?`,o:x.pk.won?[
+   {t:"Los penaltis son una lotería, pero la suerte se trabaja",fx:[["all",2]],rx:"Buen tono tras el sufrimiento."},
+   {t:"Habíamos ensayado los lanzamientos",fx:[["all",3],["L","DEL",1]],rx:"Se reconoce el trabajo del cuerpo técnico."},
+   {t:"No deberíamos haber llegado hasta ahí",fx:[["all",-1],["L","DEL",-2]],rx:"Se exige más en el juego, aunque se pasó."}]:[
+   {t:"Es cruel, pero hay que levantarse",fx:[["all",2]],rx:"El vestuario agradece el apoyo."},
+   {t:"Los que han fallado tienen mi confianza",fx:[["all",3],["L","DEL",1]],rx:"Gesto que protege a los lanzadores."},
+   {t:"Tendremos que entrenar mejor los penaltis",fx:[["all",-2]],rx:"Se percibe como una crítica velada."}]});
   else if(R==="d")q.push({q:`Empate ${x.gf}-${x.ga} ante ${x.opp}. ¿Sabe a poco?`,o:[
    {t:"Un punto es un punto",fx:[["all",1]],rx:"Tono conciliador."},
    {t:"Teníamos que haber ganado",fx:[["all",-1],["L","DEL",-2]],rx:"Se nota la exigencia."},
@@ -2126,6 +2134,10 @@ function pressQs(x){
    {t:"Sí, vamos a por todas",fx:[["all",2],["hype",1]],rx:"Titulares positivos."},
    {t:"Iremos partido a partido",fx:[["all",1]],rx:"Respuesta de manual."},
    {t:"Habrá que ver cómo llegamos",fx:[["all",-2],["conf",-1]],rx:"La duda se cuela en el vestuario."}]});
+  if(x.pk)q.splice(1,0,{q:"¿Quién debía lanzar y por qué eligió ese orden de penaltis?",o:[
+   {t:"Lanzaron los que mejor se veían en los entrenos",fx:[["all",1]],rx:"Explicación razonable."},
+   {t:"Los jugadores se ofrecieron y confié en ellos",fx:[["all",2]],rx:"Se refuerza la confianza del grupo."},
+   {t:"Prefiero no desvelar detalles",fx:[["conf",1]],rx:"Respuesta evasiva."}]});
   return q.slice(0,3);
 }
 function pressApply(fx){
@@ -2288,7 +2300,7 @@ function showMatchStats(){
    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:center"><div style="flex:1">${crest(h,40)}<br><strong class="c" style="font-size:12px">${h.n}</strong></div><div class="sc">${m.h.gl} - ${m.a.gl}</div><div style="flex:1">${crest(a,40)}<br><strong class="k" style="font-size:12px">${a.n}</strong></div></div>
    <div style="display:flex;gap:6px;margin:10px 0">${tab("res","📊 Resumen")}${tab("h","🏠 "+h.s)}${tab("a","✈️ "+a.s)}</div>
    <div style="max-height:56vh;overflow:auto">${body}</div>
-   ${!m.pr?`<button type="button" data-a="prs" style="width:100%;margin-top:10px">🎤 Rueda de prensa</button>`:""}<button type="button" class="p" data-a="mend" style="width:100%;margin-top:8px">Continuar</button></div>`;
+   ${!m.pr&&!(m.x&&m.x.ko&&m.h.gl===m.a.gl&&!m.x.pk)?`<button type="button" data-a="prs" style="width:100%;margin-top:10px">🎤 Rueda de prensa</button>`:""}<button type="button" class="p" data-a="mend" style="width:100%;margin-top:8px">${m.x&&m.x.ko&&m.h.gl===m.a.gl&&!m.x.pk?"🥅 Ir a los penaltis":"Continuar"}</button></div>`;
   $("mod").classList.remove("hide");
 }
 function paintMatch(ev){
