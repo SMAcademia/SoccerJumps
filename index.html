@@ -1286,7 +1286,7 @@ function weekEnd(m,extra){
   S.md++;if(S.ntV&&S.md>=4){try{ntVRes(1);}catch(e){}}
   try{penTick();}catch(e){}
   stfTick(c);
-  {const wo=winOpen();if(S.winPrev!==undefined&&wo!==S.winPrev){log(wo?"🔓 Se abre el mercado de fichajes.":"🔒 Se cierra el mercado de fichajes.");}if(wo&&(S.pact||[]).length)try{pactRun();}catch(e){}S.winPrev=wo;}
+  {const wo=winOpen();if(S.winPrev!==undefined&&wo!==S.winPrev){log(wo?"🔓 Se abre el mercado de fichajes.":"🔒 Se cierra el mercado de fichajes.");}if((S.pact||[]).length&&(wo||S.pact.some(pactOver)))try{pactRun();}catch(e){}S.winPrev=wo;}
   if(S.md>4&&(S.md-1)%4===0&&S.md<=NR()+1)monthAward();
   if(S.md>1&&(S.md-1)%6===0&&S.md<=NR())boardCheck();
   c.ros.forEach(p=>{if(!pl.has(p.id))p.fm=(p.fm||0)*.92;});
@@ -3009,10 +3009,11 @@ function ngSend(){
 }
 const fRights=(p,fee)=>p&&p.fo?+(fee*.2).toFixed(1):0;
 function pactAdd(){const p=NG.p,k=NG.k;S.pact=(S.pact||[]).filter(x=>x.pid!==p.id);
- S.pact.push({kind:NG.kind,pid:p.id,kid:k.i,ph:NG.ph,ask:NG.ask,o:JSON.parse(JSON.stringify(NG.o)),pn:p.n,kn:k.n,d:S.md});
+ S.pact.push({kind:NG.kind,pid:p.id,kid:k.i,ph:NG.ph,ask:NG.ask,o:JSON.parse(JSON.stringify(NG.o)),pn:p.n,kn:k.n,d:S.md,sea:S.sea});
  NG.done="ok";ngLog("🤝 Acuerdo cerrado. Se hará efectivo cuando se abra el mercado.");
  log(`🤝 Acuerdo cerrado por ${p.n} con ${k.n} (${NG.kind==="sellout"?"venta":NG.kind==="loanout"||NG.kind==="loanin"?"cesión":"fichaje"}); se materializa al abrir el mercado.`);toast("🤝 Acuerdo pendiente de que abra el mercado");save();render();ngDraw();}
-function pactRun(){const L=S.pact||[];S.pact=[];if(!L.length)return;const c=me(),sv=NG;let ok=[],ko=[];
+const pactOver=x=>x.sea!=null?x.sea<S.sea:x.d>S.md;
+function pactRun(){const all=S.pact||[],L=winOpen()?all:all.filter(pactOver);S.pact=winOpen()?[]:all.filter(x=>!pactOver(x));if(!L.length)return;const c=me(),sv=NG;let ok=[],ko=[];
  L.forEach(a=>{const inc=["sign","clause","loanin"].includes(a.kind),k=S.clubs[a.kid];let p;
   if(inc){const f=findPC(a.pid);p=f&&f.k===k?f.p:null;if(!p)return ko.push(`${a.pn}: ya no está en ${a.kn}`);if(c.ros.length>=MAXS)return ko.push(`${a.pn}: plantilla completa`);}
   else{p=c.ros.find(x=>x.id===a.pid);if(!p||p.loan)return ko.push(`${a.pn}: ya no está disponible`);if(c.ros.length<=MINS)return ko.push(`${a.pn}: plantilla mínima`);}

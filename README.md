@@ -447,3 +447,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - v122: nueva pestaña 🩺 Bajas (lesiones, salud mental, sancionados, apartados, selección, cedidos) con tratamiento desde ahí; el tratamiento mental usa su propio marcador y avisa si falta Psicólogo.
 - v123: reglamento de filiales — dos equipos del mismo club no pueden estar en la misma categoría (primer equipo > B > C); se corrige al cerrar cada temporada y avisa en las noticias.
 - v124: los acuerdos de traspaso cerrados con el mercado cerrado se ejecutan siempre que el mercado esté abierto (también tras empezar una temporada nueva), no solo en el instante en que se abre.
+- v125: acuerdos de traspaso pendientes de una temporada anterior se ejecutan aunque el mercado esté cerrado (compensa el fallo del inicio de temporada).
