@@ -1673,6 +1673,7 @@ function recordRes(ev,[h,a],hg,ag,pen,w){
     return;
   }
   ev.w=ev.w||[];ev.w.push(w);
+  if(ev.k==="cup"){const C0=S.cup;C0.br=C0.br||[];(C0.br[ev.r]=C0.br[ev.r]||[]).push({h,a,hg,ag,p:pen?(typeof pen==="string"?pen:"p"):"",w});}
   const C=ev.k==="cup"?S.cup:S[ev.k];C.log[ev.r]=C.log[ev.r]||[];C.log[ev.r].push(t);
 }
 function simPair(ev,pr){
@@ -1757,7 +1758,7 @@ function copView(v){
     const C=S.cup;
     h+=`<strong class="c">${cupNm()}</strong><div class="m" style="font-size:11px;margin:4px 0">${S.cup.cv===2?"64 equipos de todas las divisiones":"32 equipos"} · eliminatoria a partido único; el de menor categoría juega en casa.</div>`;
     h+=C.champ!==null?`<div class="y" style="margin:6px 0">Campeón: <b>${cn(C.champ)}</b></div>`:`<div class="m" style="font-size:12px">Próxima ronda: <b>${cupN()[C.r]}</b> (${evWhen(S.ev.find(e=>e.k==="cup"&&e.r===C.r))}) · ${C.alive.includes(S.me)?"<b class='g'>sigues vivo</b>":"<b class='k'>eliminado</b>"}</div>`;
-    h+=rowsOf(C.log,cupN());
+    h+=cupBracket()+`<details style="margin-top:8px"><summary class="m" style="font-size:12px">📋 Ver resultados en lista</summary>${rowsOf(C.log,cupN())}</details>`;
   }else{
     const L=S[COPV];
     h+=`<strong class="c">${EUK[COPV]}</strong><div class="m" style="font-size:11px;margin:4px 0">36 equipos · fase liga de 8 jornadas: top 8 a octavos, 9º–24º juegan play-off, resto eliminado. Clasificados de España: ${L.q.length?L.q.map(i=>cs(i)).join(", "):"—"}.</div>`;
@@ -1768,6 +1769,37 @@ function copView(v){
     if(!L.inC)h+=`<div class="m" style="font-size:11px;margin-top:6px">Tu club no juega la ${EUK[COPV]} esta temporada. ${COPV==="cl"?"Champions: termina entre los 4 primeros":"Europa League: termina 5º o 6º"} de Primera.</div>`;
   }
   h+="</div></div></div>";v.innerHTML=h;
+  const bk=v.querySelector("#brk");if(bk){bk.scrollLeft=+bk.dataset.sx||0;bk.scrollTop=+bk.dataset.sy||0;}
+}
+/* cuadro del torneo de Copa */
+let COPALL=false;
+function cupBracket(){
+  const C=S.cup,names=cupN(),R=names.length,br=C.br||[],rounds=[];
+  for(let r=0;r<R;r++){if(br[r]&&br[r].length)rounds[r]=br[r].map(x=>({...x}));else if(r===C.r&&C.champ===null&&C.pairs&&C.pairs.length)rounds[r]=C.pairs.map(([h,a])=>({h,a,hg:null,ag:null,p:"",w:null}));}
+  let L=-1;rounds.forEach((x,r)=>{if(x)L=r;});
+  if(L<0)return `<div class="m" style="font-size:12px">El cuadro se dibujará cuando se juegue la primera ronda de esta temporada.</div>`;
+  const ord=[];ord[L]=rounds[L];
+  for(let r=L-1;r>=0;r--){const nx=ord[r+1]||[];const key=m=>{const j=nx.findIndex(n=>n.h===m.w||n.a===m.w);return j<0?999:j;};ord[r]=[...(rounds[r]||[])].sort((a,b)=>key(a)-key(b));}
+  const r0=COPALL?0:Math.max(0,Math.min(L,R-1)-2),H=52,BW=128,GP=28,TOP=24,n0=Math.max(ord[r0]?ord[r0].length:0,1),Y=[];let myY=-1;
+  for(let r=r0;r<R;r++){Y[r]=[];const n=Math.max(1,Math.round(n0/Math.pow(2,r-r0)));for(let k=0;k<n;k++)Y[r][k]=r===r0?k*H:(Y[r-1][2*k]+Y[r-1][2*k+1])/2;}
+  const W=(R-r0)*(BW+GP)-GP,HT=TOP+n0*H;
+  const dv=i=>{const k=S.clubs[i];if(!k)return"";let t=1;try{t=tier(k.div)+1;}catch(e){}return t+"ª";};
+  const row=(i,g,win)=>{const me=i===S.me;return `<div style="display:flex;justify-content:space-between;align-items:center;height:19px;padding:0 5px;font-size:11px;${me?"color:#00f3ff;":""}${win?"font-weight:800;":"opacity:.75;"}"><span style="white-space:nowrap;overflow:hidden"><span style="font-size:8px;opacity:.7;margin-right:3px">${dv(i)}</span>${cs(i)}</span><span>${g==null?"":g}</span></div>`;};
+  let boxes="",lines="";
+  for(let r=r0;r<R;r++){
+    const x=(r-r0)*(BW+GP);boxes+=`<div style="position:absolute;left:${x}px;top:0;width:${BW}px;text-align:center;font-size:11px;font-weight:700;color:#facc15">${names[r]}</div>`;
+    const n=Y[r].length;
+    for(let k=0;k<n;k++){
+      const y=TOP+Y[r][k]+(H-42)/2,m=ord[r]&&ord[r][k],mine=m&&(m.h===S.me||m.a===S.me);if(mine)myY=y;
+      if(m){const dn=m.w!=null;const hw=dn&&m.w===m.h,aw=dn&&m.w===m.a;
+        boxes+=`<div style="position:absolute;left:${x}px;top:${y}px;width:${BW}px;height:40px;background:#0b1220;border:1px solid ${mine?"#00f3ff":"#1e293b"};border-radius:6px;overflow:hidden">${row(m.h,m.hg,hw)}${row(m.a,m.ag,aw)}${m.p?`<div style="position:absolute;right:3px;top:12px;font-size:8px;color:#facc15">${m.p==="p"?"pen.":"p "+m.p}</div>`:""}</div>`;}
+      else boxes+=`<div style="position:absolute;left:${x}px;top:${y}px;width:${BW}px;height:40px;border:1px dashed #1e293b;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#475569">por decidir</div>`;
+      if(r<R-1){const y2=TOP+Y[r+1][k>>1]+H/2,y1=y+20,x1=x+BW,x2=x+BW+GP,xm=x1+GP/2;lines+=`<path d="M${x1} ${y1} H${xm} V${y2} H${x2}" fill="none" stroke="${mine?"#00f3ff":"#334155"}" stroke-width="1.2"/>`;}
+    }
+  }
+  const ch=C.champ!=null?`<div class="y" style="margin-top:6px;text-align:center">🏆 Campeón: <b>${cn(C.champ)}</b></div>`:"";
+  const tg=`<div style="display:flex;gap:6px;margin-top:6px"><button type="button" data-a="cball" style="font-size:11px">${COPALL?"🔍 Ver solo las últimas rondas":"🧩 Ver cuadro completo"}</button></div>`;
+  return tg+`<div id="brk" data-sx="${COPALL?Math.max(0,(L-1)*(BW+GP)):0}" data-sy="${myY>0?Math.max(0,myY-120):0}" style="overflow:auto;max-height:70vh;border:1px solid #1e293b;border-radius:8px;margin-top:6px"><div style="position:relative;width:${W}px;height:${HT}px;margin:6px"><svg width="${W}" height="${HT}" style="position:absolute;left:0;top:0">${lines}</svg>${boxes}</div></div>${ch}<div class="m" style="font-size:10px;margin-top:4px">Desliza el cuadro · 1ª / 2ª = división · tu equipo en cian.</div>`;
 }
 
 /* ============ TANDA DE PENALTIS (eliminatorias) ============ */
@@ -4460,6 +4492,7 @@ const ACT={
  },
  pevr:d=>pevRes(+d.o),
  pfur:d=>pfuRes(+d.o),
+ cball:()=>{COPALL=!COPALL;render();},
  xfx:()=>{$("mod").classList.add("hide");if(XQ.length)xferNext();else render();},
  pcx:d=>{S.pact=(S.pact||[]).filter(x=>x.pid!==d.p);toast("Acuerdo cancelado");save();render();},
  olx:d=>{S.ol=olList().filter(x=>x!==d.p);save();render();},

@@ -443,3 +443,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - v118: arreglo de estadísticas/tiros a cero (colisión de S.pf), mensaje de petición duplicado, y posiciones libres al cambiar de rol en partido (respeta lado izq/der y evita solapes).
 - v119: la rueda de prensa de eliminatorias empatadas sale después de la tanda de penaltis (antes solo "Ir a los penaltis"), con preguntas sobre la tanda.
 - v120: las sanciones graves (agresión, insultos…) son motivo de peso para apartar a un jugador (más si es reincidente) y el vestuario lo respalda; Premio Fair Play al equipo con menos tarjetas de la liga (prima sustancial).
+- v121: cuadro del torneo de Copa dibujado (rondas, cruces, resultados, división de cada equipo); por defecto las últimas 3 rondas, botón para ver el cuadro completo. Se rellena con las copas nuevas.
