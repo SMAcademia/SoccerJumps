@@ -1286,7 +1286,7 @@ function weekEnd(m,extra){
   S.md++;if(S.ntV&&S.md>=4){try{ntVRes(1);}catch(e){}}
   try{penTick();}catch(e){}
   stfTick(c);
-  {const wo=winOpen();if(S.winPrev!==undefined&&wo!==S.winPrev){log(wo?"🔓 Se abre el mercado de fichajes.":"🔒 Se cierra el mercado de fichajes.");if(wo)try{pactRun();}catch(e){}}S.winPrev=wo;}
+  {const wo=winOpen();if(S.winPrev!==undefined&&wo!==S.winPrev){log(wo?"🔓 Se abre el mercado de fichajes.":"🔒 Se cierra el mercado de fichajes.");}if(wo&&(S.pact||[]).length)try{pactRun();}catch(e){}S.winPrev=wo;}
   if(S.md>4&&(S.md-1)%4===0&&S.md<=NR()+1)monthAward();
   if(S.md>1&&(S.md-1)%6===0&&S.md<=NR())boardCheck();
   c.ros.forEach(p=>{if(!pl.has(p.id))p.fm=(p.fm||0)*.92;});
