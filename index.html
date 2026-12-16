@@ -566,7 +566,7 @@ function quickGame(hi,ai){
   const pois=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random();}while(p>L&&k<12);return k-1;};
   const hg=pois(1.45*Math.exp(d/22)*(h.sf||1)),ag=pois(1.1*Math.exp(-d/22)*(a.sf||1));
   const sc=(k,n)=>{for(let i=0;i<n;i++){const w=k.ros.map(p=>p.p==="DEL"?5:p.p==="MED"?2:p.p==="DEF"?.6:0),t=w.reduce((x,y)=>x+y,0);let r=Math.random()*t,j=0;while(j<w.length-1&&(r-=w[j])>0)j++;k.ros[j].g=(k.ros[j].g||0)+1;}};
-  sc(h,hg);sc(a,ag);applyResult(hi,ai,hg,ag);
+  sc(h,hg);sc(a,ag);[h,a].forEach(k=>{k.cy=(k.cy||0)+pois(1.7);if(Math.random()<.07)k.cr=(k.cr||0)+1;});applyResult(hi,ai,hg,ag);
 }
 function simGame(hi,ai){
   if(isQk(S.clubs[hi])&&isQk(S.clubs[ai]))return quickGame(hi,ai);
@@ -967,11 +967,11 @@ function step(m){
     if(Math.random()<.011){
       const cand=t.slots.filter(s=>!s.out&&ROLES[s.r].g!=="POR");const s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
       t.yc[p.id]=(t.yc[p.id]||0)+1;t.cd.push([p.id,"y"]);if(!m.pre&&t.yc[p.id]===1){if(m.x)p.ycx=(p.ycx||0)+1;else p.yc=(p.yc||0)+1;}
-      if(t.yc[p.id]>=2){s.out=true;t.cd.push([p.id,"r"]);t.mo[p.id]=m.min;if(t.isMe&&!m.pre)ban(m,p,1,"Doble amarilla: sanción automática");ev.push({t:"r",min:m.min,sd,tx:`🟥 Doble amarilla y expulsión de ${p.n} (${t.c.s}).`});}
-      else{ev.push({t:"y",min:m.min,sd,tx:`🟨 Amarilla para ${p.n} (${t.c.s}).`});if(t.isMe&&!m.pre){if(m.x){if(p.ycx>=2){p.ycx=0;ban(m,p,1,"Acumulación de 2 amarillas en Copa/Europa");}}else if(p.yc>=5){p.yc=0;ban(m,p,1,"Acumulación de 5 amarillas en liga");}}}
+      if(t.yc[p.id]>=2){if(!m.x&&!m.pre)t.c.cr=(t.c.cr||0)+1;s.out=true;t.cd.push([p.id,"r"]);t.mo[p.id]=m.min;if(t.isMe&&!m.pre)ban(m,p,1,"Doble amarilla: sanción automática");ev.push({t:"r",min:m.min,sd,tx:`🟥 Doble amarilla y expulsión de ${p.n} (${t.c.s}).`});}
+      else{if(!m.x&&!m.pre)t.c.cy=(t.c.cy||0)+1;ev.push({t:"y",min:m.min,sd,tx:`🟨 Amarilla para ${p.n} (${t.c.s}).`});if(t.isMe&&!m.pre){if(m.x){if(p.ycx>=2){p.ycx=0;ban(m,p,1,"Acumulación de 2 amarillas en Copa/Europa");}}else if(p.yc>=5){p.yc=0;ban(m,p,1,"Acumulación de 5 amarillas en liga");}}}
     }else if(Math.random()<.0012*(t.isMe?1-.3*ef("Psicólogo"):1)){
       const cand=t.slots.filter(s=>!s.out&&ROLES[s.r].g!=="POR");const s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
-      s.out=true;t.cd.push([p.id,"r"]);t.mo[p.id]=m.min;if(t.isMe&&!m.pre){const a0=pickW(RJ);ban(m,p,a0[1],a0[0],1);}ev.push({t:"r",min:m.min,sd,tx:`🟥 ¡Roja directa a ${p.n} (${t.c.s})!`});
+      if(!m.x&&!m.pre)t.c.cr=(t.c.cr||0)+1;s.out=true;t.cd.push([p.id,"r"]);t.mo[p.id]=m.min;if(t.isMe&&!m.pre){const a0=pickW(RJ);ban(m,p,a0[1],a0[0],1);}ev.push({t:"r",min:m.min,sd,tx:`🟥 ¡Roja directa a ${p.n} (${t.c.s})!`});
     }
     /* lesiones (solo del club del usuario) */
     if(t.isMe&&Math.random()<.0006*(1-.08*(S.obras.Cesped-1))*(1-.0015*S.tr.fis)*(1-.2*ef("Médico"))*(1-.06*(S.obras.Gimnasio||0))){
@@ -998,7 +998,8 @@ const subsLeft=(m,t)=>(m.pre?7:5)-Object.keys(t.mi).length;
 const canSub=(m,t)=>subsLeft(m,t)>0&&(m.pre||m.min===45||t.wl.includes(m.min)||t.wl.length<3);
 const RJ=[["Entrada violenta por detrás",2,.4],["Juego peligroso",2,.25],["Protestas e insultos al árbitro",3,.18],["Agresión a un rival",4,.1],["Agresión grave y conducta violenta",5,.07]];
 function pickW(L){let r=Math.random(),a=0;for(const x of L){a+=x[2];if(r<a)return x;}return L[0];}
-function ban(m,p,g,why,com){if(m.x)p.susx=Math.max(p.susx||0,g);else p.sus=Math.max(p.sus||0,g);m.cm.push({id:p.id,n:p.n,g,why,com:!!com,x:!!m.x});}
+function ban(m,p,g,why,com){if(com&&g>=3&&typeof S!=="undefined"){const r=p.gr&&S.day-p.gr.l<=300?p.gr.n+1:1;p.gr={l:S.day,n:r,u:0};}
+  if(m.x)p.susx=Math.max(p.susx||0,g);else p.sus=Math.max(p.sus||0,g);m.cm.push({id:p.id,n:p.n,g,why,com:!!com,x:!!m.x});}
 function discLog(m){(m.cm||[]).forEach(c=>log(`⚖️ Comité de Disciplina: ${c.n} sancionado ${c.g} partido${c.g>1?"s":""}${c.x?" de Copa/Europa":""} (${c.why}).`));}
 function doSub(m,sd,slot,q){const t=m[sd];if(!m.pre&&m.min!==45&&!t.wl.includes(m.min))t.wl.push(m.min);t.mo[slot.pid]=m.min;t.mi[q.id]=m.min;slot.pid=q.id;t.subs--;t.played.add(q.id);}
 function chance(m,sd,t,ot,T,O,ev){
@@ -1130,6 +1131,7 @@ function calcAwards(){
   const cw=best(ks,cs);if(cw)mk("Entrenador del Año",null,cw,1.5*f,`${pos[cw.i]}º (esperado ${ex[cw.i]}º)`);
   const rv=best(ks.filter(k=>ex[k.i]>=Math.ceil(ks.length*.45)&&ex[k.i]-pos[k.i]>=4),k=>ex[k.i]-pos[k.i]+Math.random()*.1);
   if(rv)mk("Equipo Revelación",null,rv,1*f,`${pos[rv.i]}º (esperado ${ex[rv.i]}º)`);
+  {const fp=best(ks.filter(k=>k.pj>=N*.6),k=>-((k.cy||0)+3*(k.cr||0))+Math.random()*.01);if(fp){mk("Premio Fair Play",null,fp,2.5*f,`${fp.cy||0} amarillas y ${fp.cr||0} rojas`);if(fp.i===S.me){S.conf=clamp(S.conf+3,0,100);S.hype=clamp(S.hype+.05,0,1);}}}
   return out;
 }
 
@@ -2016,7 +2018,7 @@ function endSeason(){
   try{ntAfter(notes,done||fired);}catch(e){S.ntT=null;}
   S.fin={sea:S.sea,pos,champ:champ.n,objOk,obj:S.obj,prize,div:d,mv,top:top&&top.g>0?`${top.n} (${top.cs}) ${top.g} goles`:"—",notes,last:done||fired,jobs:!!S.jobs};
   log(`🏁 T${S.sea} terminada: ${pos}º (${objOk?"objetivo cumplido":"objetivo fallado"}). Premio €${prize}M.${S.fdc?` Fondo de solidaridad de la liga: €${S.fdc}M.`:""}`);
-  S.sea++;S.md=1;
+  S.clubs.forEach(k=>{k.cy=0;k.cr=0;});S.sea++;S.md=1;
   if(done){S.over=true;if(!fired)S.sea=MAXSEA;S.md=NR()+1;S.fired=fired;}else{setFix();setComps();S.obj=calcObj();genMkt();S.ss=newSS();S.pf=0;S.ab=null;S.penq=null;genSpn();genBoard();genPre();try{autoApply(true);}catch(e){}if(!S.tv)genTv();S.offers=genOffers(objOk&&pos<=Math.ceil(ord.length*.5));if(S.offers.length)notes.push(`🧳 Has recibido ${S.offers.length} oferta(s) para entrenar a otros clubes (pestaña 💼 Club).`);}
   save();render();openSeasonModal();
 }
@@ -3094,7 +3096,7 @@ function plCard(){
    <div style="font-size:12px">Ánimo: <b class="${morOf(p)>=60?"g":morOf(p)>=45?"y":"k"}">${morOf(p)}</b> <span class="m">(tendencia → ${Math.round(m.v)})</span></div><div class="bar" style="margin:4px 0"><i style="width:${morOf(p)}%"></i></div>
    ${m.pr.map(([a,b])=>`<div style="font-size:11px;display:flex;justify-content:space-between"><span class="m">${a}</span><b class="${b>=0?"g":"k"}">${b>0?"+":""}${b}</b></div>`).join("")}
    <div style="font-size:12px;margin-top:8px"><b class="y">Temporada:</b> ${p.mp||0} partidos · ${p.g||0} goles · ${p.as||0} asist.${p.p==="POR"||p.p==="DEF"?` · ${p.cs||0} porterías a cero`:""} · ${p.mp?Math.round((p.w||0)/p.mp*100):0}% victorias</div>`;}
-  else if(tab==="ap"){const mo=PLT.mot||"Indisciplina";h=`<div class="y" style="font-size:12px;margin:6px 0">Apartar / sancionar a ${p.n}</div><div class="m" style="font-size:11px">Motivo${justif(p)?" (hay un incidente reciente: castigo justificado)":" (sin incidente reciente: el vestuario puede verlo injusto)"}:</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0">${["Indisciplina","Bajo rendimiento","Conflicto con compañeros","Ajuste táctico"].map(m=>`<button type="button" class="${mo===m?"p":""}" data-a="plmot" data-m="${m}" style="font-size:11px">${m}</button>`).join("")}</div>
+  else if(tab==="ap"){const mo=PLT.mot||"Indisciplina";h=`<div class="y" style="font-size:12px;margin:6px 0">Apartar / sancionar a ${p.n}</div><div class="m" style="font-size:11px">Motivo${graveOf(p)?(reincOf(p)?" (sanción grave reciente y reincidente: motivo de peso, el vestuario lo respalda)":" (sanción grave reciente: motivo de peso, el vestuario lo entiende)"):justif(p)?" (hay un incidente reciente: castigo justificado)":" (sin incidente reciente: el vestuario puede verlo injusto)"}:</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0">${["Indisciplina","Bajo rendimiento","Conflicto con compañeros","Ajuste táctico"].map(m=>`<button type="button" class="${mo===m?"p":""}" data-a="plmot" data-m="${m}" style="font-size:11px">${m}</button>`).join("")}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-a="apt" data-p="${p.id}" data-k="fine">💶 Multa (4 sem. de sueldo)</button><button type="button" data-a="apt" data-p="${p.id}" data-k="a2">🚫 2 partidos</button><button type="button" data-a="apt" data-p="${p.id}" data-k="a5">🚫 5 partidos</button><button type="button" data-a="apt" data-p="${p.id}" data-k="a10">🚫 10 partidos</button></div>`;}
   else{const exp=t.yrs<=1&&!l;h=`<table style="margin-top:6px">${[["Rol en el equipo",roleTag(p,c)],["Salario",`${(t.sal*1000).toFixed(1)} k€/sem`],["Contrato",`${t.yrs} temporada(s)${exp?" ⚠️":""}`],["Cláusula de rescisión",`€${t.clause}M`],["Prima por gol",`${(t.gb*1000).toFixed(0)} k€`],["Prima portería imbatida",`${(t.cb*1000).toFixed(0)} k€`],["Prima por victoria",`${(t.wb*1000).toFixed(0)} k€`],["Prima objetivos",`${(t.ob*1000).toFixed(0)} k€`],["Derechos de imagen",`${t.img}% jugador`],["Reventa",t.rs?`${t.rs}% para ${t.rsTo}`:"—"],...(p.a<=21?[["Residencia",t.resi?"incluida":"no"],["Familia",t.fam?"viajes incluidos":"no"]]:[]),["Valor de mercado",`€${p.val}M`]].map(([a,b])=>`<tr><td class="m">${a}</td><td><b>${b}</b></td></tr>`).join("")}</table>
    ${l?`<div class="y" style="font-size:12px;margin-top:6px">🔁 ${l.dir==="in"?`Cedido por ${S.clubs[l.from].n}`:`Cedido a ${S.clubs[l.to].n}`} · ${l.left} temp. · receptor paga ${l.pct}% · penalización €${l.pen}M</div>`:""}
@@ -3121,13 +3123,16 @@ function incidentTick(c){if(S.day<-10||Math.random()>.07)return;
  const cpt=capIds(c).map(i=>c.ros.find(x=>x.id===i)).find(x=>x&&x!==p);
  inbPush({ic:"⚠️",from:"Capitán / vestuario",cp:cpt?cpt.id:null,sub:`${p.n} ${d}`,pv:"Decide cómo actuar",body:`${cpt?"El capitán "+cpt.n+" te avisa: ":""}${p.n} (${p.p} ${p.o}) ${d}. El vestuario espera tu reacción. Ignorarlo puede hundir la disciplina.`,
   ac:`<button type="button" data-a="inc" data-p="${p.id}" data-o="talk">🗣 Charla</button><button type="button" data-a="inc" data-p="${p.id}" data-o="fine">💶 Multa</button><button type="button" data-a="inc" data-p="${p.id}" data-o="apt">🚫 Apartar 2 partidos</button><button type="button" data-a="inc" data-p="${p.id}" data-o="ign">Ignorar</button>`});}
-const justif=p=>!!(p.flag&&S.day-p.flag.d<=21);
+const graveOf=p=>!!(p.gr&&!p.gr.u&&S.day-p.gr.l<=35),reincOf=p=>graveOf(p)&&p.gr.n>=2;
+const justif=p=>!!(p.flag&&S.day-p.flag.d<=21)||graveOf(p);
 function sanction(p,kind,why){const c=me(),t=ct(p),j=justif(p);let m=0,msg="";
  if(kind==="fine"){const f=+(t.sal*4).toFixed(3);c.cash=+(c.cash+f).toFixed(3);m=-4;msg=`multa de ${(f*1000).toFixed(0)} k€`;}
  else{const n=kind==="a2"?2:kind==="a5"?5:10;p.apt={left:n,why};m=-(3+n*.7);msg=`apartado ${n} partidos`;if(S.slots.some(x=>x.pid===p.id))S.slots=autoSlots(c,S.form,true);}
+ const gv=graveOf(p),rc=reincOf(p);
  if(!j)m-=6;p.mor=Math.round(clamp(morOf(p)+m,5,100));
- if(j){S.conf=clamp(S.conf+1,0,100);delete p.flag;}else S.conf=clamp(S.conf-1,0,100);
- log(`⚖️ ${p.n}: ${msg}${why?` (${why})`:""}${j?"":" · castigo sin motivo claro, el vestuario lo nota"}.`);}
+ if(j){S.conf=clamp(S.conf+1+(gv?1:0)+(rc?1:0),0,100);delete p.flag;}else S.conf=clamp(S.conf-1,0,100);
+ if(gv){c.ros.forEach(q=>{if(q!==p&&!q.loan)q.mor=Math.round(clamp(morOf(q)+(rc?2:1),5,100));});p.gr.u=1;}
+ log(`⚖️ ${p.n}: ${msg}${why?` (${why})`:""}${gv?(rc?" · reincidente: el vestuario respalda tu mano dura":" · el vestuario respalda la medida"):j?"":" · castigo sin motivo claro, el vestuario lo nota"}.`);}
 function releaseCost(p){const t=ct(p);return+(t.sal*38*t.yrs*.6+(p.val||0)*.04).toFixed(2);}
 /* ofertas de otros clubes */
 function bidPool(){const cl=S.cl&&S.cl.teams||[],el=S.el&&S.el.teams||[];return S.clubs.filter(k=>k.i!==S.me&&(k.div>0&&k.ros.length>=11&&((k.div!==3&&!k.par&&tdist(k)<=1)||cl.includes(k.i)||el.includes(k.i))));}

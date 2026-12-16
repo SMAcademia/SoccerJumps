@@ -442,3 +442,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - v117: pantallas de fichaje/salida también para acuerdos diferidos, cláusulas pagadas por la IA y cesiones recuperadas; peticiones inesperadas de jugadores (minutos, sustituir a un compañero, titularidad por lesión/sanción) con respuestas del míster y valoración del jugador tras el partido.
 - v118: arreglo de estadísticas/tiros a cero (colisión de S.pf), mensaje de petición duplicado, y posiciones libres al cambiar de rol en partido (respeta lado izq/der y evita solapes).
 - v119: la rueda de prensa de eliminatorias empatadas sale después de la tanda de penaltis (antes solo "Ir a los penaltis"), con preguntas sobre la tanda.
+- v120: las sanciones graves (agresión, insultos…) son motivo de peso para apartar a un jugador (más si es reincidente) y el vestuario lo respalda; Premio Fair Play al equipo con menos tarjetas de la liga (prima sustancial).
