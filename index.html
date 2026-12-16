@@ -977,9 +977,9 @@ function step(m){
     }
     /* lesiones (solo del club del usuario) */
     if(t.isMe&&m.live&&!m.injq){const hs=t.slots.find(z=>z.hurtOn&&!z.out),hp=hs&&t.c.ros.find(x=>x.id===hs.pid);if(hp&&Math.random()<.03){hp.inj+=rnd(2,4);delete hs.hurtOn;m.injq={sd,pid:hp.id,min:m.min,ag:1};ev.push({t:"i",min:m.min,sd,tx:`🚑 ${hp.n} se resiente de la lesión: ahora son ${hp.inj} jornadas.`});}}
-    if(t.isMe&&!m.injq&&Math.random()<.0006*(1-.08*(S.obras.Cesped-1))*(1-.0015*S.tr.fis)*(1-.2*ef("Médico"))*(1-.06*(S.obras.Gimnasio||0))){
+    if(t.isMe&&!m.injq&&Math.random()<.0017*(1-.08*(S.obras.Cesped-1))*(1-.0015*S.tr.fis)*(1-.2*ef("Médico"))*(1-.06*(S.obras.Gimnasio||0))){
       const cand=t.slots.filter(s=>!s.out),s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
-      p.inj=Math.max(1,Math.round(rnd(1,5)*inj7()));
+      p.inj=Math.max(1,Math.round((Math.random()<.12?rnd(6,12):rnd(1,5))*inj7()));
       ev.push({t:"i",min:m.min,sd,tx:`🚑 Lesión de ${p.n}: baja ${p.inj} jornada(s).`});
       if(m.live&&!m.injq&&!(m.skip&&p.inj<=1)){m.injq={sd,pid:p.id,min:m.min};ev.push({t:"x",min:m.min,sd,tx:`⏸ Juego detenido: ${p.n} no puede continuar con normalidad.`});}
       else{const sub=bestSub(t,s);
@@ -1272,7 +1272,7 @@ function weekEnd(m,extra){
     if(!extra){if(p.inj>0){p.inj--;if(p.inj>0&&Math.random()<.3*ef("Médico"))p.inj--;}if(p.sus>0)p.sus--;}else if(p.susx>0)p.susx--;
     const cost=pl.has(p.id)?rnd(6,10)+(S.sty.press-1)*2:0;
     p.e=Math.round(clamp(p.e-cost,25,100));
-    if(pl.has(p.id)&&p.inj<=0&&Math.random()<.02*(1+(100-p.e)/150)*(1-.003*S.tr.fis)*(1-.05*(S.obras.Gimnasio||0))){p.inj=Math.max(1,Math.round(rnd(1,4)*inj7()));log(`🚑 ${p.n} se lesiona tras el partido (${p.inj}j).`);}
+    if(pl.has(p.id)&&p.inj<=0&&Math.random()<.035*(1+(100-p.e)/150)*(1-.003*S.tr.fis)*(1-.05*(S.obras.Gimnasio||0))){p.inj=Math.max(1,Math.round(rnd(1,4)*inj7()));log(`🚑 ${p.n} se lesiona tras el partido (${p.inj}j).`);}
   });
   if(extra){const e=econ(m.h.isMe,0,m.a.c);c.cash=+(c.cash+(m.h.isMe?e.gate:0)).toFixed(2);return;}
   /* economía */
