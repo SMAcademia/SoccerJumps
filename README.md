@@ -454,3 +454,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 88: más lesiones: en partido (x2,8, con un 12% de graves de 6-12 jornadas) y tras el partido (x1,75); ≈0,5 por partido.
 - Fase 89: ofertas por jugadores de los filiales (compra); solo se traspasan si las aceptas o negocias tú; la IA nunca los mueve sola.
 - Fase 90: ofertas por jugadores del filial también de cesión; llevan bonos (debut con el primer equipo, convocatoria con la absoluta, 20 partidos) que cobras si se cumplen en 2 temporadas; cesión del filial con vuelta u opción de compra al acabar la temporada.
+- Fase 91: Plantilla y Táctica muestran las posiciones adquiridas con su %; en Táctica cada titular indica a qué % rinde en su puesto y por qué (posición entrenada, línea, pierna débil); borde naranja = pequeña penalización, rosa = menos del 93%.
