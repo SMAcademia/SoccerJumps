@@ -453,3 +453,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 87: nota del traspaso de A a F (10 = ganga, 0 = pagar de más) al fichar, vender, pagar cláusula y ofertas; sale en el cierre del acuerdo, pantallas de llegada/salida y registro.
 - Fase 88: más lesiones: en partido (x2,8, con un 12% de graves de 6-12 jornadas) y tras el partido (x1,75); ≈0,5 por partido.
 - Fase 89: ofertas por jugadores de los filiales (compra); solo se traspasan si las aceptas o negocias tú; la IA nunca los mueve sola.
+- Fase 90: ofertas por jugadores del filial también de cesión; llevan bonos (debut con el primer equipo, convocatoria con la absoluta, 20 partidos) que cobras si se cumplen en 2 temporadas; cesión del filial con vuelta u opción de compra al acabar la temporada.
