@@ -1330,10 +1330,8 @@ function parTick(c){
   if(Math.random()<.05){
     const o11=P.ros.map(p=>p.o).sort((a,b)=>b-a)[10],cand=c.ros.filter(p=>p.o>=o11-19&&(p.pot||p.o)>=o11-6&&!p.inj&&!p.loan).sort((a,b)=>b.o-a.o)[0];
     if(cand){c.ros=c.ros.filter(x=>x.id!==cand.id);P.ros.push(cand);
-      const up=P.ros.filter(x=>x.a<=22&&x.id!==cand.id&&!x.loan).sort((a,b)=>a.o-b.o)[0];
-      if(up&&P.ros.length>22){P.ros=P.ros.filter(x=>x.id!==up.id);c.ros.push(up);}
       S.slots=autoSlots(c,S.form,true);
-      inbPush&&inbPush({id:"par"+id(),ic:"🏛",from:P.n,sub:"El primer equipo te reclama a un jugador",pv:cand.n,u:true,body:`El primer equipo del ${P.n} sube a ${cand.n} (${cand.p}, ${cand.o}).${up?` A cambio baja al filial ${up.n} (${up.p}, ${up.o}).`:""}`});
+      inbPush&&inbPush({id:"par"+id(),ic:"🏛",from:P.n,sub:"El primer equipo te reclama a un jugador",pv:cand.n,u:true,body:`El primer equipo del ${P.n} sube a ${cand.n} (${cand.p}, ${cand.o}). Tendrás que cubrir su hueco con la cantera y mantener la plantilla competitiva.`});
       log(`🏛 ${cand.n} sube al primer equipo.`);}}
 }
 function weekEnd(m,extra){
