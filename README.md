@@ -455,3 +455,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 89: ofertas por jugadores de los filiales (compra); solo se traspasan si las aceptas o negocias tú; la IA nunca los mueve sola.
 - Fase 90: ofertas por jugadores del filial también de cesión; llevan bonos (debut con el primer equipo, convocatoria con la absoluta, 20 partidos) que cobras si se cumplen en 2 temporadas; cesión del filial con vuelta u opción de compra al acabar la temporada.
 - Fase 91: Plantilla y Táctica muestran las posiciones adquiridas con su %; en Táctica cada titular indica a qué % rinde en su puesto y por qué (posición entrenada, línea, pierna débil); borde naranja = pequeña penalización, rosa = menos del 93%.
+- Fase 92: arreglo — al subir un canterano negociando su contrato se perdían posiciones entrenadas, roles, pierna débil y atributos del entrenamiento; ahora se conservan.

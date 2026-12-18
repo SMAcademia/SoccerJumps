@@ -3097,7 +3097,7 @@ function ngFinish(){
   if(NG.kind==="renew"){const t0=ct(p);t.rs=t0.rs;t.rsTo=t0.rsTo;t.yrs=Math.min(8,Math.max(0,t0.yrs)+o.yrs);p.ct=t;p.mor=Math.min(100,morOf(p)+10);S.inb=(S.inb||[]).filter(m=>!String(m.id).includes(p.id));if(OPEN&&String(OPEN).includes(p.id))OPEN="";log(`📝 ${p.n} renueva: suma ${o.yrs} año(s) y le quedan ${t.yrs}; ${(t.sal*1000).toFixed(1)} k€/sem.`);}
   else if(NG.kind==="youth"){
    if(c.ros.length>=MAXS){ngLog("Plantilla completa.");return ngDraw();}
-   const y=p,q={id:y.id,n:y.n,p:y.p,o:y.o,a:y.a,pot:y.pot,nat:y.nat||"ESP",e:100,g:0,inj:0,sus:0,sel:0,yc:0};q.at=genAt(q);q.fm=0;q.val=calcVal(q);q.ct=t;q.mor=74;q.fo=1;
+   const y=p,q=y2p(y,t);q.mor=74;q.fo=1;
    q.dbt="c";c.ros.push(q);S.youths=S.youths.filter(x=>x.id!==y.id);S.ss.prom++;S.ss.nats.push(y.nat||"ESP");log(`🌱 ${q.n} (${q.a}) firma su primer contrato profesional.`);}
   else{
    const fee=NG.kind==="clause"?ct(p).clause:(k?o.cash:p.val);
