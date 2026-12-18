@@ -1325,8 +1325,20 @@ function econ(home,md,opp){
   const ln=S.loans.reduce((a,l)=>a+l.pay,0);
   return{gate,spon,tv,wage,stf,merch,spn,ln,img:imgI,att:home?att:null,net:gate+spon+spn+tv+merch+imgI-wage-stf-ln};
 }
+function parTick(c){
+  const P=S.clubs[c.par];if(!P||!P.ros||P.ros.length<12||c.ros.length<=FMIN)return;
+  if(Math.random()<.05){
+    const o11=P.ros.map(p=>p.o).sort((a,b)=>b-a)[10],cand=c.ros.filter(p=>p.o>=o11-19&&(p.pot||p.o)>=o11-6&&!p.inj&&!p.loan).sort((a,b)=>b.o-a.o)[0];
+    if(cand){c.ros=c.ros.filter(x=>x.id!==cand.id);P.ros.push(cand);
+      const up=P.ros.filter(x=>x.a<=22&&x.id!==cand.id&&!x.loan).sort((a,b)=>a.o-b.o)[0];
+      if(up&&P.ros.length>22){P.ros=P.ros.filter(x=>x.id!==up.id);c.ros.push(up);}
+      S.slots=autoSlots(c,S.form,true);
+      inbPush&&inbPush({id:"par"+id(),ic:"🏛",from:P.n,sub:"El primer equipo te reclama a un jugador",pv:cand.n,u:true,body:`El primer equipo del ${P.n} sube a ${cand.n} (${cand.p}, ${cand.o}).${up?` A cambio baja al filial ${up.n} (${up.p}, ${up.o}).`:""}`});
+      log(`🏛 ${cand.n} sube al primer equipo.`);}}
+}
 function weekEnd(m,extra){
   const c=me();
+  if(c.par!=null&&!extra)try{parTick(c);}catch(e){}
   if(!extra)youthTick();
   /* entrenos */
   const pl=m?m.me_played:new Set();
@@ -2193,7 +2205,7 @@ function endSeason(){
     k.ros=keep;k.pts=k.pj=k.gf=k.gc=0;k.rh=[];k.sf=1+(Math.random()-.5)*SFV;
     if(k.i!==S.me)fixAI(k);
   });
-  S.clubs.forEach(k=>{if(k.par!=null&&k.i!==S.me)filRefresh(k,notes);});
+  S.clubs.forEach(k=>{if(k.par!=null)filRefresh(k,notes);});
   S.clubs.filter(k=>k.div===3).forEach(k=>{k.ros=mkSqF(k.base+rnd(-2,2));});
   fixAI(c);
   while(c.ros.length<MINS){const q=genP(pick(["DEF","MED","MED","DEL"]),70,76,19,26);c.ros.push(q);notes.push(`✍️ La plantilla quedó corta: se incorpora a ${q.n} (${q.p} ${q.o}) como agente libre.`);}
@@ -2677,7 +2689,8 @@ function render(){
   $("hca").textContent=`€${c.cash.toFixed(1)}M`;$("hpo").textContent=`${ord.findIndex(x=>x.i===S.me)+1}º`;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
-  if(TAB==="inb")inbView(v,c);else if(TAB==="nta")ntView(v);else if(TAB==="plt")plView(v,c);else if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);else if(TAB==="stf")stfView(v,c);else if(TAB==="fil")filView(v,c);else if(TAB==="sta")staView(v,c);
+  if(c.par!=null&&["mkt","off","stf","aut","biz","bus","sco"].includes(TAB)){const P=S.clubs[c.par];v.innerHTML=`<div class="card"><strong class="c">🏛 Gestión del primer equipo</strong><div class="m" style="font-size:12px;margin-top:6px">Eres el entrenador del filial. Fichajes, ventas, ofertas, personal, obras y finanzas los gestiona la directiva del ${P?P.n:"primer equipo"}. Tu trabajo: formar y hacer jugar a la cantera. El primer equipo puede reclamar a tus mejores jugadores y mandarte otros; si cumples objetivos, puede llamarte para dirigirlo.</div></div>`;}
+  else if(TAB==="inb")inbView(v,c);else if(TAB==="nta")ntView(v);else if(TAB==="plt")plView(v,c);else if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);else if(TAB==="stf")stfView(v,c);else if(TAB==="fil")filView(v,c);else if(TAB==="sta")staView(v,c);
   else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="baj")bajView(v,c);else if(TAB==="bus")srcView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
   calAckShow();troShow();try{xferFlush();}catch(e){}
   {const n=inboxMsgs().filter(m=>m.u).length,bb=$("bbadge");if(bb){bb.textContent=n;bb.classList.toggle("hide",!n);}}
