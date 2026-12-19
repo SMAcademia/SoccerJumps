@@ -466,3 +466,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 100: el buzón del entrenador de filial ya no muestra avisos de gestión del primer equipo (abonos, patrocinador de TV, caja, mercado, plantilla llena).
 - Fase 101: el entrenador de filial tiene cuerpo técnico propio, con costes adaptados a su categoría.
 - Fase 102: costes del cuerpo técnico del filial proporcionados a su presupuesto (fichajes ~15 %, sueldos ~50 %); también se corrigen las partidas en curso.
+- Fase 103: derbis y rivalidades históricas (España, Inglaterra, Francia, Alemania, Italia; heredadas por filiales): más taquilla, más tarjetas, presión y canteranos que sienten los colores, y el resultado pesa el doble en la directiva, la afición y el vestuario.

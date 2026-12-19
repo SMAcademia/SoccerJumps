@@ -814,8 +814,9 @@ function calc(c,slots,o){
   }
   const hm=o.home?1.025+(o.me?(S.obras.Luces-1)*.006:0)+(o.att?(o.att-.75)*.03:0):1;
   const hl=dn?clamp((76-dy/dn)*.0008,-.02,.02):0;
-  k*=hm*(o.form||1)*Math.pow(.93,outs);
+  k*=hm*(o.form||1)*Math.pow(.93,outs);if(o.dby&&o.me)k*=derbyF(c,slots);
   if(!o.me&&o.min!==undefined&&!o.raw){const q=v=>77+(v-77)*CMP;A=q(A);Md=q(Md);D=q(D);G=q(G);}
+  if(o.dby&&!o.me&&o.min!==undefined&&!o.raw){const q=v=>77+(v-77)*.92;A=q(A);Md=q(Md);D=q(D);G=q(G);}
   return{A:A*k*(1+hl),M:Md*k,D:D*k*(1-hl),G};
 }
 const strengthOf=(c,slots)=>{const r=calc(c,slots,{min:0});return(r.A+r.M+r.D)/3;};
@@ -991,6 +992,26 @@ function fixAI(c){
 }
 
 /* ============ MOTOR DE PARTIDO ============ */
+/* ===== DERBIS Y RIVALIDADES HISTÓRICAS (se heredan en filiales y categorías inferiores del mismo club) ===== */
+const DERBY_L=[["Real Madrid","FC Barcelona","El Clásico"],["Real Madrid","Atlético Madrid","Derbi madrileño"],["Real Betis","Sevilla FC","Derbi sevillano"],["Athletic Club","Real Sociedad","Derbi vasco"],["UD Las Palmas","CD Tenerife","Derbi canario"],
+["FC Barcelona","RCD Espanyol","Derbi barcelonés"],["Valencia CF","Levante UD","Derbi valenciano"],["RC Celta","Deportivo La Coruña","Derbi gallego"],["Real Oviedo","Sporting de Gijón","Derbi asturiano"],["CA Osasuna","Athletic Club","Derbi norteño"],
+["Villarreal CF","CD Castellón","Derbi de la Plana"],["Elche CF","Hércules de Alicante CF","Derbi alicantino"],["Real Murcia CF","UCAM Murcia CF","Derbi murciano"],["RCD Mallorca","CD Atlético Baleares","Derbi balear"],["Real Zaragoza","SD Huesca","Derbi aragonés"],
+["Getafe CF","CD Leganés","Derbi del sur"],["Getafe CF","Rayo Vallecano","Derbi madrileño"],["CD Leganés","AD Alcorcón","Derbi del sur"],["Málaga CF","Granada CF","Derbi andaluz"],["Cádiz CF","Xerez CD","Derbi gaditano"],["UD Almería","Granada CF","Derbi andaluz"],
+["Deportivo La Coruña","Racing Club Ferrol","Derbi coruñés"],["Pontevedra CF","RC Celta","Derbi gallego"],["Real Unión Club","Real Sociedad","Derbi guipuzcoano"],["SD Eibar","Deportivo Alavés","Derbi vasco"],["Racing Santander","Gimnástica de Torrelavega","Derbi cántabro"],["Real Valladolid","Burgos CF","Derbi castellano"],["Gimnàstic de Tarragona","Reus FC Reddis","Derbi tarraconense"],["UD San Fernando","UD Lanzarote","Derbi canario"],["CD Mensajero","Real Unión de Tenerife","Derbi tinerfeño"],["CD Marino","CD Tenerife","Derbi tinerfeño"],
+["Manchester City","Manchester United","Derbi de Mánchester"],["Liverpool","Everton","Derbi del Merseyside"],["Arsenal","Tottenham Hotspur","Derbi del norte de Londres"],["Chelsea","Fulham","Derbi del oeste de Londres"],["West Ham United","Millwall","Derbi del este de Londres"],["Newcastle United","Sunderland","Derbi del Tyne-Wear"],["Aston Villa","Birmingham City","Derbi de Birmingham"],["Wolverhampton Wanderers","West Bromwich Albion","Derbi de Black Country"],["Nottingham Forest","Derby County","Derbi de East Midlands"],["Cardiff City","Swansea City","Derbi galés"],["Southampton","Portsmouth","Derbi de la costa sur"],["Crystal Palace","Brighton & Hove Albion","Derbi de M23"],["Burnley","Blackburn Rovers","Derbi de Lancashire"],["Arsenal","Chelsea","Derbi de Londres"],["Liverpool","Manchester United","Rivalidad del noroeste"],
+["Paris Saint-Germain","Olympique de Marseille","Le Classique"],["Olympique Lyonnais","AS Saint-Étienne","Derbi del Ródano"],["Lille OSC","RC Lens","Derbi del norte"],["FC Nantes","Stade Rennais","Derbi del oeste"],["OGC Nice","AS Monaco","Derbi de la Costa Azul"],["RC Strasbourg","FC Metz","Derbi de Alsacia-Lorena"],["Paris Saint-Germain","Paris FC","Derbi de París"],["Olympique Lyonnais","Olympique de Marseille","Rivalidad histórica"],
+["Borussia Dortmund","Schalke 04","Revierderby"],["Bayern Múnich","Borussia Dortmund","Der Klassiker"],["Hamburgo SV","FC St. Pauli","Derbi de Hamburgo"],["Hamburgo SV","Werder Bremen","Derbi del norte"],["1. FC Colonia","Borussia Mönchengladbach","Derbi del Rin"],["Union Berlin","Hertha BSC","Derbi de Berlín"],["Eintracht Fráncfort","Mainz 05","Derbi del Rin-Meno"],["1. FC Núremberg","Greuther Fürth","Derbi de Franconia"],["Dynamo Dresden","Energie Cottbus","Derbi del este"],
+["Inter de Milán","AC Milan","Derbi della Madonnina"],["Juventus","Torino","Derbi della Mole"],["Roma","Lazio","Derbi della Capitale"],["Genoa","Sampdoria","Derbi della Lanterna"],["Juventus","Inter de Milán","Derby d'Italia"],["Fiorentina","Juventus","Rivalidad histórica"],["Hellas Verona","Venezia","Derbi véneto"],["Nápoles","Roma","Rivalidad del sur"],["Palermo","Catanzaro","Rivalidad del sur"]];
+const DERBY_ROOT=k=>{if(!k)return"";if(k.par!=null&&S.clubs[k.par])return S.clubs[k.par].n;const f=FILM[k.n];return f||k.n;};
+let DERBY_MAP=null;
+const derbyInfo=(i,j)=>{if(!S||!S.clubs||i==null||j==null)return null;const a=S.clubs[i],b=S.clubs[j];if(!a||!b)return null;const x=DERBY_ROOT(a),y=DERBY_ROOT(b);if(x===y)return null;
+  if(!DERBY_MAP){DERBY_MAP={};DERBY_L.forEach(([u,v,n])=>{DERBY_MAP[u+"|"+v]=n;DERBY_MAP[v+"|"+u]=n;});}
+  const nm=DERBY_MAP[x+"|"+y];if(!nm)return null;return{n:nm,fil:(x!==a.n||y!==b.n)};};
+const isDerby=(i,j)=>!!derbyInfo(i,j);
+/* presión del derbi sobre el equipo del usuario: ánimo y canteranos (sienten los colores) */
+function derbyF(c,slots){const xs=slots.map(s=>c.ros.find(q=>q.id===s.pid)).filter(Boolean);if(!xs.length)return 1;
+  const mor=xs.reduce((a,q)=>a+(q.mor||65),0)/xs.length,cn=xs.filter(q=>q.dbt==="c").length/xs.length;
+  return 1+clamp((mor-65)*.0007,-.025,.025)+cn*.03;}
 function newMatch(hi,ai){
   const mk=ci=>{const c=S.clubs[ci],isMe=ci===S.me;
     return{c,isMe,eo:isMe?0:(S.clq&&S.clq.includes(ci)?rnd(76,93):rnd(84,98)),slots:(isMe?S.slots:autoSlots(c,"4-3-3",true)).map(s=>({...s})),form:(isMe?1:(c.sf||1))*(1+(()=>{let f=(Math.random()-.5)*.08;if(isMe&&f<0)f*=1-.35*ef("Psicólogo");return f;})()),gl:0,subs:5,wl:[],played:new Set((isMe?S.slots:[]).map(s=>s.pid)),yc:{},mo:{},mi:{},cd:[],st0:new Set((isMe?S.slots:[]).map(s=>s.pid))};};
@@ -998,9 +1019,9 @@ function newMatch(hi,ai){
   if(h.isMe)h.att=attend(h.c,S.tix,a.c);
   const cap=capOf(h.c),frac=h.isMe?h.att:clamp(.55+.3*(h.c.pres-.8)+(a.c.pres>=h.c.pres*1.1?.07:0)+Math.random()*.14,.3,1);
   const nS=()=>({sh:0,sot:0,L:0,C:0,R:0,fl:0});
-  return{cap,at:Math.round(cap*frac),min:0,end:90+rnd(1,4),h,a,ev:[],goals:[],cm:[],st:{h:nS(),a:nS()},ps:{},pos:0,done:false,ball:{x:.5,y:.5,tx:.5,ty:.5},flash:0,half:false,paused:false};
+  return{dby:isDerby(hi,ai),cap,at:Math.round(cap*frac),min:0,end:90+rnd(1,4),h,a,ev:[],goals:[],cm:[],st:{h:nS(),a:nS()},ps:{},pos:0,done:false,ball:{x:.5,y:.5,tx:.5,ty:.5},flash:0,half:false,paused:false};
 }
-const stat0=(m,sd)=>{const t=m[sd],ot=m[sd==="h"?"a":"h"];return calc(t.c,t.slots,{ox:ot.c.i,min:m.min,me:t.isMe,home:sd==="h",form:t.form*(t.isMe&&m.hb&&m.min>45?1+m.hb:1)*(t.isMe&&sd==='h'?1+(ambV()-50)/100*.03:1),eo:t.eo,att:t.att,mu:t.isMe?muOf(S.sty.plan,cst(ot.c)):0,late:(t.isMe&&m.min>=70&&t.gl<ot.gl)?.02*ef("Psicólogo"):0});};
+const stat0=(m,sd)=>{const t=m[sd],ot=m[sd==="h"?"a":"h"];return calc(t.c,t.slots,{ox:ot.c.i,min:m.min,me:t.isMe,home:sd==="h",form:t.form*(t.isMe&&m.hb&&m.min>45?1+m.hb:1)*(t.isMe&&sd==='h'?1+(ambV()-50)/100*.03:1),eo:t.eo,att:t.att,mu:t.isMe?muOf(S.sty.plan,cst(ot.c)):0,late:(t.isMe&&m.min>=70&&t.gl<ot.gl)?.02*ef("Psicólogo"):0,dby:m.dby&&!m.pre&&!m.x});};
 const stat=(m,sd)=>{const R=stat0(m,sd);if(!m.sh)return R;const fx=shOn(m),me=m[sd].isMe;
   if(me){if(fx.UO){R.A*=1.035;R.M*=1.01;R.D*=.96;}if(fx.UD){R.D*=1.04;R.A*=.95;R.M*=.99;}if(fx.BL){R.A*=1.005;R.M*=.97;R.D*=.985;}if(fx.CL){R.M*=1.015;R.A*=.97;R.D*=1.02;}if(fx.PR){R.M*=1.035;R.D*=.995;}
     if(fx.B10){const tn=tenOf(m[sd]);if(tn){const p=m[sd].c.ros.find(x=>x.id===tn.pid);R.A*=1+clamp((p.o-72)*.0015,-.02,.03);R.M*=1.01;}}}
@@ -1009,6 +1030,7 @@ const stat=(m,sd)=>{const R=stat0(m,sd);if(!m.sh)return R;const fx=shOn(m),me=m[
 function nm(t,pid){return t.c.ros.find(x=>x.id===pid).n;}
 function step(m){
   m.min++;const ev=[];
+  if(m.min===1&&m.dby&&!m.pre&&!m.x){const di=derbyInfo(m.h.c.i,m.a.c.i);ev.push({t:"x",min:1,sd:"h",tx:`🔥 ¡${di?di.n:"Derbi"}! ${m.h.c.n} - ${m.a.c.n}: ambiente de máxima tensión.`});}
   if(m.min===1&&!m.pre){["h","a"].forEach(sd0=>{const t0=m[sd0],o0=m[sd0==="h"?"a":"h"];t0.slots.forEach(z=>{const pl=t0.c.ros.find(x=>x.id===z.pid);if(pl&&pl.ex!=null&&pl.ex===o0.c.i)ev.push({t:"x",min:1,sd:sd0,tx:`🔥 ${pl.n} se enfrenta a su ex equipo (${o0.c.n}) y sale con una motivación extra.`});});});}
   const H=stat(m,"h"),A=stat(m,"a"),ph=.5+(H.M/(H.M+A.M)-.5)*.72;m.pos=(m.pos||0)+ph;
   for(const[sd,T,O,pp]of[["h",H,A,ph],["a",A,H,1-ph]]){
@@ -1029,7 +1051,7 @@ function step(m){
      }
     }
     /* tarjetas */
-    if(Math.random()<.011){
+    if(Math.random()<.011*(m.dby&&!m.pre&&!m.x?1.35:1)){
       const cand=t.slots.filter(s=>!s.out&&ROLES[s.r].g!=="POR");const s=pick(cand),p=t.c.ros.find(x=>x.id===s.pid);
       t.yc[p.id]=(t.yc[p.id]||0)+1;t.cd.push([p.id,"y"]);if(!m.pre&&t.yc[p.id]===1){if(m.x)p.ycx=(p.ycx||0)+1;else p.yc=(p.yc||0)+1;}
       if(t.yc[p.id]>=2){if(!m.x&&!m.pre)t.c.cr=(t.c.cr||0)+1;s.out=true;t.cd.push([p.id,"r"]);t.mo[p.id]=m.min;if(t.isMe&&!m.pre)ban(m,p,1,"Doble amarilla: sanción automática");ev.push({t:"r",min:m.min,sd,tx:`🟥 Doble amarilla y expulsión de ${p.n} (${t.c.s}).`});}
@@ -1306,7 +1328,7 @@ const giraClean=()=>{if(S.clubs.some(k=>k.gira))S.clubs=S.clubs.filter(k=>!k.gir
 let ECSC=.3*KI,WGF=.0013;
 const ticketRef=c=>22*Math.pow(c.pres,.9)*(isTop(c.div)?1:.7*lf(c.div));
 function capOf(c){const isMe=c.i===S.me,o=S.obras||{};let k=4000+Math.round(62000*Math.pow(clamp((c.pres-.3)/1.3,0,1),1.15));if(isMe)k*=1+.1*((o.Gradas||1)-1)+.04*(o.Aparca||0)+.03*(o.PMR||0);return Math.round(k/10)*10+hsh(c.n)%10*7;}
-function attend(c,x,opp){let f=1.2-.45*x+.025*(S.obras.Aparca||0)+.02*(S.obras.PMR||0);f*=.9+.2*clamp(S.hype,0,1);f*=.94+.12*ambV()/100;if(opp&&opp.pres>=c.pres*1.1)f*=1.07;return clamp(Math.max(f,abSh()*.98),.12,1);}
+function attend(c,x,opp){let f=1.2-.45*x+.025*(S.obras.Aparca||0)+.02*(S.obras.PMR||0);if(opp&&opp.i!=null&&isDerby(c.i,opp.i))f*=1.2;f*=.9+.2*clamp(S.hype,0,1);f*=.94+.12*ambV()/100;if(opp&&opp.pres>=c.pres*1.1)f*=1.07;return clamp(Math.max(f,abSh()*.98),.12,1);}
 const priceX=md=>(md&&S.tixm[md])||S.tix;
 function merchItem(c,i){
   const m=S.mer[i];if(!m.lv)return 0;const hy=clamp(S.hype,0,1);
@@ -1320,7 +1342,7 @@ const mcost=i=>+(KP*.35*(S.mer[i].lv+1)*(i===0?1.2:1)*obx()).toFixed(2);
 function econ(home,md,opp){
   const c=me(),o=S.obras,pres=PI(c);
   const SC=ECSC,dv=isTop(c.div)?1:.55*lf(c.div),x=priceX(md),att=attend(c,x,opp);
-  const gate=home?.30*SC*(isTop(c.div)?1:.75*lf(c.div))*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1))*(1+.04*(o.Aparca||0))*(x*Math.max(0,att-abSh())/.75):0;
+  const gate=home?.30*SC*(isTop(c.div)?1:.75*lf(c.div))*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1))*(1+.04*(o.Aparca||0))*(x*Math.max(0,att-abSh())/.75)*(opp&&opp.i!=null&&isDerby(c.i,opp.i)?1.25:1):0;
   const spon=.22*SC*dv*pres*(1+.30*(o.VIP-1))*(1+.03*(o.PMR||0)),tv=.18*SC*dv*2*c.pres*(S.tv?S.tv.mult:1);
   const wage=c.ros.reduce((a,p)=>a+wageOf(p),0),imgI=c.ros.reduce((a,p)=>a+imgBase(p)*(1-ct(p).img/100),0)*.6,stf=(resiCost(c)+S.scouts.reduce((a,q)=>a+q.lv*.025,0)+Object.values(S.acads).reduce((a,l)=>a+l*.03,0))*sxf(c.div)+S.staff.reduce((a,q)=>a+(q.w||.03),0)+filUp(),merch=merchWeek(c),spn=spnWeek(spon);
   const ln=S.loans.reduce((a,l)=>a+l.pay,0);
@@ -1695,6 +1717,11 @@ function finishMatch(){
   /* los que acabaron de titular o entraron */
   const my=m.h.isMe?[m.h.gl,m.a.gl]:[m.a.gl,m.h.gl],opp=m.h.isMe?m.a.c.n:m.h.c.n;
   log(`${my[0]>my[1]?"✅ Victoria":my[0]<my[1]?"❌ Derrota":"➖ Empate"} ${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s} (J${S.md}).`);
+  if(m.dby&&!m.forfeit){const di=derbyInfo(m.h.c.i,m.a.c.i),r=my[0]>my[1]?1:my[0]<my[1]?-1:0;
+    if(r>0){S.conf=clamp(S.conf+4,0,100);S.hype=clamp(S.hype+.06,0,1);mine.c.ros.forEach(p=>{p.mor=clamp((p.mor||65)+(mine.played.has(p.id)?6:3),0,100);});log(`🔥 ¡Victoria en el ${di?di.n:"derbi"}! La afición y la directiva están encantadas.`);}
+    else if(r<0){S.conf=clamp(S.conf-5,0,100);S.hype=clamp(S.hype-.08,0,1);mine.c.ros.forEach(p=>{p.mor=clamp((p.mor||65)-(mine.played.has(p.id)?6:3),0,100);});log(`😡 Derrota en el ${di?di.n:"derbi"}: la afición exige explicaciones y la directiva está muy molesta.`);}
+    else{S.conf=clamp(S.conf+0,0,100);log(`🤝 Empate en el ${di?di.n:"derbi"}: sabe a poco.`);}
+    try{inbPush({ic:"🔥",from:r>=0?"Directiva":"Afición",sub:`${di?di.n:"Derbi"}: ${r>0?"victoria histórica":r<0?"derrota dolorosa":"reparto de puntos"}`,pv:`${m.h.c.s} ${m.h.gl}-${m.a.gl} ${m.a.c.s}`,u:true,body:r>0?"Ganar el derbi cuenta el doble: sube la confianza de la directiva, el ambiente en el estadio y el ánimo del vestuario.":r<0?"Perder el derbi se paga: baja la confianza de la directiva, se enfría el ambiente y el vestuario lo nota.":"Un empate en un derbi no contenta a nadie."});}catch(e){}}
   simOthers(rd);simOtherDiv();
   weekEnd(m);try{pevAfter(m);pevRoll();}catch(e){}
   M=null;cancelAnimationFrame(RAF);RAF=0;
@@ -2727,7 +2754,7 @@ function nextOpp(){
   if(S.over||S.md>NR())return null;
   const fx=S.fix[S.md-1].find(([h,a])=>h===S.me||a===S.me),home=fx[0]===S.me,o=S.clubs[home?fx[1]:fx[0]];
   const f=c=>c.i===S.me?strengthOf(c,S.slots):strengthOf(c,autoSlots(c,"4-3-3",true));
-  return{o,home,mine:f(me()),his:f(o)};
+  return{o,home,mine:f(me()),his:f(o),dby:derbyInfo(S.me,o.i)};
 }
 function render(){
   const c=me(),ord=tableOrder();
@@ -3645,6 +3672,7 @@ function inboxMsgs(){
   if(S.spn&&S.md<=6&&SPS.some(s=>!S.spn.sel[s.k]))m.push({id:"spn",ic:"🤝",from:"Director comercial",sub:"Patrocinios sin firmar",pv:`${SPS.filter(s=>!S.spn.sel[s.k]).length} espacio(s) libres`,u:false,body:"Tienes espacios de patrocinio libres hasta la jornada 6.",ac:`<button type="button" data-a="go" data-t="biz">Ver patrocinios</button>`});
   if(!S.tv)m.push({id:"tv",ic:"📺",from:"Director comercial",sub:"Elige patrocinador de TV",pv:"Pendiente",u:true,body:"Tienes que firmar un contrato de televisión.",ac:`<button type="button" data-a="go" data-t="biz">Ir a Club</button>`});
   if(S.offers&&S.offers.length&&S.md===1)m.push({id:"off",ic:"🧳",from:"Agente",sub:"Ofertas de otros clubes",pv:`${S.offers.length} oferta(s)`,u:false,body:"Hay clubes interesados en ti como entrenador.",ac:`<button type="button" data-a="mkt2go">Ver ofertas</button>`});
+  {const nx0=(!S.over&&S.md<=NR())?nextOpp():null;if(nx0&&nx0.dby)m.push({id:"dby",ic:"🔥",from:"Directiva",sub:`¡${nx0.dby.n}! J${S.md} ${nx0.home?"en casa":"fuera"} vs ${nx0.o.n}`,pv:"Partido de máxima presión",u:true,body:`Es un partido especial: más público (${nx0.home?"más taquilla":"ambiente hostil"}), más presión sobre los jugadores y el resultado pesa el doble en la directiva y la afición. Los canteranos sienten los colores. ${nx0.dby.fil?"Es una rivalidad heredada de los primeros equipos.":""}`});}
   m.push({id:"obj",ic:"🎯",from:"Directiva",sub:`Objetivo: terminar ${S.obj}º o mejor`,pv:`Ahora vas ${pos}º · confianza ${Math.round(S.conf)}`,u:false,body:`La directiva espera que termines <b>${S.obj}º</b> o mejor. Posición actual: <b class="${pos<=S.obj?"g":"k"}">${pos}º</b>.`,ac:`<button type="button" data-a="go" data-t="off">Ver objetivos</button>`});
   if(NATREQ[c.n])m.push({id:"nat",ic:"🛡️",from:"Directiva",sub:`${c.n} solo admite jugadores ${NATREQ[c.n]}`,pv:"Norma del club",u:false,body:"Por política del club, solo puedes fichar jugadores de esa nacionalidad.",ac:""});
   m.push({id:"win",ic:"🔁",from:"Secretario técnico",sub:"Mercado de fichajes",pv:winTxt().replace(/<[^>]+>/g,"").slice(0,60),u:false,body:winTxt(),ac:`<button type="button" data-a="go" data-t="mkt">Ir a Mercado</button>`});
@@ -3687,7 +3715,7 @@ function offView(v,c){
   const nextBreak=S.cal.br.find(b=>b>=S.md);if(nextBreak&&nextBreak-S.md<=1&&!S.over)tips.push(`🌍 Se acerca un parón de selecciones (antes de la J${nextBreak}): tus internacionales pueden perderse un partido.`);
   if(!tips.length)tips.push("✅ Plantilla equilibrada y lista para competir.");
   const ex=nextExtra(),n=nextOpp(),ord=tableOrder(),pos=ord.findIndex(x=>x.i===S.me)+1,e=S.last;
-  const nx=n?`<div class="card"><strong class="y">📅 Próximo partido · J${S.md}</strong><div style="margin-top:6px;font-size:13px">${n.home?"🏠 vs":"✈️ en"} <b>${n.o.n}</b></div>
+  const nx=n?`<div class="card"><strong class="y">📅 Próximo partido · J${S.md}</strong><div style="margin-top:6px;font-size:13px">${n.home?"🏠 vs":"✈️ en"} <b>${n.o.n}</b>${n.dby?` <span class="k">🔥 ${n.dby.n}</span>`:""}</div>
    <div class="bar" style="margin:8px 0"><i style="width:${clamp(n.mine/(n.mine+n.his)*100,5,95)}%"></i></div>
    <div style="font-size:11px" class="m">Tu fuerza ${n.mine.toFixed(1)} · Rival ${n.his.toFixed(1)}</div><div style="font-size:11px;margin-top:6px" class="y">${has("Analista de Vídeo")?`Estilo rival: ${PLANS[cst(n.o)].n} · tu plan: ${PLANS[S.sty.plan].n}`:"Estilo rival desconocido (Analista de Vídeo)"}${n.home?` · 🎟️ €${Math.round(priceX(S.md)*ticketRef(c))} (~${Math.round(attend(c,priceX(S.md),n.o)*100)}% de aforo)`:""}</div></div>`:`<div class="card"><strong class="g">🏁 Carrera finalizada</strong><div style="margin-top:6px"><button type="button" data-a="new">☰ Menú / partidas</button></div></div>`;
   const exC=ex?`<div class="card" style="border-color:#facc15"><strong class="y">${ex.label}</strong><div style="margin-top:6px;font-size:13px">${ex.home?"🏠 vs":"✈️ en"} <b>${ex.o.n}</b> · se juega antes de la J${S.md}</div></div>`:"";
