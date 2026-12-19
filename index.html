@@ -622,7 +622,7 @@ function initObras(c){const o=initObras0(c),t=tier(c.div),r=OBREQ[t]||{};Object.
  if(t>=2){let h=0;for(const ch of c.n)h=(h*31+ch.charCodeAt(0))>>>0;const nat=(h%100)<(t===2?55:t===3?35:20);o.Cesped=Math.max(r.Cesped||1,nat?2:1);if(t>=3){o.Gradas=1;o.Luces=1;o.VIP=Math.min(o.VIP,1);}}
  return o;}
 function obMig(s){if(!s||s.obv===2||!s.obras||!s.clubs||!s.clubs[s.me])return s;const r=OBREQ[tier(s.clubs[s.me].div)]||{};Object.keys(r).forEach(k=>{s.obras[k]=Math.max(s.obras[k]||0,r[k]);});s.obv=2;return s;}
-const obNeed=to=>Object.entries(OBREQ[tier(to)]||{}).filter(([k,lv])=>(S.obras[k]||0)<lv);
+const obNeed=to=>me().par!=null?[]:Object.entries(OBREQ[tier(to)]||{}).filter(([k,lv])=>(S.obras[k]||0)<lv);
 const obTxt=a=>a.map(([k,lv])=>`${OBNM[k]||k} Nv.${lv}`).join(", ");
 const upZone=d=>({0:0,1:6,2:2,3:1,4:4})[tier(d)]||0,upDiv=d=>d>=21?(d%10===1?d:d-1):TIERS[Math.max(0,tier(d)-1)][0];
 function initObras0(c){const p=c.pres;return{Gradas:p>=1.4?3:p>=1.1?2:1,Luces:p>=1.2?2:1,VIP:p>=1.25?2:1,Cesped:p>=1.15?2:1,

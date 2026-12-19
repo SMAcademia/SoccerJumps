@@ -475,3 +475,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 107: el XI automático asigna de forma óptima teniendo en cuenta posición fina, banda, rol natural y aptitud del rol (no solo la media); los suplentes automáticos también.
 - Fase 108: el primer equipo gestiona las altas del filial (canteranos y fichajes para el filial, cada semana con aviso en el buzón); costes de ojeadores (contratar, ojeo por jugador, viajes) proporcionales a la categoría.
 - Fase 109: las ofertas de otros clubes (entrenador) ya aparecen en Club/Ofertas del entrenador de filial.
+- Fase 110: el filial no necesita cumplir los requisitos de estadio para ascender (usa las instalaciones del club matriz).
