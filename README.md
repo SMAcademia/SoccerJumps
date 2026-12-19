@@ -471,3 +471,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 105: el filial no pide préstamos al banco; solicita inyecciones a la directiva del primer equipo (cantidad fija según resultados vs objetivo y confianza, cada 8 jornadas).
 - Fase 105b: bloqueado el préstamo bancario para filiales.
 - Fase 106: ingresos del filial realistas — taquilla simbólica (×.35) y cantina/cafetería (más en partidos en casa).
+- Fase 106b: corregido error que devolvía al buzón al abrir Club como filial.
