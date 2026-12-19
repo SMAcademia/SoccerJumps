@@ -465,3 +465,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 99: el entrenador de filial vuelve a tener acceso al Plan individual (es trabajo del entrenador).
 - Fase 100: el buzón del entrenador de filial ya no muestra avisos de gestión del primer equipo (abonos, patrocinador de TV, caja, mercado, plantilla llena).
 - Fase 101: el entrenador de filial tiene cuerpo técnico propio, con costes adaptados a su categoría.
+- Fase 102: costes del cuerpo técnico del filial proporcionados a su presupuesto (fichajes ~15 %, sueldos ~50 %); también se corrigen las partidas en curso.
