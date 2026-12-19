@@ -4051,6 +4051,7 @@ const loanCap=()=>{const c=me();return +((isTop(c.div)?1:.5*lf(c.div))*c.pres*14
 const debt=()=>S.loans.reduce((a,l)=>a+l.pw*l.pay,0);
 const loanRate=y=>clamp(.05+.012*(y-1)-(S.conf>70?.01:0)+(S.hype<.3?.01:0),.03,.12);
 function takeLoan(frac,yrs){
+  if(me().par!=null){toast("🏦 El filial no tiene crédito bancario: pide una inyección a la directiva");return;}
   const c=me(),room=loanCap()-debt(),amt=+(Math.max(0,room)*frac).toFixed(1);
   if(amt<5)return toast("El banco no te concede más crédito");
   const rate=loanRate(yrs),nr=NR(),pay=+(amt*(1+rate*yrs)/(yrs*nr)).toFixed(4);
