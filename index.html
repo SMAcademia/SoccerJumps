@@ -761,19 +761,25 @@ function fixS(s){try{if(s&&s.clubs&&s.clubs[s.me]&&s.clubs[s.me].par!=null&&!s.s
 function load(){return null;}
 
 /* ============ ALINEACIONES ============ */
-function autoSlots(c,form,skipBad){
-  const lay=FORMS[form],used=new Set(),out=new Array(lay.length);
+/* Factor de encaje de rol: aptitud del jugador en su rol natural de esa posición (±4 %) */
+function rolF(p,q){if(!q||!POSROLES[q])return{f:1,i:null};const r=roleOf(p,q);return{f:clamp(1+(roleApt(p,q,r.i)-70)*.0015,.96,1.04)*1.01,i:r.i};}
+/* XI automático: tiene en cuenta posición fina, banda, rol y aptitud (en tu club); asignación óptima por intercambios */
+function autoSlots(c,form,skipBad,rl){
+  const lay=FORMS[form],n=lay.length;if(rl==null)rl=typeof S!=="undefined"&&!!S&&S.me===c.i;
+  let pool=c.ros.filter(p=>!(skipBad&&bad(p)));
+  if(pool.length<n){const ex=c.ros.filter(p=>!pool.includes(p)).sort((a,b)=>b.o-a.o);pool=pool.concat(ex.slice(0,n-pool.length));}
   const go={POR:0,DEF:1,MED:2,DEL:3};
   const order=lay.map((s,i)=>i).sort((a,b)=>go[ROLES[lay[a][2]].g]-go[ROLES[lay[b][2]].g]);
-  for(const i of order){
-    const[x,y,r]=lay[i],g=ROLES[r].g;let best=null,bs=-1;
-    for(const pass of skipBad?[1,0]:[0]){
-      for(const p of c.ros){if(used.has(p.id)||(pass&&bad(p)))continue;const s=p.o*fitG(p,g,slotPos({r}),x);if(s>bs){bs=s;best=p;}}
-      if(best)break;
+  const RI=[],sc=lay.map(([x,y,r],i)=>{const g=ROLES[r].g,q=slotPos({r});RI[i]=[];return pool.map((p,j)=>{let v=p.o*fitG(p,g,q,x);if(rl){const k=rolF(p,q);v*=k.f;RI[i][j]=k.i;}return v;});});
+  const asg=new Array(n).fill(-1),used=new Set();
+  for(const i of order){let bs=-1,bj=-1;for(let j=0;j<pool.length;j++){if(used.has(j))continue;if(sc[i][j]>bs){bs=sc[i][j];bj=j;}}asg[i]=bj;used.add(bj);}
+  for(let it=0;it<4;it++){let ch=false;
+    for(let a=0;a<n;a++){
+      for(let b=a+1;b<n;b++){if(sc[a][asg[b]]+sc[b][asg[a]]>sc[a][asg[a]]+sc[b][asg[b]]+1e-9){const t=asg[a];asg[a]=asg[b];asg[b]=t;ch=true;}}
+      for(let j=0;j<pool.length;j++){if(used.has(j))continue;if(sc[a][j]>sc[a][asg[a]]+1e-9){used.delete(asg[a]);used.add(j);asg[a]=j;ch=true;}}
     }
-    used.add(best.id);out[i]={x,y,r,q:slotPos({r}),rr:OLD2ROLE[r],pid:best.id};
-  }
-  return out;
+    if(!ch)break;}
+  return lay.map(([x,y,r],i)=>{const p=pool[asg[i]],q=slotPos({r});return{x,y,r,q,rr:rl&&RI[i][asg[i]]!=null?RI[i][asg[i]]:OLD2ROLE[r],pid:p.id};});
 }
 /* Sustituye lesionados/sancionados del XI por el mejor suplente */
 function fixXI(){
@@ -781,8 +787,8 @@ function fixXI(){
   S.slots.forEach(s=>{
     const p=c.ros.find(x=>x.id===s.pid);if(!bad(p))return;
     const g=ROLES[s.r].g;let best=null,bs=-1;
-    for(const q of c.ros){if(xi.has(q.id)||bad(q))continue;const v=q.o*fitG(q,g,slotPos(s),s.x);if(v>bs){bs=v;best=q;}}
-    if(best){xi.delete(p.id);xi.add(best.id);s.pid=best.id;n++;log(`🔁 ${best.n} entra por ${p.n} (${p.inj>0?"lesión":p.sus>0?"sanción":"selección"}).`);}
+    for(const q of c.ros){if(xi.has(q.id)||bad(q))continue;const v=q.o*fitG(q,g,slotPos(s),s.x)*rolF(q,slotPos(s)).f;if(v>bs){bs=v;best=q;}}
+    if(best){xi.delete(p.id);xi.add(best.id);s.pid=best.id;{const ri=rolF(best,slotPos(s)).i;if(ri!=null)s.rr=ri;}n++;log(`🔁 ${best.n} entra por ${p.n} (${p.inj>0?"lesión":p.sus>0?"sanción":"selección"}).`);}
   });
   return n;
 }
@@ -943,7 +949,7 @@ function start(idx,cust){
     const k=clubs[idx],o=k.ros.map(p=>p.o).sort((a,b)=>b-a).slice(0,11),base=Math.round(o.reduce((a,b)=>a+b,0)/11);
     k.n=cust.n;k.s=cust.s;k.col=cust.col;if(cust.c2){k.c2=cust.c2;k.kp=cust.kp;}k.coach="Tú";k.ros=mkSquad(base);k.cash=k.div<4?Math.max(6*KV,k.cash):k.cash;k.custom=true;
   }
-  S={v:11,ctry:ctr,rfv:2,euv:2,env:1,obv:2,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3"),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
+  S={v:11,ctry:ctr,rfv:2,euv:2,env:1,obv:2,intl:null,sea:1,md:1,me:idx,clubs,form:"4-3-3",slots:autoSlots(clubs[idx],"4-3-3",false,true),trn:[0,3,8],tr:{tac:0,tec:0,fis:0,por:0},
      ks:1,staff:[{id:id(),r:"2º Entrenador",n:"Carlos Mendoza",lv:1,w:+(.03*sxf(clubs[idx].div)).toFixed(3),b:"★☆☆"}],sty:{plan:0,mind:1,press:1},tix:1,tixm:{},mer:[{lv:1,t:1},{lv:0,t:1},{lv:0,t:1},{lv:0,t:1},{lv:0,t:1}],hype:.5,cm:0,awh:[],mo:-1,mktP:[],mktS:[],canLvl:1,youths:[],
      obras:initObras(clubs[idx]),tv:null,tvo:[],offers:[],kn:{},scouts:[{id:id(),n:nmFor(CNAT[ctr]||"ESP"),lv:1,task:null}],spool:[],acads:{},fx:[],conf:60,ss:newSS(),board:[],pre:null,pf:0,loans:[],reqMd:0,fwhy:"",obraAct:null,logs:[cust?`Nace ${cust.n}. Tienes 10 temporadas para llegar a lo más alto.`:"Bienvenido al club. Tienes "+MAXSEA+" temporadas por delante."],hof:[],ev:[],cup:null,cl:null,clq:null,
      fix:[],ofix:[],oi:0,fed:FED.map(f=>({n:f[0],s:f[1],col:f[2],std:f[3]})),obj:1,fin:0,over:false,last:null};
@@ -1080,7 +1086,7 @@ function step(m){
 }
 function bestSub(t,slot){
   const g=ROLES[slot.r].g,xi=new Set(t.slots.map(s=>s.pid));let best=null,bs=-1;
-  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id)||q.id in t.mo)continue;if(t.isMe&&q.lf&&lfPitch(t,slot.pid,q)>LFMAX)continue;const v=q.o*fitG(q,g,slotPos(slot),slot.x);if(v>bs){bs=v;best=q;}}
+  for(const q of t.c.ros){if(xi.has(q.id)||bad(q)||t.played.has(q.id)||q.id in t.mo)continue;if(t.isMe&&q.lf&&lfPitch(t,slot.pid,q)>LFMAX)continue;const v=q.o*fitG(q,g,slotPos(slot),slot.x)*(t.isMe?rolF(q,slotPos(slot)).f:1);if(v>bs){bs=v;best=q;}}
   return best;
 }
 const subsLeft=(m,t)=>(m.pre?7:5)-Object.keys(t.mi).length;

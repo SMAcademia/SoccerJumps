@@ -472,3 +472,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 105b: bloqueado el préstamo bancario para filiales.
 - Fase 106: ingresos del filial realistas — taquilla simbólica (×.35) y cantina/cafetería (más en partidos en casa).
 - Fase 106b: corregido error que devolvía al buzón al abrir Club como filial.
+- Fase 107: el XI automático asigna de forma óptima teniendo en cuenta posición fina, banda, rol natural y aptitud del rol (no solo la media); los suplentes automáticos también.
