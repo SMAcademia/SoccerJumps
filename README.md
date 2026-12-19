@@ -468,3 +468,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 102: costes del cuerpo técnico del filial proporcionados a su presupuesto (fichajes ~15 %, sueldos ~50 %); también se corrigen las partidas en curso.
 - Fase 103: derbis y rivalidades históricas (España, Inglaterra, Francia, Alemania, Italia; heredadas por filiales): más taquilla, más tarjetas, presión y canteranos que sienten los colores, y el resultado pesa el doble en la directiva, la afición y el vestuario.
 - Fase 104: el coste de los tratamientos médicos se ajusta a la categoría (RFEF ~30 %, regionales ~15 %, filiales la mitad).
+- Fase 105: el filial no pide préstamos al banco; solicita inyecciones a la directiva del primer equipo (cantidad fija según resultados vs objetivo y confianza, cada 8 jornadas).

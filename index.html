@@ -2762,7 +2762,7 @@ function render(){
   $("hca").textContent=`€${c.cash.toFixed(1)}M`;$("hpo").textContent=`${ord.findIndex(x=>x.i===S.me)+1}º`;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
-  if(c.par!=null&&["mkt","off","biz","bus","sco","fil"].includes(TAB)){const P=S.clubs[c.par];v.innerHTML=boardCard(S.last,ord.findIndex(x=>x.i===S.me)+1)+`<div class="card"><strong class="c">🏛 Gestión del primer equipo</strong><div class="m" style="font-size:12px;margin-top:6px">Eres el entrenador del filial. Fichajes, ventas, ofertas, personal, obras y finanzas los gestiona la directiva del ${P?P.n:"primer equipo"}. Tu trabajo: formar y hacer jugar a la cantera. El primer equipo puede reclamar a tus mejores jugadores y mandarte otros; si cumples objetivos, puede llamarte para dirigirlo.</div></div>`;}
+  if(c.par!=null&&["mkt","off","biz","bus","sco","fil"].includes(TAB)){const P=S.clubs[c.par];v.innerHTML=boardCard(S.last,ord.findIndex(x=>x.i===S.me)+1)+(TAB==="biz"?finFilCard(c):"")+`<div class="card"><strong class="c">🏛 Gestión del primer equipo</strong><div class="m" style="font-size:12px;margin-top:6px">Eres el entrenador del filial. Fichajes, ventas, ofertas, personal, obras y finanzas los gestiona la directiva del ${P?P.n:"primer equipo"}. Tu trabajo: formar y hacer jugar a la cantera. El primer equipo puede reclamar a tus mejores jugadores y mandarte otros; si cumples objetivos, puede llamarte para dirigirlo.</div></div>`;}
   else if(TAB==="inb")inbView(v,c);else if(TAB==="nta")ntView(v);else if(TAB==="plt")plView(v,c);else if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);else if(TAB==="stf")stfView(v,c);else if(TAB==="fil")filView(v,c);else if(TAB==="sta")staView(v,c);
   else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="baj")bajView(v,c);else if(TAB==="bus")srcView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
   calAckShow();troShow();try{xferFlush();}catch(e){}
@@ -4173,6 +4173,18 @@ function preCard(){
    ${p.gira?`<div style="padding:6px 0;border-top:1px solid #1e293b;font-size:12px"><b>${GIRA[p.gira.k].ic} ${GIRA[p.gira.k].n}</b> · ${GLV[p.gira.lv]} · ${p.gira.w}V ${p.gira.d}E ${p.gira.l}D · <span class="g">+€${p.gira.inc}M</span><br><span class="m" style="font-size:10px">Cada partido de la gira paga €${p.gira.per}M.${p.gira.inj.length?` Lesionados en el viaje: ${p.gira.inj.join(", ")}.`:""}</span></div><strong class="y" style="font-size:12px">Partidos de la gira (3)</strong>${fr}`:`${!p.fr.some(f=>f.done)&&S.day<p.fr[0].day?`<div style="padding:6px 0;border-top:1px solid #1e293b;font-size:12px"><b>✈️ ¿Gira o amistosos?</b><div class="m" style="font-size:11px;margin:3px 0">Por defecto juegas los 3 amistosos. Si prefieres una gira, juegas 3 partidos contra equipos de allí. Más nivel = más dinero y más riesgo.</div>${Object.entries(GIRA).map(([k,g])=>`<div style="margin:6px 0"><span>${g.ic} <b>${g.n}</b></span><br><span class="m" style="font-size:10px">${g.d}</span>${GLV.map((n,l)=>`<button type="button" data-a="gira" data-k="${k}" data-lv="${l}" style="display:block;width:100%;text-align:left;margin-top:4px;font-size:11px"><b>${n}</b> · ${g.T[l].map(t=>t[0]).join(" · ")}</button>`).join("")}</div>`).join("")}</div>`:""}
    <strong class="y" style="font-size:12px">Amistosos${p.fr.some(x=>x.sc)?" y supercopas":" (3)"}</strong>${fr}`}<strong class="y" style="font-size:12px;display:block;margin-top:8px">Cuadrangular</strong>${tt}</div>`;
 }
+/* Filial: sin préstamos bancarios; la directiva del primer equipo estudia inyecciones fijas según resultados */
+function injCalc(){
+  const c=me(),pos=tableOrder().findIndex(x=>x.i===S.me)+1,base=+(KV*sxf(c.div)*.25).toFixed(2);
+  const r=pos<=S.obj?1.3:pos<=S.obj+3?1:pos<=S.obj+6?.5:0,conf=.4+clamp(S.conf,0,100)/100;
+  return{pos,base,r,amt:r?Math.max(.01,+(base*r*conf).toFixed(2)):0};
+}
+function finFilCard(c){
+  const q=injCalc(),wait=S.md<S.reqMd,P=S.clubs[c.par];
+  return `<div class="card"><strong class="g">💰 Finanzas del filial</strong> <span class="m" style="font-size:11px">· caja €${c.cash.toFixed(2)}M · confianza ${Math.round(S.conf)}%</span>
+   <div class="m" style="font-size:11px;margin:6px 0">El filial no puede pedir préstamos al banco: depende de la directiva del ${P?P.n:"primer equipo"}, que estudia cada petición según los resultados y concede una cantidad fija (ahora, unos <b>€${q.amt.toFixed(2)}M</b>${q.r?"":" — con los resultados actuales no concedería nada"}). Pedir con el equipo cumpliendo objetivos y buena confianza da más.</div>
+   <button type="button" class="p" data-a="inj" ${wait?"disabled":""}>🏛 Solicitar inyección a la directiva</button>${wait?`<div class="m" style="font-size:10px;margin-top:4px">Podrás volver a pedir en la jornada ${S.reqMd}.</div>`:""}</div>`;
+}
 function boardCard(e,pos){
   const cf=Math.round(S.conf),cc=cf>=60?"g":cf>=30?"y":"k",f=isTop(me().div)?1:.5*lf(me().div);
   const IC={jf:["🧒","Juveniles"],roster:["👥","Plantilla"],pos:["🏆","Clasificación"],sign:["🧩","Fichaje"],youth:["🌱","Cantera"],nat:["🌍","Expansión"],spend:["💶","Gasto"],inc:["📈","Ingresos"]};
@@ -4739,6 +4751,11 @@ const ACT={
  ln:d=>takeLoan(.5,+d.y),
  lr:d=>repayLoan(+d.i),
  tvp:d=>{pickTv(+d.i);render();},
+ inj:()=>{const c=me();if(c.par==null||S.md<S.reqMd)return;const q=injCalc(),P=S.clubs[c.par];
+   S.reqMd=S.md+8;
+   if(!q.amt){S.conf=clamp(S.conf-2,0,100);log("🏛 La directiva estudia tu petición y la rechaza: los resultados no la justifican.");inbPush({ic:"🏛",from:P?P.n:"Directiva",sub:"Inyección rechazada",pv:"Resultados insuficientes",u:true,body:"La directiva ha estudiado la solicitud y no concede ninguna cantidad con los resultados actuales. Vuelve a pedirla cuando el equipo mejore."});toast("🏛 Petición rechazada");}
+   else{c.cash=+(c.cash+q.amt).toFixed(2);log(`🏛 La directiva concede una inyección de €${q.amt.toFixed(2)}M al filial.`);inbPush({ic:"🏛",from:P?P.n:"Directiva",sub:"Inyección concedida",pv:`€${q.amt.toFixed(2)}M`,u:true,body:`Tras estudiar los resultados (${q.pos}º, objetivo ${S.obj}º) y la confianza, la directiva concede €${q.amt.toFixed(2)}M al presupuesto del filial.`});toast(`🏛 Inyección de €${q.amt.toFixed(2)}M`);}
+   save();render();},
  stay:()=>{S.jobs=null;if(S.fin)S.fin.jobs=false;save();openSeasonModal();},
  job:d=>{if(!S.jobs||!S.jobs.some(j=>j.i===+d.i))return;S.jobs=null;S.fwhy=null;S.fin=0;switchClub(+d.i);$("mod").classList.add("hide");TAB="inb";render();},
  hom:d=>{const r=(S.rets||[]).find(x=>x.id===d.id);if(!r||r.done)return;r.done=1;const c=me();
