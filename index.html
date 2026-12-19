@@ -1356,13 +1356,32 @@ function econ(home,md,opp){
   const ln=S.loans.reduce((a,l)=>a+l.pay,0);
   return{gate,spon,tv,wage,stf,merch,spn,ln,img:imgI,att:home?att:null,net:gate+spon+spn+tv+merch+imgI-wage-stf-ln};
 }
+/* El primer equipo gestiona las altas del filial: canteranos propios y fichajes para el filial */
+function parInc(c,P){
+  if(c.ros.length>=26)return;
+  const need=c.ros.length<=FMIN+1,w=winOpen();
+  if(!(need?Math.random()<.4:w&&Math.random()<.12))return;
+  const base=filBase(Math.round(P.ros.map(p=>p.o).sort((a,b)=>b-a).slice(0,11).reduce((a,b)=>a+b,0)/11));
+  const tgt={POR:2,DEF:7,MED:6,DEL:5},cnt=g=>c.ros.filter(x=>x.p===g).length;
+  const pos=Object.keys(tgt).sort((a,b)=>(cnt(a)-tgt[a])-(cnt(b)-tgt[b]))[0];
+  const signing=Math.random()<.4;
+  const q=signing?genP(pos,base-3,base+6,19,22,Math.random()<.7?"ESP":null):genP(pos,base-6,base+3,16,19,Math.random()<.9?"ESP":null);
+  q.pot=Math.min(94,q.o+(signing?rnd(2,8):rnd(5,16)));
+  c.ros.push(q);
+  if(!signing)S.ss.jf=(S.ss.jf||0)+1;
+  const why=need?"La plantilla estaba justa de efectivos":w?"Aprovechando el mercado":"Reposición";
+  inbPush&&inbPush({id:"pin"+id(),ic:signing?"✍️":"🌱",from:P.n,sub:signing?"Fichaje para el filial":"Nuevo canterano en el filial",pv:q.n,u:true,body:`${why}, el primer equipo del ${P.n} ${signing?"ficha para el filial a":"incorpora desde su cantera a"} ${q.n} (${q.p}, ${q.a} años, ${q.o}${q.pot?" · pot. "+q.pot:""}). La gestión de altas la lleva el club; tú decides si juega.`});
+  log(`${signing?"✍️":"🌱"} ${q.n} se incorpora al filial.`);
+}
 function parTick(c){
-  const P=S.clubs[c.par];if(!P||!P.ros||P.ros.length<12||c.ros.length<=FMIN)return;
+  const P=S.clubs[c.par];if(!P||!P.ros||P.ros.length<12)return;
+  try{parInc(c,P);}catch(e){}
+  if(c.ros.length<=FMIN)return;
   if(Math.random()<.05){
     const o11=P.ros.map(p=>p.o).sort((a,b)=>b-a)[10],cand=c.ros.filter(p=>p.o>=o11-19&&(p.pot||p.o)>=o11-6&&!p.inj&&!p.loan).sort((a,b)=>b.o-a.o)[0];
     if(cand){c.ros=c.ros.filter(x=>x.id!==cand.id);P.ros.push(cand);S.ss.prom=(S.ss.prom||0)+1;
       S.slots=autoSlots(c,S.form,true);
-      inbPush&&inbPush({id:"par"+id(),ic:"🏛",from:P.n,sub:"El primer equipo te reclama a un jugador",pv:cand.n,u:true,body:`El primer equipo del ${P.n} sube a ${cand.n} (${cand.p}, ${cand.o}). Tendrás que cubrir su hueco con la cantera y mantener la plantilla competitiva.`});
+      inbPush&&inbPush({id:"par"+id(),ic:"🏛",from:P.n,sub:"El primer equipo te reclama a un jugador",pv:cand.n,u:true,body:`El primer equipo del ${P.n} sube a ${cand.n} (${cand.p}, ${cand.o}). El club buscará reposición, pero tendrás que mantener la plantilla competitiva.`});
       log(`🏛 ${cand.n} sube al primer equipo.`);}}
 }
 function weekEnd(m,extra){
@@ -4399,8 +4418,8 @@ function olCard(){
   return `<div class="card" style="border-color:#34d399;margin-bottom:8px"><strong class="g">🔭 Lista de ojeo (${L.length}/${OLMAX})</strong>
    <div style="font-size:12px;margin:6px 0;line-height:1.9">${L.map(id=>`<span style="display:inline-block;background:#0a1226;border-radius:12px;padding:1px 4px 1px 9px;margin:0 4px 4px 0">${nm(id)} <button type="button" data-a="olx" data-p="${id}" style="padding:0 6px;min-width:0" aria-label="Quitar">✖</button></span>`).join("")}</div>
    ${fr.length?`<div style="font-size:12px;margin:4px 0">Ojeador: <select id="olsc" style="background:#090d16;color:#00f3ff;padding:4px">${fr.map(q=>`<option value="${q.id}" ${sel&&sel.id===q.id?"selected":""}>${q.n} ${"★".repeat(q.lv)}</option>`).join("")}</select></div>
-    <div class="m" style="font-size:11px">Cuantos más jugadores, más tarda: <b>${t} jornadas</b> para ${L.length} (los ojeadores de más nivel son más rápidos) · Coste €${(L.length*.2).toFixed(1)}M</div>`:'<div class="y" style="font-size:12px">No hay ningún ojeador libre ahora mismo.</div>'}
-   <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" data-a="olgo" ${fr.length&&me().cash>=L.length*.2?"":"disabled"}>Enviar ojeador</button><button type="button" data-a="olclr">Vaciar</button></div></div>`;}
+    <div class="m" style="font-size:11px">Cuantos más jugadores, más tarda: <b>${t} jornadas</b> para ${L.length} (los ojeadores de más nivel son más rápidos) · Coste €${tcs(L.length*.2)}</div>`:'<div class="y" style="font-size:12px">No hay ningún ojeador libre ahora mismo.</div>'}
+   <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" data-a="olgo" ${fr.length&&me().cash>=trtCost(L.length*.2)?"":"disabled"}>Enviar ojeador</button><button type="button" data-a="olclr">Vaciar</button></div></div>`;}
 function olMini(){if(typeof S==="undefined"||!S||!S.scouts)return"";const n=olList().length;
   return n?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0a1226;border:1px solid #34d399;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:12px"><span>🔭 Lista de ojeo: <b>${n}/${OLMAX}</b></span><button type="button" class="p" data-a="go" data-t="crt" style="padding:4px 10px">Ver en Cartera</button></div>`:"";}
 function searchF(){
@@ -4449,6 +4468,7 @@ function pactCard(){const L=S.pact||[];if(!L.length)return"";const lb={sign:"Fic
 /* coste de tratamientos proporcional a la categoría del club (filial: la mitad) */
 const trtF=()=>{const c=me();return clamp(sxf(c.div)*(c.par!=null?.5:1),.04,1);};
 const trtCost=b=>Math.max(.01,+(b*trtF()).toFixed(2));
+const scoutHire=()=>trtCost(6*(me().par!=null?.35:1));
 const tcs=b=>{const v=trtCost(b);return v<.1?Math.round(v*1000)+"k":v.toFixed(2)+"M";};
 function bajView(v,c){
   const ros=c.ros,fmt=n=>`${n} ${n===1?"partido":"partidos"}`;
@@ -4508,12 +4528,12 @@ function scoutView(v,c){
   const sel=S.scouts.find(q=>q.id===SC.s),free=sel&&!sel.task;
   v.innerHTML=`<div class="row"><div class="col">${olCard()}<div class="card"><strong class="c">🔭 Ojeadores</strong>
    ${S.scouts.map(q=>`<div style="padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${q.n}</b> <span class="y">${"★".repeat(q.lv)}${"☆".repeat(3-q.lv)}</span><br><span class="m" style="font-size:10px">${q.task?(q.task.t==="trip"?`En viaje: ${REG[q.task.reg].n}${q.task.cn?" · "+fl(q.task.cn)+" "+CNM[q.task.cn]:""} · quedan ${q.task.left} jornadas`:`Observando a ${(q.task.pids||[1]).length} jugador(es) · quedan ${q.task.left} jornadas`):"Libre"}</span></span><button type="button" class="${SC.s===q.id?"p":""}" data-a="ssel" data-s="${q.id}">${SC.s===q.id?"Elegido":"Elegir"}</button></div>`).join("")}
-   <div style="margin-top:8px"><button type="button" data-a="hsc" ${S.scouts.length>=4||c.cash<6?"disabled":""}>➕ Contratar ojeador (€6M)</button></div></div>
+   <div style="margin-top:8px"><button type="button" data-a="hsc" ${S.scouts.length>=4||c.cash<scoutHire()?"disabled":""}>➕ Contratar ojeador (€${tcs(6*(me().par!=null?.35:1))})</button></div></div>
    <div class="card"><strong class="y">🌍 Enviar de viaje</strong><div class="m" style="font-size:11px;margin:4px 0">Toca una región. Elige duración y filtros: el ojeador vuelve con informes de jugadores (atributos completos).</div>${map}${cpanel}
    <div style="margin:8px 0;font-size:12px">Destino: <b class="c">${SC.c?fl(SC.c)+" "+CNM[SC.c]+" ("+REG[SC.r].n+")":REG[SC.r].n+" · aleatorio"}</b> · Duración: ${[3,6,9].map(m=>`<button type="button" class="${SC.mo===m?"p":""}" data-a="smo" data-m="${m}">${m} meses</button>`).join(" ")}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px"><select id="sca" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Atributo: cualquiera</option>${AK.map(a=>`<option value="${a}" ${SC.a===a?"selected":""}>${AN[a]}</option>`).join("")}</select>
     <input id="scm" type="text" readonly data-ask="num" data-t="Valoración mínima" value="${SC.min||""}" placeholder="mín." style="width:64px;background:#090d16;color:#00f3ff;padding:4px"><select id="scp" style="background:#090d16;color:#00f3ff;padding:4px"><option value="">Cualquier posición</option>${["POR","DEF","MED","DEL"].map(p=>`<option ${SC.pos===p?"selected":""}>${p}</option>`).join("")}</select></div>
-   <div style="margin-top:8px"><button type="button" class="p" data-a="trip" ${free&&c.cash>=SC.mo*.6?"":"disabled"}>Enviar (€${(SC.mo*.6).toFixed(1)}M)</button></div></div></div>
+   <div style="margin-top:8px"><button type="button" class="p" data-a="trip" ${free&&c.cash>=trtCost(SC.mo*.6)?"":"disabled"}>Enviar (€${tcs(SC.mo*.6)})</button></div></div></div>
   <div class="col">${acadCard(c)}</div></div>`;
 }
 function acadCard(c){
@@ -4881,7 +4901,7 @@ const ACT={
  olclr:()=>{S.ol=[];save();render();},
  olgo:()=>{
    const g=document.getElementById("olsc"),L=olList(),c=me(),q=S.scouts.find(x=>g&&x.id===g.value&&!x.task)||S.scouts.find(x=>!x.task);
-   if(!q)return toast("No hay ningún ojeador libre");if(!L.length)return;const cost=+(L.length*.2).toFixed(2);if(c.cash<cost)return toast("Falta presupuesto");
+   if(!q)return toast("No hay ningún ojeador libre");if(!L.length)return;const cost=trtCost(L.length*.2);if(c.cash<cost)return toast("Falta presupuesto");
    c.cash=+(c.cash-cost).toFixed(2);const n=olTime(q,L.length);L.forEach(id=>cartAdd(id));q.task={t:"obs",pids:[...L],left:n,tot:n};S.ol=[];
    log(`🔭 ${q.n} irá a observar a ${L.length} jugador(es) (${n} jornadas).`);toast("🔭 Observación en marcha");save();render();
  },
@@ -4892,11 +4912,11 @@ const ACT={
  scn:d=>{readSC();SC.c=d.c||"";render();},
  smo:d=>{readSC();SC.mo=+d.m;render();},
  trip:()=>{
-   readSC();const q=S.scouts.find(x=>x.id===SC.s)||S.scouts.find(x=>!x.task),c=me(),cost=+(SC.mo*.6).toFixed(1);if(!q||q.task||c.cash<cost)return;
+   readSC();const q=S.scouts.find(x=>x.id===SC.s)||S.scouts.find(x=>!x.task),c=me(),cost=trtCost(SC.mo*.6);if(!q||q.task||c.cash<cost)return;
    c.cash=+(c.cash-cost).toFixed(2);q.task={t:"trip",reg:SC.r,cn:SC.c||"",mo:SC.mo,left:SC.mo*4,a:SC.a,min:SC.min,pos:SC.pos};
    log(`🔭 ${q.n} viaja a ${SC.c?CNM[SC.c]+" ("+REG[SC.r].n+")":REG[SC.r].n} durante ${SC.mo} meses.`);save();render();
  },
- hsc:()=>{const c=me();if(S.scouts.length>=4||c.cash<6)return;c.cash=+(c.cash-6).toFixed(2);S.scouts.push({id:id(),n:nmFor(cNat(c)),lv:rnd(1,3),task:null});save();render();},
+ hsc:()=>{const c=me();if(S.scouts.length>=4||c.cash<scoutHire())return;c.cash=+(c.cash-scoutHire()).toFixed(2);S.scouts.push({id:id(),n:nmFor(cNat(c)),lv:rnd(1,3),task:null});save();render();},
  acd:d=>{const c=me(),l=S.acads[d.r]||0,cost=(l+1)*3*KP;if(l>=3||c.cash<cost)return;c.cash=+(c.cash-cost).toFixed(2);S.acads[d.r]=l+1;log(`🏫 Academia de ${acName(d.r)} nivel ${l+1}.`);save();render();},
  lic:d=>{const c=me(),p=c.ros.find(x=>x.id===d.p);if(!p||!isPro(c.div))return;const k=d.k,n=licReg(c).length;
    if(k==="pro"){if(n>=LICMAX)return toast(`Ya tienes ${LICMAX} licencias de primer equipo: da de baja a alguien`);delete p.lf;p.exig=0;p.ct=p.ct||mkCt(p);log(`📝 ${p.n} firma contrato profesional.`);}
