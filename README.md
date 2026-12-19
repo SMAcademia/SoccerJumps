@@ -462,3 +462,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 96: el primer equipo ya no manda jugadores al filial; el reto del entrenador del filial es reponer huecos con cantera y mantener la plantilla competitiva.
 - Fase 97: normas oficiales de inscripción en clubes profesionales: máx. 25 licencias de primer equipo, canteranos (≤23) con licencia de filial sin contrato profesional, máx. 4 sobre el campo, 5 partidos con el primer equipo obligan a contrato profesional, jugadores no inscritos no juegan (se cierra al acabar el mercado).
 - Fase 98: el entrenador de filial tiene sus propios objetivos de la directiva (clasificación, promociones al primer equipo, juveniles, plantilla) visibles en Buzón, Club y Filial.
+- Fase 99: el entrenador de filial vuelve a tener acceso al Plan individual (es trabajo del entrenador).
