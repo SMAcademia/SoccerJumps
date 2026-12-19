@@ -1339,12 +1339,14 @@ function merchItem(c,i){
 const merchWeek=c=>MERCH.reduce((a,_,i)=>a+merchItem(c,i),0);
 const filsOf=()=>S.clubs.filter(k=>k.par===S.me),filUp=()=>filsOf().reduce((a,f)=>a+(f.div>0?.006:.003)*KP,0);
 const mcost=i=>+(KP*.35*(S.mer[i].lv+1)*(i===0?1.2:1)*obx()).toFixed(2);
+/* Filial: entrada casi simbólica; ingresos de la cantina/cafetería del campo (más en días de partido en casa) */
+const cantina=(c,home,att)=>+((home?.009*(.6+.8*clamp(S.hype,0,1))*(.7+.6*att):.0012)*(1+.1*(S.obras.Fanzone||0))).toFixed(4);
 function econ(home,md,opp){
   const c=me(),o=S.obras,pres=PI(c);
   const SC=ECSC,dv=isTop(c.div)?1:.55*lf(c.div),x=priceX(md),att=attend(c,x,opp);
-  const gate=home?.30*SC*(isTop(c.div)?1:.75*lf(c.div))*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1))*(1+.04*(o.Aparca||0))*(x*Math.max(0,att-abSh())/.75)*(opp&&opp.i!=null&&isDerby(c.i,opp.i)?1.25:1):0;
+  const gate=home?.30*SC*(isTop(c.div)?1:.75*lf(c.div))*pres*(1+.28*(o.Gradas-1))*(1+.05*(o.Luces-1))*(1+.04*(o.Aparca||0))*(x*Math.max(0,att-abSh())/.75)*(opp&&opp.i!=null&&isDerby(c.i,opp.i)?1.25:1)*(c.par!=null?.35:1):0;
   const spon=.22*SC*dv*pres*(1+.30*(o.VIP-1))*(1+.03*(o.PMR||0)),tv=.18*SC*dv*2*c.pres*(S.tv?S.tv.mult:1);
-  const wage=c.ros.reduce((a,p)=>a+wageOf(p),0),imgI=c.ros.reduce((a,p)=>a+imgBase(p)*(1-ct(p).img/100),0)*.6,stf=(resiCost(c)+S.scouts.reduce((a,q)=>a+q.lv*.025,0)+Object.values(S.acads).reduce((a,l)=>a+l*.03,0))*sxf(c.div)+S.staff.reduce((a,q)=>a+(q.w||.03),0)+filUp(),merch=merchWeek(c),spn=spnWeek(spon);
+  const wage=c.ros.reduce((a,p)=>a+wageOf(p),0),imgI=c.ros.reduce((a,p)=>a+imgBase(p)*(1-ct(p).img/100),0)*.6,stf=(resiCost(c)+S.scouts.reduce((a,q)=>a+q.lv*.025,0)+Object.values(S.acads).reduce((a,l)=>a+l*.03,0))*sxf(c.div)+S.staff.reduce((a,q)=>a+(q.w||.03),0)+filUp(),merch=c.par!=null?cantina(c,home,att):merchWeek(c),spn=spnWeek(spon);
   const ln=S.loans.reduce((a,l)=>a+l.pay,0);
   return{gate,spon,tv,wage,stf,merch,spn,ln,img:imgI,att:home?att:null,net:gate+spon+spn+tv+merch+imgI-wage-stf-ln};
 }
@@ -4197,7 +4199,7 @@ function boardCard(e,pos){
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:auto"><span class="${ok?"g":warn?"k":"m"}">${o.k==="pos"?"":p.t}</span>${o.rw?`<span class="y">+€${(o.rw*f).toFixed(1)}M</span>`:"<span></span>"}</div></div>`;};
   const st=(l,v,c)=>`<div style="background:#0a1226;border-radius:8px;padding:6px 4px;text-align:center"><div class="m" style="font-size:9px">${l}</div><b class="${c||""}" style="font-size:12px">${v}</b></div>`;
   const bal=e?`<div class="m" style="font-size:11px;margin:10px 0 4px">💰 Último balance</div>
-   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${st("Neto",(e.net>=0?"+":"")+e.net.toFixed(2)+"M",e.net>=0?"g":"k")}${st("Taquilla",e.gate.toFixed(2))}${st("Patrocinio",e.spon.toFixed(2))}${st("TV",e.tv.toFixed(2))}${st("Tienda","+"+(e.merch||0).toFixed(2))}${st("Sueldos","-"+e.wage.toFixed(2),"k")}</div>`:"";
+   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${st("Neto",(e.net>=0?"+":"")+e.net.toFixed(2)+"M",e.net>=0?"g":"k")}${st("Taquilla",e.gate.toFixed(2))}${st("Patrocinio",e.spon.toFixed(2))}${st("TV",e.tv.toFixed(2))}${st(c.par!=null?"Cantina":"Tienda","+"+(e.merch||0).toFixed(c.par!=null?3:2))}${st("Sueldos","-"+e.wage.toFixed(2),"k")}</div>`:"";
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong class="y">💼 Directiva</strong><span class="${cc}" style="font-size:11px">confianza ${cf}%</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:${cf}%"></i></div>
    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${S.board.map(tile).join("")}</div>${bal}
    <div class="m" style="font-size:10px;margin-top:8px">Cumplir sube la confianza; fallar la baja. Con confianza muy baja y el objetivo de clasificación fallado, te destituyen.</div></div>`;
