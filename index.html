@@ -859,6 +859,7 @@ function iniApply(o){
   else if(o.kind==="ascenso")S.obj=3;
   else if(o.kind==="austeridad"){c.cash=+(c.cash*.7).toFixed(1);S.obj=clamp(S.obj+2,1,Math.max(1,nt-3));}
   else if(o.kind==="joven"){S.canLvl=Math.max(S.canLvl,2);addYouth(1);addYouth(1);S.obj=clamp(S.obj+1,1,Math.max(1,nt-3));}
+  if(S.board&&S.board[0]&&S.board[0].k==="pos")S.board[0].txt=`Clasificación: terminar ${S.obj}º o mejor`;
   log(`💼 Llegas al ${c.n}: ${OFK[o.kind][0]}. ${OFK[o.kind][1]}`);save();render();
 }
 async function init(){
@@ -1329,7 +1330,7 @@ function parTick(c){
   const P=S.clubs[c.par];if(!P||!P.ros||P.ros.length<12||c.ros.length<=FMIN)return;
   if(Math.random()<.05){
     const o11=P.ros.map(p=>p.o).sort((a,b)=>b-a)[10],cand=c.ros.filter(p=>p.o>=o11-19&&(p.pot||p.o)>=o11-6&&!p.inj&&!p.loan).sort((a,b)=>b.o-a.o)[0];
-    if(cand){c.ros=c.ros.filter(x=>x.id!==cand.id);P.ros.push(cand);
+    if(cand){c.ros=c.ros.filter(x=>x.id!==cand.id);P.ros.push(cand);S.ss.prom=(S.ss.prom||0)+1;
       S.slots=autoSlots(c,S.form,true);
       inbPush&&inbPush({id:"par"+id(),ic:"🏛",from:P.n,sub:"El primer equipo te reclama a un jugador",pv:cand.n,u:true,body:`El primer equipo del ${P.n} sube a ${cand.n} (${cand.p}, ${cand.o}). Tendrás que cubrir su hueco con la cantera y mantener la plantilla competitiva.`});
       log(`🏛 ${cand.n} sube al primer equipo.`);}}
@@ -2734,7 +2735,7 @@ function render(){
   $("hca").textContent=`€${c.cash.toFixed(1)}M`;$("hpo").textContent=`${ord.findIndex(x=>x.i===S.me)+1}º`;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
   const v=$("view");
-  if(c.par!=null&&["mkt","off","stf","aut","biz","bus","sco"].includes(TAB)){const P=S.clubs[c.par];v.innerHTML=`<div class="card"><strong class="c">🏛 Gestión del primer equipo</strong><div class="m" style="font-size:12px;margin-top:6px">Eres el entrenador del filial. Fichajes, ventas, ofertas, personal, obras y finanzas los gestiona la directiva del ${P?P.n:"primer equipo"}. Tu trabajo: formar y hacer jugar a la cantera. El primer equipo puede reclamar a tus mejores jugadores y mandarte otros; si cumples objetivos, puede llamarte para dirigirlo.</div></div>`;}
+  if(c.par!=null&&["mkt","off","stf","aut","biz","bus","sco","fil"].includes(TAB)){const P=S.clubs[c.par];v.innerHTML=boardCard(S.last,ord.findIndex(x=>x.i===S.me)+1)+`<div class="card"><strong class="c">🏛 Gestión del primer equipo</strong><div class="m" style="font-size:12px;margin-top:6px">Eres el entrenador del filial. Fichajes, ventas, ofertas, personal, obras y finanzas los gestiona la directiva del ${P?P.n:"primer equipo"}. Tu trabajo: formar y hacer jugar a la cantera. El primer equipo puede reclamar a tus mejores jugadores y mandarte otros; si cumples objetivos, puede llamarte para dirigirlo.</div></div>`;}
   else if(TAB==="inb")inbView(v,c);else if(TAB==="nta")ntView(v);else if(TAB==="plt")plView(v,c);else if(TAB==="off")offView(v,c);else if(TAB==="tac")tacView(v,c);else if(TAB==="trn")trnView(v);else if(TAB==="stf")stfView(v,c);else if(TAB==="fil")filView(v,c);else if(TAB==="sta")staView(v,c);
   else if(TAB==="mkt")mktView(v,c);else if(TAB==="can")canView(v);else if(TAB==="aut")apView(v,c);else if(TAB==="std")stdView(v,c);else if(TAB==="cop")copView(v);else if(TAB==="cal")calView(v);else if(TAB==="sco")scoutView(v,c);else if(TAB==="crt")crtView(v,c);else if(TAB==="baj")bajView(v,c);else if(TAB==="bus")srcView(v,c);else if(TAB==="biz")bizView(v,c);else if(TAB==="awd")awdView(v,c);else if(TAB==="pal")palView(v,c);else ligView(v);
   calAckShow();troShow();try{xferFlush();}catch(e){}
@@ -3946,6 +3947,13 @@ function genBoard(){
   const c=me(),f=isTop(c.div)?1:.5*lf(c.div);let b=[{k:"pos",txt:`Clasificación: terminar ${S.obj}º o mejor`,rw:0,st:0}];
   const need={POR:1,DEF:4,MED:4,DEL:3};
   const g=["POR","DEF","MED","DEL"].map(p=>{const a=c.ros.filter(x=>x.p===p).map(x=>x.o).sort((x,y)=>y-x).slice(0,need[p]);return{p,avg:a.reduce((x,y)=>x+y,0)/Math.max(1,a.length)};}).sort((x,y)=>x.avg-y.avg)[0];
+  if(c.par!=null){
+    const P=S.clubs[c.par],n1=rnd(1,2),n2=rnd(2,3);
+    b.push({k:"youth",tgt:n1,txt:`Cantera: que el primer equipo del ${P?P.n:"club"} promocione a ${n1} jugador(es) del filial`,rw:.8,st:0});
+    b.push({k:"jf",tgt:n2,txt:`Cantera: incorporar ${n2} juvenil(es) al filial`,rw:.5,st:0});
+    b.push({k:"roster",tgt:FMIN+2,txt:`Plantilla: acabar con al menos ${FMIN+2} jugadores`,rw:.4,st:0});
+    S.board=b;return;
+  }
   const tg=Math.round(g.avg+3);
   b.push({k:"sign",pos:g.p,tgt:tg,txt:`Dirección deportiva: fichar un ${NP[g.p]} de nivel ${tg}+ (es tu punto débil)`,rw:1,st:0});
   const yn=rnd(1,2);b.push({k:"youth",tgt:yn,txt:`Cantera: subir ${yn} canterano(s) al primer equipo`,rw:.6,st:0});
@@ -3972,6 +3980,8 @@ function bProg(o){
   if(o.k==="pos"){const p=tableOrder().findIndex(x=>x.i===S.me)+1;return{ok:p<=S.obj,t:`ahora ${p}º`};}
   if(o.k==="sign"){const ok=ss.signed.some(p=>p.p===o.pos&&p.o>=o.tgt);return{ok,t:ok?"cumplido":"pendiente"};}
   if(o.k==="youth")return{ok:ss.prom>=o.tgt,t:`${ss.prom}/${o.tgt}`};
+  if(o.k==="jf"){const n=ss.jf||0;return{ok:n>=o.tgt,t:`${n}/${o.tgt}`};}
+  if(o.k==="roster"){const n=me().ros.length;return{ok:n>=o.tgt,t:`${n}/${o.tgt}`};}
   if(o.k==="nat"){const ok=ss.nats.includes(o.nat);return{ok,t:ok?"cumplido":"pendiente"};}
   if(o.k==="spend")return{ok:ss.spend<=o.tgt,t:`€${ss.spend.toFixed(1)}M`};
   return{ok:ss.inc>=o.tgt,t:`€${ss.inc.toFixed(1)}M`};
@@ -4136,7 +4146,7 @@ function preCard(){
 }
 function boardCard(e,pos){
   const cf=Math.round(S.conf),cc=cf>=60?"g":cf>=30?"y":"k",f=isTop(me().div)?1:.5*lf(me().div);
-  const IC={pos:["🏆","Clasificación"],sign:["🧩","Fichaje"],youth:["🌱","Cantera"],nat:["🌍","Expansión"],spend:["💶","Gasto"],inc:["📈","Ingresos"]};
+  const IC={jf:["🧒","Juveniles"],roster:["👥","Plantilla"],pos:["🏆","Clasificación"],sign:["🧩","Fichaje"],youth:["🌱","Cantera"],nat:["🌍","Expansión"],spend:["💶","Gasto"],inc:["📈","Ingresos"]};
   const tile=o=>{const p=bProg(o),ic=IC[o.k]||["🎯","Objetivo"],warn=o.k==="spend"&&!p.ok,ok=p.ok&&o.k!=="spend",col=ok?"#00ff87":warn?"#ff3860":"#1e293b";
    const tx=o.txt.replace(/^[^:]+:\s*/,"").replace(/ de MED (\d+)\+/,(m,n)=>" de nivel "+n+"+");
    return`<div style="background:#0a1226;border:1px solid ${col};border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px${o.k==="pos"?";grid-column:1/-1":""}">
@@ -4840,7 +4850,7 @@ const ACT={
  fdn:d=>{const c=me(),f=S.clubs[+d.f];if(!f||f.par!==S.me)return;const p=c.ros.find(x=>x.id===d.p);if(!p||p.loan)return;if(c.ros.length<=MINS)return toast("Plantilla mínima");
    if(p.p==="POR"&&c.ros.filter(x=>x.p==="POR").length<=1)return toast("Necesitas al menos un portero");
    c.ros=c.ros.filter(x=>x.id!==p.id);if(S.slots.some(s=>s.pid===p.id))S.slots=autoSlots(c,S.form,true);delete p.lf;delete p.ni;p.pm=0;f.ros.push(p);log(`🧒 ${p.n} baja al filial.`);toast(`${p.n} baja al filial`);save();render();},
- yfl:d=>{const f=S.clubs[+d.f],y=S.youths.find(x=>x.id===d.y);if(!f||f.par!==S.me||!y)return;if(y.a<minAge(f.div))return toast(`Debe tener ${minAge(f.div)} años`);if(f.ros.length>=26)return toast("Filial completo");fObj(f);f.ya=(f.ya||0)+1;
+ yfl:d=>{const f=S.clubs[+d.f],y=S.youths.find(x=>x.id===d.y);if(!f||f.par!==S.me||!y)return;if(y.a<minAge(f.div))return toast(`Debe tener ${minAge(f.div)} años`);if(f.ros.length>=26)return toast("Filial completo");fObj(f);f.ya=(f.ya||0)+1;S.ss.jf=(S.ss.jf||0)+1;
    const p=y2p(y);p.ct=mkCt(p);f.ros.push(p);S.youths=S.youths.filter(x=>x.id!==y.id);log(`🧒 ${p.n} (${p.a}) asciende de juveniles al ${f.n}.`);toast(`${p.n} sube al ${f.n}`);save();render();},
  acr:d=>{AC.r=d.r;render();},
  acs:d=>{AC.c=d.c;render();},
