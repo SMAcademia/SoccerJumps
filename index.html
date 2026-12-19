@@ -3652,6 +3652,7 @@ function inboxMsgs(){
   {const nd=obNeed(upDiv(c.div)),rk=tableOrder().findIndex(x=>x.i===S.me)+1;if(tier(c.div)>=1&&nd.length&&rk>0&&rk<=upZone(c.div)+2&&S.md>=NR()*.35)m.push({id:"obr",ic:"🏗️",from:"Federación",sub:`Requisitos de ${dvf(upDiv(c.div))}`,pv:obTxt(nd),u:true,body:"Estás en zona de ascenso, pero tu estadio no cumple lo exigido. Termina las obras antes de que acabe la temporada o tendrás que ceder tu plaza.",ac:`<button type="button" data-a="go" data-t="std">Ir a Estadio</button>`});}
   if(c.ros.length>=MAXS-1)m.push({id:"full",ic:"👥",from:"Secretario técnico",sub:"Plantilla casi llena",pv:`${c.ros.length}/${MAXS}`,u:false,body:"Vende a algún suplente para poder fichar.",ac:`<button type="button" data-a="go" data-t="mkt">Ir a Mercado</button>`});
   const nb=S.cal.br.find(b=>b>=S.md);if(nb&&nb-S.md<=1)m.push({id:"intl",ic:"🌍",from:"Federación",sub:`Parón de selecciones antes de la J${nb}`,pv:"Tus internacionales pueden perderse un partido",u:false,body:"Los jugadores convocados no estarán disponibles.",ac:""});
+  if(c.par!=null)return m.filter(x=>!["abo","cash","full","obr","spn","tv","win"].includes(x.id)&&!String(x.id).startsWith("op"));
   return m;
 }
 function inbView(v,c){
@@ -3677,12 +3678,12 @@ function offView(v,c){
   if(st.some(bad))tips.push("🚨 Tienes bajas en el XI (lesión, sanción o selección). Se sustituirán solos, pero revisa la Dirección del equipo.");
   if(st.filter(p=>p.e<68).length>=2)tips.push("⚡ Varios titulares cansados. Elige Recuperación Activa en Entrenos o rota la plantilla.");
   if(NATREQ[c.n])tips.push(`🛡️ ${c.n} solo admite jugadores ${NATREQ[c.n]}.`);
-  tips.push(winTxt());
-  if(!S.tv)tips.push("📺 Tienes que elegir patrocinador de TV en la pestaña 💼 Club.");
+  if(c.par==null)tips.push(winTxt());
+  if(c.par==null&&!S.tv)tips.push("📺 Tienes que elegir patrocinador de TV en la pestaña 💼 Club.");
   {const pend=S.trn.filter(i=>!S.trd.includes(i)).length;if(pend&&S.day>=0)tips.push(`🏋️ ${pend} entreno(s) pendientes esta semana (pestaña Entrenos).`);}
-  if(S.offers&&S.offers.length&&S.md===1)tips.push("🧳 Tienes ofertas de otros clubes en 💼 Club.");
-  if(c.cash<4)tips.push("💰 Caja baja: sube juveniles de La Cantera o amplía Palcos VIP.");
-  if(c.ros.length>=MAXS-1)tips.push("👥 Plantilla casi llena: vende a algún suplente.");
+  if(c.par==null&&S.offers&&S.offers.length&&S.md===1)tips.push("🧳 Tienes ofertas de otros clubes en 💼 Club.");
+  if(c.par==null&&c.cash<4)tips.push("💰 Caja baja: sube juveniles de La Cantera o amplía Palcos VIP.");
+  if(c.par==null&&c.ros.length>=MAXS-1)tips.push("👥 Plantilla casi llena: vende a algún suplente.");
   const nextBreak=S.cal.br.find(b=>b>=S.md);if(nextBreak&&nextBreak-S.md<=1&&!S.over)tips.push(`🌍 Se acerca un parón de selecciones (antes de la J${nextBreak}): tus internacionales pueden perderse un partido.`);
   if(!tips.length)tips.push("✅ Plantilla equilibrada y lista para competir.");
   const ex=nextExtra(),n=nextOpp(),ord=tableOrder(),pos=ord.findIndex(x=>x.i===S.me)+1,e=S.last;
