@@ -1543,7 +1543,7 @@ function stfTick(c){
   if(!S.staff||!S.staff.length)return;
   const wk=S.sea+"-"+S.md,xi=S.slots.map(s=>c.ros.find(p=>p.id===s.pid)).filter(Boolean);
   if(has("Médico")||has("Fisioterapeuta"))c.ros.forEach(p=>{if(p.inj>0&&!p.msgInj){p.msgInj=1;stfPost(has("Médico")?"Médico":"Fisioterapeuta","inj"+p.id+wk,`Lesión de ${p.n}`,`${p.n} estará de baja unas ${p.inj} jornada(s). ¿Quién se encarga?`,"🩺",
-    `<button type="button" class="p" data-a="trt" data-w="med" data-p="${p.id}">🩺 Equipo médico (€0.1M)</button><button type="button" data-a="trt" data-w="fis" data-p="${p.id}">💆 Fisioterapeuta (€0.05M)</button><button type="button" data-a="trtn" data-p="${p.id}">Dejar que evolucione</button>`);}else if(p.inj<=0&&p.msgInj){p.msgInj=0;S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-a="trt" data-w="med" data-p="'+p.id+'"')));}});
+    `<button type="button" class="p" data-a="trt" data-w="med" data-p="${p.id}">🩺 Equipo médico (€${tcs(.1)})</button><button type="button" data-a="trt" data-w="fis" data-p="${p.id}">💆 Fisioterapeuta (€${tcs(.05)})</button><button type="button" data-a="trtn" data-p="${p.id}">Dejar que evolucione</button>`);}else if(p.inj<=0&&p.msgInj){p.msgInj=0;S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-a="trt" data-w="med" data-p="'+p.id+'"')));}});
   if(has("Preparador Físico")){const t=xi.filter(p=>p.e<68);if(t.length>=3)stfPost("Preparador Físico","tir"+wk,"Titulares cansados",`${t.length} titulares están por debajo del 68%. Considera Recuperación Activa o rotar.`,"💪");}
   if(has("Psicólogo"))c.ros.forEach(p=>{if(morOf(p)<45&&!p.msgMor){p.msgMor=1;stfPost("Psicólogo","mor"+p.id+wk,`${p.n} está descontento`,`${p.n} tiene la moral muy baja. Conviene hablar con él o revisar su contrato.`,"🧠");}else if(morOf(p)>=55&&p.msgMor)p.msgMor=0;});
   if(has("Analista de Vídeo")){const n=nextOpp();if(n){const os=cst(n.o),best=+Object.keys(BEATS).find(k=>BEATS[k]===os);stfPost("Analista de Vídeo","rv"+wk,`Informe: ${n.o.n}`,`Juegan ${PLANS[os].n}. Plan recomendado: ${PLANS[best].n}${S.sty.plan===best?" (ya lo tienes)":""}.`,"🎥",rvAc(wk,S.sty.plan,best));}}
@@ -3655,7 +3655,7 @@ function inboxMsgs(){
   {const no=nextOpp(),nn=no&&no.o?no.o.n:null;S.inb=(S.inb||[]).filter(x=>!(x.from==="Analista de Vídeo"&&/^Informe: /.test(x.sub||"")&&x.sub.slice(9)!==nn));}
   (S.inb||[]).forEach(x=>{if(!x.ac){
     if(x.from==="Analista de Vídeo"&&/^Informe: /.test(x.sub||"")){const k=S.clubs.find(q=>q.n===x.sub.slice(9));if(k){const os=cst(k),best=+Object.keys(BEATS).find(b=>BEATS[b]===os);x.ac=rvAc("o"+x.id,S.sty.plan,best);}}
-    else if(/^Lesión de /.test(x.sub||"")){const p=c.ros.find(q=>q.n===x.sub.slice(10)&&q.inj>0&&!q.trt);if(p)x.ac=`<button type="button" class="p" data-a="trt" data-w="med" data-p="${p.id}">🩺 Equipo médico (€0.1M)</button><button type="button" data-a="trt" data-w="fis" data-p="${p.id}">💆 Fisioterapeuta (€0.05M)</button><button type="button" data-a="trtn" data-p="${p.id}">Dejar que evolucione</button>`;}
+    else if(/^Lesión de /.test(x.sub||"")){const p=c.ros.find(q=>q.n===x.sub.slice(10)&&q.inj>0&&!q.trt);if(p)x.ac=`<button type="button" class="p" data-a="trt" data-w="med" data-p="${p.id}">🩺 Equipo médico (€${tcs(.1)})</button><button type="button" data-a="trt" data-w="fis" data-p="${p.id}">💆 Fisioterapeuta (€${tcs(.05)})</button><button type="button" data-a="trtn" data-p="${p.id}">Dejar que evolucione</button>`;}
   }});
   (S.inb||[]).forEach(x=>m.push({...x,ac:x.ac?x.ac:`<button type="button" data-a="dis" data-id="${x.id}">Archivar</button>`}));
   (S.bids||[]).forEach(b=>{const bq=bidPlayer(b.pid),p=bq&&bq.p,k=S.clubs[b.club];if(!p||!k)return;const fl=bq.f?` · del filial ${bq.f.n}`:"";if(bq.f&&!p.val)p.val=calcVal(p);
@@ -4425,6 +4425,10 @@ function crow(p,k,c,full){
   return prow(p,k,c,full)+`<tr><td colspan="6" class="m" style="font-size:10px;border-bottom:1px solid #1e293b;padding-bottom:6px">${d}</td></tr>`;}
 function pactCard(){const L=S.pact||[];if(!L.length)return"";const lb={sign:"Fichaje",clause:"Cláusula",loanin:"Cesión (entra)",loanout:"Cesión (sale)",sellout:"Venta"};
   return `<div class="card" style="border-color:#facc15"><strong class="y">🤝 Acuerdos pendientes (${L.length})</strong><div class="m" style="font-size:11px;margin:4px 0">Cerrados con el mercado cerrado. Se hacen efectivos cuando abra (si hay fondos, hueco y el jugador sigue disponible).</div>${L.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid #1e293b"><span><b>${a.pn}</b> · ${lb[a.kind]||a.kind} · ${a.kn}${a.o&&a.o.cash!=null?` · €${a.o.cash}M`:""}</span><button type="button" data-a="pcx" data-p="${a.pid}">Cancelar</button></div>`).join("")}</div>`;}
+/* coste de tratamientos proporcional a la categoría del club (filial: la mitad) */
+const trtF=()=>{const c=me();return clamp(sxf(c.div)*(c.par!=null?.5:1),.04,1);};
+const trtCost=b=>Math.max(.01,+(b*trtF()).toFixed(2));
+const tcs=b=>{const v=trtCost(b);return v<.1?Math.round(v*1000)+"k":v.toFixed(2)+"M";};
 function bajView(v,c){
   const ros=c.ros,fmt=n=>`${n} ${n===1?"partido":"partidos"}`;
   const hasMed=ef("Médico")>0,hasFis=ef("Fisioterapeuta")>0,hasPsi=ef("Psicólogo")>0;
@@ -4433,8 +4437,8 @@ function bajView(v,c){
   const sec=(ic,t,l,help,body)=>`<div class="card"><strong class="k">${ic} ${t} (${l.length})</strong>${help?`<div class="m" style="font-size:10px;margin:2px 0 4px">${help}</div>`:""}${l.length?body:'<div class="m" style="font-size:12px;margin-top:4px">Ninguna.</div>'}</div>`;
   const inj=ros.filter(p=>p.inj>0&&!p.mh),men=ros.filter(p=>p.mh>0),sus=ros.filter(p=>p.sus>0||p.susx>0),sel=ros.filter(p=>p.sel>0),apt=ros.filter(p=>p.apt&&p.apt.left>0),lo=ros.filter(p=>p.loan&&p.loan.dir==="out");
   const tb=(p,w,t,ok,why)=>ok?`<button type="button" data-a="trt" data-p="${p.id}" data-w="${w}" style="font-size:11px">${t}</button>`:`<span class="m" style="font-size:10px">${why}</span>`;
-  const injBtn=p=>p.trt?'<span class="g" style="font-size:11px">✔ Tratado</span>':(tb(p,"med","🩺 Médico €0.1M",hasMed,"Sin Médico")+tb(p,"fis","💆 Fisio €0.05M",hasFis,"Sin Fisioterapeuta"));
-  const menBtn=p=>p.trm?'<span class="g" style="font-size:11px">✔ Tratado</span>':tb(p,"","🧠 Psicólogo €0.1M",hasPsi,"Contrata un Psicólogo (Oficina → Staff)");
+  const injBtn=p=>p.trt?'<span class="g" style="font-size:11px">✔ Tratado</span>':(tb(p,"med","🩺 Médico €"+tcs(.1),hasMed,"Sin Médico")+tb(p,"fis","💆 Fisio €"+tcs(.05),hasFis,"Sin Fisioterapeuta"));
+  const menBtn=p=>p.trm?'<span class="g" style="font-size:11px">✔ Tratado</span>':tb(p,"","🧠 Psicólogo €"+tcs(.1),hasPsi,"Contrata un Psicólogo (Oficina → Staff)");
   const tot=inj.length+men.length+sus.length+sel.length+apt.length+lo.length;
   v.innerHTML=`<div class="card"><strong class="y">🩺 Bajas (${tot})</strong><div class="m" style="font-size:11px;margin-top:4px">Todos los jugadores no disponibles, por tipo. Staff: ${hasMed?"🩺 Médico ":""}${hasFis?"💆 Fisio ":""}${hasPsi?"🧠 Psicólogo":""}${!(hasMed||hasFis||hasPsi)?"sin personal sanitario":""}.</div></div>
   ${sec("🚑","Lesiones",inj,"Médico o Fisioterapeuta acortan la baja (un tratamiento por lesión).",inj.sort((a,b)=>b.inj-a.inj).map(p=>row(p,`Lesión · ${fmt(p.inj)}`,injBtn(p))).join(""))}
@@ -4502,7 +4506,7 @@ function acadCard(c){
 }
 function infCard(c){
   const l=c.ros.filter(p=>p.inj>0||p.mh>0);
-  return `<div class="card"><strong class="k">🩺 Enfermería</strong>${l.length?l.map(p=>`<div style="padding:5px 0;border-top:1px solid #1e293b;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${p.n} · ${p.mh>0?`🧠 baja mental ${p.mh}j`:`🚑 lesión ${p.inj}j`}</span><button type="button" data-a="trt" data-p="${p.id}" ${(p.mh>0?p.trm:p.trt)?"disabled":""}>${(p.mh>0?p.trm:p.trt)?"Tratado":"Tratar €0.1M"}</button></div>`).join(""):'<div class="m" style="font-size:12px;margin-top:4px">Sin bajas.</div>'}
+  return `<div class="card"><strong class="k">🩺 Enfermería</strong>${l.length?l.map(p=>`<div style="padding:5px 0;border-top:1px solid #1e293b;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px"><span>${p.n} · ${p.mh>0?`🧠 baja mental ${p.mh}j`:`🚑 lesión ${p.inj}j`}</span><button type="button" data-a="trt" data-p="${p.id}" ${(p.mh>0?p.trm:p.trt)?"disabled":""}>${(p.mh>0?p.trm:p.trt)?"Tratado":"Tratar €"+tcs(.1)}</button></div>`).join(""):'<div class="m" style="font-size:12px;margin-top:4px">Sin bajas.</div>'}
    <div class="m" style="font-size:10px;margin-top:4px">El Médico/Fisioterapeuta acorta las lesiones y el Psicólogo las bajas mentales (un tratamiento por baja).</div></div>`;
 }
 function focusCard(){
@@ -4888,9 +4892,9 @@ const ACT={
    const clr=()=>{S.inb=(S.inb||[]).filter(m=>!(m.ac&&m.ac.includes('data-p="'+p.id+'"')&&m.ac.includes('data-a="trt"')));};
    if(!(p.inj>0||p.mh>0)){clr();save();return render();}
    const mental=p.mh>0,w=d.w||(mental?"":"auto");
-   let e,cost=.1,rec=0;
+   let e,cost=trtCost(.1),rec=0;
    if(mental){e=ef("Psicólogo");if(!e)return toast("Necesitas contratar un Psicólogo (Oficina → Staff)");}
-   else if(w==="fis"){e=ef("Fisioterapeuta")*.8;cost=.05;rec=1;if(!ef("Fisioterapeuta"))return toast("Necesitas un Fisioterapeuta");}
+   else if(w==="fis"){e=ef("Fisioterapeuta")*.8;cost=trtCost(.05);rec=1;if(!ef("Fisioterapeuta"))return toast("Necesitas un Fisioterapeuta");}
    else if(w==="med"){e=ef("Médico");if(!e)return toast("Necesitas un Médico");}
    else e=Math.max(ef("Médico"),ef("Fisioterapeuta")*.7);
    if(!e)return toast(mental?"Necesitas un Psicólogo":"Necesitas un Médico o Fisioterapeuta");
