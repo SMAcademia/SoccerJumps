@@ -477,3 +477,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 109: las ofertas de otros clubes (entrenador) ya aparecen en Club/Ofertas del entrenador de filial.
 - Fase 110: el filial no necesita cumplir los requisitos de estadio para ascender (usa las instalaciones del club matriz).
 - Fase 111: los planes individuales (cantera, pierna débil, posiciones) suman todas las semanas del calendario, también en pretemporada y semanas sin partido de liga (una vez por semana).
+- Fase 112: el potencial de los jóvenes (≤23) puede subir ligeramente (máx. +2 por temporada, de forma gradual) si debutan pronto, son polivalentes, ambidiestros o tienen buena nota media (mínimo 6 partidos con ≥20').

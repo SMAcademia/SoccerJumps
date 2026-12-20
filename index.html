@@ -1672,7 +1672,22 @@ function ratingStep(p,s,tg,pre){if(tg<4)return;
   else if(p.oq>=1||p.oq<=-1)p.oq=clamp(p.oq,-.99,.99);
   if(p.o!==o0){const d=p.o-o0;p.oi=(p.oi||0)+d;if(p.ad){for(const q of AK)p.ad[q]=clamp(p.ad[q]+d,15,97);p.at=derive(p.ad);}p.val=calcVal(p);
     log(`${d>0?"📈":"📉"} ${p.n} ${d>0?"sube":"baja"} a ${p.o} de media (${d>0?"está en racha":"juega poco"}).`);}}
-function ratingTick(){const c=me(),T=S.stc||{};const tg=["lig","cop","eur"].reduce((a,q)=>a+((T[q]&&T[q].pj)||0),0);
+/* Potencial de jóvenes: sube ligeramente (máx. +2 por temporada) si debutan pronto, son polivalentes, ambidiestros o tienen buena nota media */
+function potScore(p){
+  const nota=p.rn>=6?p.rsum/p.rn:null;if(nota==null)return 0;
+  const learned=Object.values(p.vf||{}).filter(v=>v>=100).length,w=wfOf(p);
+  const deb=p.da==null?0:p.da<=19?1:p.da<=21?.5:0,pol=learned>=3?1:learned>=2?.6:learned>=1?.3:0,amb=w>=5?.6:w>=4?.3:0,nt=nota>=7.5?1:nota>=7?.6:nota>=6.6?.25:0;
+  return(deb+pol+amb+nt)*(p.a<=19?1:p.a<=21?.8:.5);
+}
+function potTick(c){
+  c.ros.forEach(p=>{
+    if(!p.pot||p.a>23||p.pot>=94||(p.pg||0)>=2||(p.loan&&p.loan.dir==="out"))return;
+    const sc=Math.min(2,potScore(p));if(sc<=0)return;
+    p.pq=(p.pq||0)+sc/38;
+    if(p.pq>=1){p.pq-=1;p.pot=Math.min(94,p.pot+1);p.pg=(p.pg||0)+1;p.val=calcVal(p);log(`🌟 ${p.n} eleva su potencial a ${p.pot}${p.da!=null&&p.da<=19?" (debut precoz)":""}.`);}
+  });
+}
+function ratingTick(){const c=me(),T=S.stc||{};try{potTick(c);}catch(e){}const tg=["lig","cop","eur"].reduce((a,q)=>a+((T[q]&&T[q].pj)||0),0);
   c.ros.forEach(p=>{if(p.loan&&p.loan.dir==="out")return;ratingStep(p,stSum(p,"all"),tg,false);});
   filsOf().forEach(f=>{const g=f.fpj||0;f.ros.forEach(p=>{const q=p.fs||{pj:0,g:0,cs:0};ratingStep(p,{pj:q.pj,mn:q.pj*90,g:q.g,a:0,cs:q.cs,ga:0,w:0},g,true);});});}
 function filEval(notes){if(!S.fobj)return;filsOf().forEach(f=>{const o=S.fobj[f.i];if(!o||o.sea!==S.sea)return;
@@ -1721,7 +1736,8 @@ function stfView(v,c){
 /* Valor añadido por el debut de un canterano o de un fichaje reciente (más si rinde) */
 function debutTick(m){
   const sd=m.h.isMe?"h":"a",F=matchStats(m),rows=F.t[sd].rows,c=me();
-  rows.forEach(r=>{const p=r.p;if(!p||!p.dbt||r.mn<10)return;
+  rows.forEach(r=>{const p=r.p;if(p&&r.mn>=20&&r.r>0&&p.a<=23){p.rsum=(p.rsum||0)+r.r;p.rn=(p.rn||0)+1;}if(!p||!p.dbt||r.mn<10)return;
+    if(p.da==null)p.da=p.a;
     const can=p.dbt==="c",q=clamp((r.r-6)/2,0,1.2),tag=r.r>=7.5?"brillante":r.r>=6.5?"sólido":"discreto";
     delete p.dbt;p.dbd=1;
     S.conf=clamp(S.conf+(can?1.2:.6)+(can?2:1.2)*q,0,100);
@@ -2293,7 +2309,7 @@ function endSeason(){
       if(k.i===S.me){const G=S.obras.Gimnasio||0;if(p.a<=26&&Math.random()<.15*G)d++;if(p.a>=30&&d<0&&Math.random()<.2*G)d++;}
       if(k.i===S.me||k.par===S.me){d-=Math.trunc((p.oi||0)*.5);}
       p.o=clamp(p.o+d,(k.div>=4||k.par!=null)?35:50,p.pot?Math.min(p.pot,94):94);if(k.par===S.me&&p.o>o0)lvF.push({n:p.n,p:p.p,a:p.a,o0,o:p.o,pot:p.pot});
-      p.oi=0;p.oq=0;p.fs=null;p.fm=0;p.as=0;if(p.ad){for(const q of AK)p.ad[q]=clamp(p.ad[q]+d+rnd(-1,1),15,97);p.at=derive(p.ad);}p.g=0;p.w=0;p.cg=0;p.mp=0;p.ga=0;p.cs=0;p.st=null;S.stc=null;p.inj=0;p.sus=0;p.susx=0;p.yc=0;p.ycx=0;p.e=100;p.val=calcVal(p);
+      p.oi=0;p.oq=0;p.fs=null;p.fm=0;p.as=0;if(p.ad){for(const q of AK)p.ad[q]=clamp(p.ad[q]+d+rnd(-1,1),15,97);p.at=derive(p.ad);}p.g=0;p.w=0;p.cg=0;p.mp=0;p.ga=0;p.cs=0;p.rsum=0;p.rn=0;p.pg=0;p.st=null;S.stc=null;p.inj=0;p.sus=0;p.susx=0;p.yc=0;p.ycx=0;p.e=100;p.val=calcVal(p);
       const mine=k.i===S.me;
       if(Math.random()<(mine?(p.a>=38?(p.a-36)*.25:p.a>=35?(p.a-33)*.14:0):(p.a>=38?(p.a-36)*.25:0))){
         if(mine){notes.push(`🧓 Se retira ${p.n} (${p.a}).`);retireMine(p);}
