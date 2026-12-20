@@ -476,3 +476,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 108: el primer equipo gestiona las altas del filial (canteranos y fichajes para el filial, cada semana con aviso en el buzón); costes de ojeadores (contratar, ojeo por jugador, viajes) proporcionales a la categoría.
 - Fase 109: las ofertas de otros clubes (entrenador) ya aparecen en Club/Ofertas del entrenador de filial.
 - Fase 110: el filial no necesita cumplir los requisitos de estadio para ascender (usa las instalaciones del club matriz).
+- Fase 111: los planes individuales (cantera, pierna débil, posiciones) suman todas las semanas del calendario, también en pretemporada y semanas sin partido de liga (una vez por semana).

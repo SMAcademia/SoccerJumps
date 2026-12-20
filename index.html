@@ -1387,7 +1387,7 @@ function parTick(c){
 function weekEnd(m,extra){
   const c=me();
   if(c.par!=null&&!extra)try{parTick(c);}catch(e){}
-  if(!extra)youthTick();
+  if(!extra)ytWeek();
   /* entrenos */
   const pl=m?m.me_played:new Set();
   c.ros.forEach(p=>{
@@ -1835,7 +1835,7 @@ function buildCal(){
   INTW.forEach(bw=>{const md=sl.filter(x=>x!==null&&Math.floor(x/2)+1<bw).length+1;if(md>1&&md<=n&&!S.cal.br.includes(md))S.cal.br.push(md);});
   const cnt=x=>sl.filter(y=>y!==null&&y<x).length;
   S.ev.forEach(e=>{e.wk=e.k==="cup"?cupWs()[e.r]:EUW[e.r];e.sl=(e.wk-1)*2;e.md=Math.min(n,1+cnt(e.sl));});
-  S.winPrev=true;S.day=-35;S.trd=[];
+  S.winPrev=true;S.day=-35;S.ytw=null;S.trd=[];
 }
 function calCheck(){
   const per={};
@@ -1889,6 +1889,7 @@ function dayTick(){
   const c=me(),rec=3+ef("Fisioterapeuta")*.4+ef("Preparador Físico")*.3+.2*(S.obras.Gimnasio||0);
   c.ros.forEach(p=>{p.e=Math.round(clamp(p.e+rec,0,100));});
   if(((S.day%7)+7)%7===0){
+    try{ytWeek(Math.floor(S.day/7)-1);}catch(e){}
     const pend=S.trn.filter(i=>!S.trd.includes(i)).length;
     if(pend&&S.day>0)log(`⚠️ Semana pasada: ${pend} entreno(s) sin ejecutar.`);
     S.trd=[];S.tr={tac:S.tr.tac*.93,tec:S.tr.tec*.93,fis:S.tr.fis*.93,por:S.tr.por*.93};
@@ -4358,6 +4359,12 @@ function vsTick(){const c=me();
     if(p.vt===finePos(p)){p.vt=null;return;}
     p.vf=p.vf||{};p.vf[p.vt]=Math.min(100,(p.vf[p.vt]||0)+vRate(p,p.vt));
     if(p.vf[p.vt]>=100){const q=p.vt;p.vt=null;if(!S.youths.includes(p))p.val=calcVal(p);learnNote(p,q);}});}
+/* Entrenos individuales y de cantera: suman TODAS las semanas del calendario (pretemporada, semanas sin liga…), una vez por semana */
+function ytWeek(upTo){
+  const wk=Math.floor(S.day/7);if(S.ytw==null)S.ytw=wk-1;
+  const lim=upTo==null?wk:upTo;let n=0;
+  while(S.ytw<lim&&n++<60){S.ytw++;youthTick();}
+}
 function youthTick(){vsTick();S.youths.forEach(y=>{if(!y.tp||y.tps!==S.sea)return;y.tb=y.tb||{};
   const r=.12*(1+.5*ef(FBN));y.tb[y.tp]=Math.min(8,(y.tb[y.tp]||0)+r);});}
 function acadYouth(k,l){
