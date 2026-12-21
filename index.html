@@ -764,9 +764,12 @@ function load(){return null;}
 /* Factor de encaje de rol: aptitud del jugador en su rol natural de esa posición (±4 %) */
 function rolF(p,q){if(!q||!POSROLES[q])return{f:1,i:null};const r=roleOf(p,q);return{f:clamp(1+(roleApt(p,q,r.i)-70)*.0015,.96,1.04)*1.01,i:r.i};}
 /* XI automático: tiene en cuenta posición fina, banda, rol y aptitud (en tu club); asignación óptima por intercambios */
-function autoSlots(c,form,skipBad,rl){
+function autoSlots(c,form,skipBad,rl,maxAge){
   const lay=FORMS[form],n=lay.length;if(rl==null)rl=typeof S!=="undefined"&&!!S&&S.me===c.i;
   let pool=c.ros.filter(p=>!(skipBad&&bad(p)));
+  if(maxAge){const need={POR:0,DEF:0,MED:0,DEL:0};lay.forEach(s=>need[ROLES[s[2]].g]++);
+    pool=pool.filter(p=>p.a<=maxAge);
+    ["POR","DEF","MED","DEL"].forEach(g=>{let have=pool.filter(p=>p.p===g).length;if(have<need[g]){const ex=c.ros.filter(p=>p.p===g&&!pool.includes(p)&&!(skipBad&&bad(p))).sort((a,b)=>a.a-b.a||b.o-a.o).slice(0,need[g]-have);pool=pool.concat(ex);}});}
   if(pool.length<n){const ex=c.ros.filter(p=>!pool.includes(p)).sort((a,b)=>b.o-a.o);pool=pool.concat(ex.slice(0,n-pool.length));}
   const go={POR:0,DEF:1,MED:2,DEL:3};
   const order=lay.map((s,i)=>i).sort((a,b)=>go[ROLES[lay[a][2]].g]-go[ROLES[lay[b][2]].g]);
@@ -3791,7 +3794,7 @@ function tacView(v,c){
   const A=SW.a&&c.ros.find(p=>p.id===SW.a),B=SW.b&&c.ros.find(p=>p.id===SW.b);
   const tag=p=>`${p.inj?`<span class='k'>(Les ${p.inj}j)</span>`:""}${p.sus?`<span class='k'>(Sanc ${p.sus}p)</span>`:""}${p.susx?`<span class='k'>(Sanc Copa/Eur ${p.susx}p)</span>`:""}${p.sel?`<span class='k'>(Selec.)</span>`:""}${p.mh?`<span class='k'>(Mental ${p.mh}j)</span>`:""}`;
   v.innerHTML=`<div class="row"><div class="col"><div class="card">
-   <div style="display:flex;gap:6px;margin-bottom:8px"><select id="sfor" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(FORMS).map(f=>`<option ${f===S.form?"selected":""}>${f}</option>`).join("")}</select><button type="button" data-a="auto">🪄 Auto XI</button></div>
+   <div style="display:flex;gap:6px;margin-bottom:8px"><select id="sfor" style="flex:1;background:#090d16;color:#00f3ff;padding:4px">${Object.keys(FORMS).map(f=>`<option ${f===S.form?"selected":""}>${f}</option>`).join("")}</select><button type="button" data-a="auto">🪄 Auto XI</button><select id="yage" style="background:#090d16;color:#00f3ff;padding:4px">${[19,21,23].map(a=>`<option value="${a}" ${(S.yAge||21)===a?"selected":""}>≤${a}</option>`).join("")}</select><button type="button" data-a="autoy">🌱 XI Promesas</button></div>
    <div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" data-a="fsave" style="flex:1">💾 Guardar como sistema nuevo</button>${FORMS_BASE.includes(S.form)?"":`<button type="button" data-a="fdel">🗑 Borrar</button>`}</div>
    ${SW.on?`<div class="y" style="font-size:12px;margin-bottom:6px">Modo cambios: toca un jugador del campo o de la lista y después otro. Se intercambian al confirmar.</div>`:""}
    <div style="font-size:11px;text-align:center;margin-bottom:6px" class="m">ATA <b class="c">${r.A.toFixed(0)}</b> · MED <b class="c">${r.M.toFixed(0)}</b> · DEF <b class="c">${r.D.toFixed(0)}</b> · POR <b class="c">${r.G.toFixed(0)}</b></div>
@@ -4891,6 +4894,7 @@ const ACT={
  fdel:()=>{const n=S.form;if(FORMS_BASE.includes(n)||!FORMS[n])return;if(!confirm("¿Borrar el sistema «"+n+"»?"))return;delete FORMS[n];saveCF();S.form="4-3-3";S.slots=autoSlots(me(),S.form,true);SEL=0;toast("Sistema borrado");render();},
  mv:d=>{const s=S.slots[SEL];s.x=clamp(s.x+(+d.dx),6,94);s.y=clamp(s.y+(+d.dy),8,94);render();},
  auto:()=>{S.slots=autoSlots(me(),S.form,true);toast("XI automático aplicado");render();},
+ autoy:()=>{const g=document.getElementById("yage"),ag=g?+g.value:21;S.yAge=ag;S.slots=autoSlots(me(),S.form,true,null,ag);toast(`XI Promesas (hasta ${ag} años) aplicado`);render();},
  sw:d=>{
    tapPlayer(d.p);
  },
