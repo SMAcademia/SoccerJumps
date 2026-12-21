@@ -970,7 +970,13 @@ function genMkt(){
   S.clubs.forEach(c=>{if(c.i!==S.me&&c.div!==3&&!c.par&&tdist(c)<=1)c.ros.forEach(p=>{if(c.ros.filter(x=>x.p===p.p).length>(p.p==="POR"?2:4))pool.push({...p,from:c.n,fi:c.i});});});
   aiListings();S.mktP=[];
   for(let k=0;k<6;k++){const off=[0,-6,-14,-20,-25][tier(me().div)],q=genP(pick(["POR","DEF","MED","DEL"]),74+off,84+off,20,31);q.from="Libre";q.fi=null;q.val=+(q.val*.5).toFixed(1);S.mktP.push(q);}
-  S.mktS=STAFF.filter(q=>!has(q[0])).map(x=>{const lv=rnd(1,3);return{id:id(),r:x[0],n:nmFor(cNat(me())),lv,b:"★".repeat(lv)+"☆".repeat(3-lv),c:+(KV*(lv*.9+rnd(0,6)/10)*sxf(me().div)*(me().par!=null?.15:1)).toFixed(2),w:+((.03*lv+.01*rnd(0,1))*sxf(me().div)*(me().par!=null?.5:1)).toFixed(3)};});S.sfx=me().par!=null?1:0;
+  natSupply();S.mktS=STAFF.filter(q=>!has(q[0])).map(x=>{const lv=rnd(1,3);return{id:id(),r:x[0],n:nmFor(cNat(me())),lv,b:"★".repeat(lv)+"☆".repeat(3-lv),c:+(KV*(lv*.9+rnd(0,6)/10)*sxf(me().div)*(me().par!=null?.15:1)).toFixed(2),w:+((.03*lv+.01*rnd(0,1))*sxf(me().div)*(me().par!=null?.5:1)).toFixed(3)};});S.sfx=me().par!=null?1:0;
+}
+function natSupply(){
+  const o=(S.board||[]).find(x=>x.k==="nat"&&x.st!==1);if(!o||!S.mktP)return;
+  if(S.mktP.filter(p=>p.nat===o.nat).length>=3)return;
+  const off=[0,-6,-14,-20,-25][tier(me().div)],pp=["POR","DEF","MED","DEL"];
+  [[74,84],[68,78],[62,72]].forEach((r,i)=>{if(S.mktP.filter(p=>p.nat===o.nat).length>=3)return;const q=genP(pp[(rnd(0,3)+i)%4],r[0]+off,r[1]+off,19,32,o.nat);q.from="Libre";q.fi=null;q.val=+(q.val*.5).toFixed(1);S.mktP.push(q);});
 }
 function aiListings(){
   S.clubs.forEach(k=>{if(k.i===S.me)return;k.ros.forEach(p=>{delete p.tl;delete p.cl;});});
@@ -4042,7 +4048,7 @@ function genBoard(){
     b.push({k:"youth",tgt:n1,txt:`Cantera: que el primer equipo del ${P?P.n:"club"} promocione a ${n1} jugador(es) del filial`,rw:.8,st:0});
     b.push({k:"jf",tgt:n2,txt:`Cantera: incorporar ${n2} juvenil(es) al filial`,rw:.5,st:0});
     b.push({k:"roster",tgt:FMIN+2,txt:`Plantilla: acabar con al menos ${FMIN+2} jugadores`,rw:.4,st:0});
-    S.board=b;return;
+    S.board=b;natSupply();return;
   }
   const tg=Math.round(g.avg+3);
   b.push({k:"sign",pos:g.p,tgt:tg,txt:`Dirección deportiva: fichar un ${NP[g.p]} de nivel ${tg}+ (es tu punto débil)`,rw:1,st:0});
@@ -4050,7 +4056,7 @@ function genBoard(){
   const lim=+(Math.max(2*KV,c.cash*.35)).toFixed(1);b.push({k:"spend",tgt:lim,txt:`Presupuesto: gasto neto en fichajes máx. €${lim}M`,rw:.8,st:0});
   const e=econ(true,0,null),inc=+((e.spon+e.tv+e.merch+e.gate*.5)*NR()*.95).toFixed(1);
   b.push({k:"inc",tgt:inc,txt:`Presupuesto: ingresos de la temporada ≥ €${inc}M`,rw:.8,st:0});
-  if(!NATREQ[c.n]){const nt=pick(Object.keys(NATN));b.push({k:"nat",nat:nt,txt:`Expansión del negocio: incorporar un jugador de ${NATN[nt]}`,rw:1.2,st:0});}
+  if(!NATREQ[c.n]){const cnt=k=>{let n=0;S.clubs.forEach(x=>{if(x.i!==S.me&&x.ros)x.ros.forEach(p=>{if(p.nat===k)n++;});});return n;};const ks=Object.keys(NATN),rich=ks.filter(k=>cnt(k)>=8),nt=pick(rich.length?rich:ks);b.push({k:"nat",nat:nt,txt:`Expansión del negocio: incorporar un jugador de ${NATN[nt]}`,rw:1.2,st:0});}
   /* objetivos no cumplidos de la temporada anterior que siguen teniendo sentido */
   const old=(S.board||[]).filter(o=>o.st===2&&(o.car||0)<2),kept=[];
   old.forEach(o=>{
@@ -4063,7 +4069,7 @@ function genBoard(){
   kept.forEach(o=>{if(o.k==="sign"&&b.some(x=>x.k==="sign"))b.splice(b.findIndex(x=>x.k==="sign"),1);b.push(o);});
   if(kept.some(o=>o.k==="nat")){const k=kept.find(o=>o.k==="nat"),nw=b.find(o=>o.k==="nat"&&o!==k);if(nw&&nw.nat===k.nat){const alt=Object.keys(NATN).filter(x=>x!==k.nat);nw.nat=pick(alt);nw.txt=`Expansión del negocio: incorporar un jugador de ${NATN[nw.nat]}`;}}
   if(S.fin&&S.fin.notes&&kept.length)S.fin.notes.push(`↩ La directiva mantiene ${kept.length} objetivo(s) pendiente(s) de la temporada anterior.`);
-  S.board=b;
+  S.board=b;natSupply();
 }
 function bProg(o){
   const ss=S.ss;
