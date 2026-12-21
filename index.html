@@ -985,7 +985,7 @@ function addYouth(free){
   const c=me();
   const cap=5+((S.obras.Cantera||0)>=2?1:0)+((S.obras.Cantera||0)>=4?1:0);
   if(S.youths.length>=cap){if(!free)toast(`Cantera llena (${cap})`);return;}
-  if(!free){if(c.cash<2.4)return toast("Falta presupuesto");c.cash=+(c.cash-2.4).toFixed(2);}
+  if(!free){const oc=trtCost(2.4);if(c.cash<oc)return toast("Falta presupuesto");c.cash=+(c.cash-oc).toFixed(2);}
   const CA=S.obras.Cantera||0,o=rnd(58+S.canLvl*2+CA,66+S.canLvl*2+CA),bonus=Math.round(ef("Ojeador Cantera")*4);
   const ynat=NATREQ[c.n]||(Math.random()<.78?cNat(c):pick(NATS));
   S.youths.push({id:id(),nat:ynat,n:nmFor(ynat),p:pick(["POR","DEF","MED","DEL"]),a:rnd(14,16),o,pot:Math.min(94,rnd(o+10,82+S.canLvl*3+CA*2)+bonus)});
@@ -2327,7 +2327,7 @@ function endSeason(){
   while(c.ros.length<MINS){const q=genP(pick(["DEF","MED","MED","DEL"]),70,76,19,26);c.ros.push(q);notes.push(`✍️ La plantilla quedó corta: se incorpora a ${q.n} (${q.p} ${q.o}) como agente libre.`);}
   /* cantera */
   const out=[];
-  S.youths.forEach(y=>{const o0=y.o;y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0)+(y.tp&&y.tps===S.sea?1:0));if(y.ad0&&y.o>o0){const dd=y.o-o0;AK.forEach(k=>{y.ad0[k]=clamp(y.ad0[k]+dd,15,97);});}if(y.o>o0)lvY.push({n:y.n,p:y.p,a:y.a,o0,o:y.o,pot:y.pot,tp:y.tp&&y.tps===S.sea,tb:y.tb});if(y.a>JMAX){out.push(y);}});
+  S.youths.forEach(y=>{const o0=y.o;y.a++;y.o=Math.min(y.pot,y.o+rnd(2,5)+((S.obras.Cantera||0)>=2?1:0)+(y.tp&&y.tps===S.sea?1:0));if(y.ad0&&y.o>o0){const dd=y.o-o0;AK.forEach(k=>{y.ad0[k]=clamp(y.ad0[k]+dd,15,97);});}if(y.o>o0)lvY.push({n:y.n,p:y.p,a:y.a,o0,o:y.o,pot:y.pot,tp:(y.tp&&y.tps===S.sea)?y.tp:null,tb:y.tb});if(y.a>JMAX){out.push(y);}});
   lvNotice(lvY,lvF);
   S.youths=S.youths.filter(y=>y.a<=JMAX);
   if(out.length){const fl0=filsOf().sort((a,b)=>(b.div>0)-(a.div>0))[0],mv=[],gone=[];
@@ -3871,9 +3871,21 @@ function apView(v,c){
   v.querySelectorAll("select[data-apy]").forEach(e=>e.onchange=()=>{const y=S.youths.find(x=>x.id===e.dataset.apy);if(y){y.ap=e.value||null;save();render();}});
   v.querySelectorAll("select[data-apv]").forEach(e=>e.onchange=()=>{const p=[...c.ros,...S.youths].find(x=>x.id===e.dataset.apv);if(p){p.avt=e.value||null;save();render();}});
 }
+/* Juveniles que aparecen en los avisos de evolución de la cantera pero ya no están en tu cantera ni plantilla */
+function lostYouths(){
+  const c=me(),have=new Set([...S.youths.map(y=>y.n),...c.ros.map(p=>p.n),...S.clubs.filter(k=>k.par===S.me).flatMap(f=>f.ros.map(p=>p.n))]),seen=new Set(),out=[];
+  (S.inb||[]).forEach(m=>{if(!/^Cantera: .* suben de nivel/.test(m.sub||""))return;
+    const re=/<b>([^<]+)<\/b> \((POR|DEF|MED|DEL), (\d+)\) <span class="g">(\d+) → (\d+)<\/span> <span class="m">· pot\. (\d+)/g;let r;
+    while((r=re.exec(m.body||""))){const n=r[1];if(have.has(n)||seen.has(n))continue;seen.add(n);out.push({n,p:r[2],a:+r[3],o:+r[5],pot:+r[6]});}});
+  return out;
+}
+function lostCard(){
+  const L=lostYouths();if(!L.length)return"";
+  return `<div class="card" style="border-color:#facc15"><strong class="y">↩ Juveniles recuperables</strong><div class="m" style="font-size:11px;margin:4px 0">Aparecen en los avisos de tu cantera pero ya no están en ella. Puedes devolverlos.</div>${L.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;padding:4px 0;border-top:1px solid #1e293b"><span><b>${x.n}</b> (${x.p}, ${x.a}) ${x.o} · pot. ${x.pot}</span><button type="button" data-a="yrec" data-n="${encodeURIComponent(x.n)}">Recuperar</button></div>`).join("")}${L.length>1?`<button type="button" class="p" style="margin-top:6px" data-a="yrec" data-n="*">Recuperar todos</button>`:""}</div>`;
+}
 function canView(v){
   const c=me(),up=S.canLvl*4;
-  v.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong class="g">🌱 Cantera Nv.${S.canLvl}/5</strong><div><button type="button" data-a="scy">🔍 Ojeo (€2.4M)</button> <button type="button" data-a="upy" ${S.canLvl>=5?"disabled":""}>⬆️ Subir Nivel ${S.canLvl>=5?"(MÁX)":`(€${up}M)`}</button></div></div>
+  v.innerHTML=lostCard()+`<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong class="g">🌱 Cantera Nv.${S.canLvl}/5</strong><div><button type="button" data-a="scy">🔍 Ojeo (€${tcs(2.4)})</button> <button type="button" data-a="upy" ${S.canLvl>=5?"disabled":""}>⬆️ Subir Nivel ${S.canLvl>=5?"(MÁX)":`(€${up}M)`}</button></div></div>
   <table style="margin-top:8px"><tr><th>Juvenil</th><th>Dem</th><th>Edad</th><th>MED</th><th>Pot</th><th></th></tr>${S.youths.map(y=>`<tr><td>${y.n}${ytSum(y)}</td><td>${y.p}</td><td>${y.a}</td><td class="c">${y.o}</td><td class="g">${y.pot}</td><td style="white-space:nowrap"><button type="button" class="${YTP===y.id?"p":""}" data-a="ytp" data-y="${y.id}">🏋️</button> ${yOk(y)?`<button type="button" class="p" data-a="ngs" data-kind="youth" data-p="${y.id}">1er equipo</button>`:`<span class="m">${yMin()} años</span>`}${filsOf().filter(f=>y.a>=minAge(f.div)).map(f=>` <button type="button" data-a="yfl" data-f="${f.i}" data-y="${y.id}">${f.s||"Fil"}</button>`).join("")}</td></tr>${YTP===y.id?ytPanel(y):""}`).join("")||'<tr><td colspan="6" class="m">Sin juveniles. Haz un ojeo.</td></tr>'}</table>
   <div style="font-size:10px;margin-top:8px" class="m">Los juveniles mejoran cada temporada hasta su potencial. Los juveniles están hasta los ${JMAX} años. Pueden subir al primer equipo desde los ${yMin()} años (${tier(me().div)===4?"3ª RFEF: 15":"16"}) o al filial, si lo tienes. Al cumplir ${JMAX+1} pasan al filial o salen.</div></div>`;
 }
@@ -4994,6 +5006,9 @@ const ACT={
    log(`👔 Contratado ${s.r}: ${s.n}.`);save();render();
  },
  scy:()=>addYouth(0),
+ yrec:d=>{const want=d.n==="*"?null:decodeURIComponent(d.n),L=lostYouths().filter(x=>!want||x.n===want);let n=0;
+   L.forEach(x=>{if(S.youths.length>=16)return;S.youths.push({id:id(),nat:"ESP",n:x.n,p:x.p,a:x.a,o:x.o,pot:x.pot});n++;log(`↩ ${x.n} vuelve a tu cantera.`);});
+   if(n)toast(`↩ ${n} juvenil(es) recuperado(s)`);save();render();},
  upy:()=>{const c=me(),cost=S.canLvl*4;if(S.canLvl>=5)return;if(c.cash<cost)return toast("Falta presupuesto");c.cash=+(c.cash-cost).toFixed(2);S.canLvl++;toast(`Cantera Nv.${S.canLvl}`);save();render();},
  pry:d=>{
    const c=me(),y=S.youths.find(x=>x.id===d.y);if(!y)return;if(!yOk(y))return toast(`Debe tener ${yMin()} años`);
