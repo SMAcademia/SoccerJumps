@@ -480,3 +480,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 112: el potencial de los jóvenes (≤23) puede subir ligeramente (máx. +2 por temporada, de forma gradual) si debutan pronto, son polivalentes, ambidiestros o tienen buena nota media (mínimo 6 partidos con ≥20').
 - Fase 113: al pasar del filial al primer equipo (o al revés) la cantera (juveniles y su nivel) se conserva; en un club ajeno se reinicia.
 - Fase 114: botón «Juveniles recuperables» en Cantera (recupera juveniles que aparecen en los avisos de evolución y ya no están); corregido «plan undefined» en el aviso de cantera; el ojeo de juveniles (2,4M) se escala por categoría.
+- Fase 115: los internacionales viajan durante el parón de selecciones (la liga ya se para esas semanas) y vuelven disponibles para el siguiente partido; antes se perdían además la primera jornada tras el parón.

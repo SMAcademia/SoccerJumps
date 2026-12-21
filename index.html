@@ -755,7 +755,7 @@ function econMig(s){
   s.ks=1;return s;
 }
 function fbMig(s){if(s&&s.mktS&&s.staff&&!s.staff.some(q=>q.r===FBN)&&!s.mktS.some(q=>q.r===FBN)){const lv=rnd(1,3);s.mktS.push({id:id(),r:FBN,n:`${pick(NOM)} ${pick(APE)}`,lv,b:"★".repeat(lv)+"☆".repeat(3-lv),c:+(KV*(lv*.9+.3)).toFixed(1),w:+(.03*lv).toFixed(3)});}return s;}
-function fixS(s){try{if(s&&s.clubs&&s.clubs[s.me]&&s.clubs[s.me].par!=null&&!s.sfx){(s.mktS||[]).forEach(q=>{q.c=+(q.c*.15).toFixed(2);q.w=+(q.w*.5).toFixed(3);});s.sfx=1;}}catch(e){}if(s&&s.pf&&typeof s.pf==="object")s.pf=0;try{if(s&&s.ntSwap){s.me=s.ntSwap.me;s.slots=s.ntSwap.slots;if(s.ntSwap.form)s.form=s.ntSwap.form;if(s.ntSwap.sty)s.sty=s.ntSwap.sty;s.ntSwap=null;}if(s&&s.clubs)s.clubs=s.clubs.filter(k=>!k.gira);if(s&&s.v===11&&s.obras&&s.obras.Residencia==null)s.obras.Residencia=0;if(s&&s.v===11&&s.cnv!==2){s.cnv=2;try{const bad=[];(s.clubs||[]).forEach(k=>(k.ros||[]).forEach(p=>{if(p.sel>0&&p.o<callMin(p,k)&&!p.selT){p.sel=0;if(k.i===s.me){p.e=Math.min(100,(p.e||0)+6);bad.push(p.n);}}}));
+function fixS(s){try{if(s&&s.clubs&&s.intlEnd==null&&s.clubs.some(k=>k.ros&&k.ros.some(p=>p.sel>0)))s.intlEnd=s.day||0;}catch(e){}try{if(s&&s.clubs&&s.clubs[s.me]&&s.clubs[s.me].par!=null&&!s.sfx){(s.mktS||[]).forEach(q=>{q.c=+(q.c*.15).toFixed(2);q.w=+(q.w*.5).toFixed(3);});s.sfx=1;}}catch(e){}if(s&&s.pf&&typeof s.pf==="object")s.pf=0;try{if(s&&s.ntSwap){s.me=s.ntSwap.me;s.slots=s.ntSwap.slots;if(s.ntSwap.form)s.form=s.ntSwap.form;if(s.ntSwap.sty)s.sty=s.ntSwap.sty;s.ntSwap=null;}if(s&&s.clubs)s.clubs=s.clubs.filter(k=>!k.gira);if(s&&s.v===11&&s.obras&&s.obras.Residencia==null)s.obras.Residencia=0;if(s&&s.v===11&&s.cnv!==2){s.cnv=2;try{const bad=[];(s.clubs||[]).forEach(k=>(k.ros||[]).forEach(p=>{if(p.sel>0&&p.o<callMin(p,k)&&!p.selT){p.sel=0;if(k.i===s.me){p.e=Math.min(100,(p.e||0)+6);bad.push(p.n);}}}));
     if(bad.length&&s.intl&&s.intl.list)s.intl.list=s.intl.list.filter(x=>!bad.includes(x.n));}catch(e){}}
   return s&&s.v===11?fbMig(itMig(deMig(frMig(enMig(euMig(obMig(rfMig2(rfMig(econMig(s)))))))))):null;}catch(e){return null;}}
 function load(){return null;}
@@ -1446,6 +1446,7 @@ function doIntl(){
     if(b&&Math.random()<.5){p.sel=1;p.e=Math.max(25,p.e-3);p.selT=b;mine.push(p);}});
   const ysub=[];S.youths.forEach(y=>{const b=youthCall(y);if(b&&Math.random()<.5){y.icn=(y.icn||0)+1;y.icl=b;if(Math.random()<.4&&y.o<y.pot)y.o++;ysub.push(`${y.n} (${b} de ${ntN(y.nat||"ESP")[0]})`);}});
   if(ysub.length){log(`🌍 Selecciones inferiores: ${ysub.join(", ")}.`);inbPush({ic:"🌍",from:"Federación",sub:`Convocatorias inferiores: ${ysub.length} canterano(s)`,pv:ysub[0],u:false,body:`Tus canteranos que despuntan han sido convocados con sus selecciones de categorías inferiores:${ysub.map(t=>`<div style="margin:3px 0">• <b>${t}</b></div>`).join("")}<div class="m" style="margin-top:4px">Criterios mínimos: Sub-16 (hasta 15 años) MED 66+ y potencial 82+; Sub-18 (16-17) MED 68+ y pot. 84+; Sub-21 (18-20) MED 70+ y pot. 84+, ajustados al nivel de su país. Vuelven con experiencia: a veces suben 1 de MED.</div>`});}
+  {const nm=nextMatchDay();S.intlEnd=Math.max(S.day,(nm==null?S.day+7:nm)-1);}
   S.intl={md:S.md,list:mine.map(p=>({n:p.n,nat:p.nat,t:p.selT||"",inj:p.injIntl?p.inj:0}))};
   mine.forEach(p=>{delete p.injIntl;delete p.selT;});
   if(mine.length){
@@ -1904,6 +1905,7 @@ function runTask(i){
   S.trd.push(i);
 }
 function dayTick(){
+  if(S.intlEnd!=null&&S.day>=S.intlEnd){S.intlEnd=null;let n=0;S.clubs.forEach(k=>k.ros.forEach(p=>{if(p.sel>0){p.sel=0;if(k.i===S.me)n++;}}));if(n)log(`🌍 Vuelven de sus selecciones ${n} jugador(es): disponibles para el próximo partido.`);}
   const c=me(),rec=3+ef("Fisioterapeuta")*.4+ef("Preparador Físico")*.3+.2*(S.obras.Gimnasio||0);
   c.ros.forEach(p=>{p.e=Math.round(clamp(p.e+rec,0,100));});
   if(((S.day%7)+7)%7===0){
@@ -3725,7 +3727,7 @@ function inboxMsgs(){
   if(c.cash<4)m.push({id:"cash",ic:"💰",from:"Director financiero",sub:"Caja baja",pv:`€${c.cash.toFixed(1)}M`,u:true,body:"Sube juveniles de La Cantera o amplía Palcos VIP para equilibrar las cuentas.",ac:`<button type="button" data-a="go" data-t="std">Ir a Estadio</button>`});
   {const nd=obNeed(upDiv(c.div)),rk=tableOrder().findIndex(x=>x.i===S.me)+1;if(tier(c.div)>=1&&nd.length&&rk>0&&rk<=upZone(c.div)+2&&S.md>=NR()*.35)m.push({id:"obr",ic:"🏗️",from:"Federación",sub:`Requisitos de ${dvf(upDiv(c.div))}`,pv:obTxt(nd),u:true,body:"Estás en zona de ascenso, pero tu estadio no cumple lo exigido. Termina las obras antes de que acabe la temporada o tendrás que ceder tu plaza.",ac:`<button type="button" data-a="go" data-t="std">Ir a Estadio</button>`});}
   if(c.ros.length>=MAXS-1)m.push({id:"full",ic:"👥",from:"Secretario técnico",sub:"Plantilla casi llena",pv:`${c.ros.length}/${MAXS}`,u:false,body:"Vende a algún suplente para poder fichar.",ac:`<button type="button" data-a="go" data-t="mkt">Ir a Mercado</button>`});
-  const nb=S.cal.br.find(b=>b>=S.md);if(nb&&nb-S.md<=1)m.push({id:"intl",ic:"🌍",from:"Federación",sub:`Parón de selecciones antes de la J${nb}`,pv:"Tus internacionales pueden perderse un partido",u:false,body:"Los jugadores convocados no estarán disponibles.",ac:""});
+  const nb=S.cal.br.find(b=>b>=S.md);if(nb&&nb-S.md<=1)m.push({id:"intl",ic:"🌍",from:"Federación",sub:`Parón de selecciones antes de la J${nb}`,pv:"La liga se para; tus internacionales viajan",u:false,body:"Los convocados estarán con sus selecciones durante el parón y volverán para el siguiente partido.",ac:""});
   if(c.par!=null)return m.filter(x=>!["abo","cash","full","obr","spn","tv","win"].includes(x.id)&&!String(x.id).startsWith("op"));
   return m;
 }
@@ -3758,7 +3760,7 @@ function offView(v,c){
   if(c.par==null&&S.offers&&S.offers.length&&S.md===1)tips.push("🧳 Tienes ofertas de otros clubes en 💼 Club.");
   if(c.par==null&&c.cash<4)tips.push("💰 Caja baja: sube juveniles de La Cantera o amplía Palcos VIP.");
   if(c.par==null&&c.ros.length>=MAXS-1)tips.push("👥 Plantilla casi llena: vende a algún suplente.");
-  const nextBreak=S.cal.br.find(b=>b>=S.md);if(nextBreak&&nextBreak-S.md<=1&&!S.over)tips.push(`🌍 Se acerca un parón de selecciones (antes de la J${nextBreak}): tus internacionales pueden perderse un partido.`);
+  const nextBreak=S.cal.br.find(b=>b>=S.md);if(nextBreak&&nextBreak-S.md<=1&&!S.over)tips.push(`🌍 Se acerca un parón de selecciones (antes de la J${nextBreak}): tus internacionales viajan con sus selecciones y vuelven cansados, pero disponibles para el siguiente partido.`);
   if(!tips.length)tips.push("✅ Plantilla equilibrada y lista para competir.");
   const ex=nextExtra(),n=nextOpp(),ord=tableOrder(),pos=ord.findIndex(x=>x.i===S.me)+1,e=S.last;
   const nx=n?`<div class="card"><strong class="y">📅 Próximo partido · J${S.md}</strong><div style="margin-top:6px;font-size:13px">${n.home?"🏠 vs":"✈️ en"} <b>${n.o.n}</b>${n.dby?` <span class="k">🔥 ${n.dby.n}</span>`:""}</div>
