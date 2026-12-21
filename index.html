@@ -1162,10 +1162,12 @@ function pickTv(i){
 function switchClub(i){
   const old=me(),nw=S.clubs[i];
   old.coach=nmFor(cNat(old));nw.coach="Tú";
-  S.me=i;S.obras=initObras(nw);S.obraAct=null;S.youths=[];S.canLvl=1;S.tr={tac:0,tec:0,fis:0,por:0};S.tixm={};S.tix=1;S.hype=.5;
+  /* Mismo club matriz y filial: la cantera (juveniles y su nivel) se queda contigo al subir o bajar */
+  const kin=old.par===i||nw.par===S.me,keepY=kin?S.youths:[],keepL=kin?(S.canLvl||1):1;
+  S.me=i;S.obras=initObras(nw);S.obraAct=null;S.youths=keepY;S.canLvl=keepL;S.tr={tac:0,tec:0,fis:0,por:0};S.tixm={};S.tix=1;S.hype=.5;
   S.slots=autoSlots(nw,S.form,true);S.offers=[];S.tv=null;
   if((nw.ct||"ES")!==ctry()){S.ctry=nw.ct||"ES";S.clq=S.elq=null;S.sup=[];}
-  setFix();setComps();S.obj=calcObj();genMkt();addYouth(1);addYouth(1);genTv();S.ss=newSS();S.fx=[];S.conf=60;S.loans=[];S.pf=0;S.reqMd=0;S.ab=null;S.amb=50;S.ambB=0;S.penu=[];genSpn();genBoard();genPre();
+  setFix();setComps();S.obj=calcObj();genMkt();if(!kin){addYouth(1);addYouth(1);}genTv();S.ss=newSS();S.fx=[];S.conf=60;S.loans=[];S.pf=0;S.reqMd=0;S.ab=null;S.amb=50;S.ambB=0;S.penu=[];genSpn();genBoard();genPre();
   log(`🔀 Nuevo reto: ahora entrenas al ${nw.n}${CTC[ctry()].fl?" ("+CTC[ctry()].n1+")":""}.`);save();render();
 }
 function retireMine(p){
