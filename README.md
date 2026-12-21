@@ -483,3 +483,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 115: los internacionales viajan durante el parón de selecciones (la liga ya se para esas semanas) y vuelven disponibles para el siguiente partido; antes se perdían además la primera jornada tras el parón.
 - Fase 116: refuerzo en la tanda de penaltis — solo lanzan los que terminan el partido en el campo (nunca expulsados por doble amarilla o roja).
 - Fase 117: el objetivo 'fichar un jugador de [país]' ya no pide nacionalidades casi inexistentes y siempre deja al menos 3 jugadores de ese país en el mercado (libres), de calidad alta, media y baja.
+- Fase 118: subir un jugador del filial al primer equipo cuenta para el objetivo 'subir canterano(s)'.
