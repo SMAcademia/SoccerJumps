@@ -2096,7 +2096,8 @@ function cupBracket(){
 let PK=null,PKT=0;
 const pkSk=p=>p?(p.at?p.at.pen:p.o):60;
 const pkGs=p=>p?(p.at?p.at.por:p.o):60;
-const pkXI=t=>t.slots.filter(q=>!q.out).map(q=>t.c.ros.find(x=>x.id===q.pid)).filter(Boolean);
+/* Solo pueden lanzar los que terminan el partido en el campo: ni expulsados (doble amarilla o roja), ni lesionados que salieron, ni sustituidos */
+const pkXI=t=>t.slots.filter(q=>!q.out&&!(t.cd||[]).some(x=>x[0]===q.pid&&x[1]==="r")).map(q=>t.c.ros.find(x=>x.id===q.pid)).filter(Boolean);
 const pkSort=l=>[...l].sort((a,b)=>((a.p==="POR")-(b.p==="POR"))||pkSk(b)-pkSk(a));
 const pkGK=t=>pkXI(t).find(p=>p.p==="POR")||t.c.ros.find(p=>p.p==="POR")||pkXI(t)[0];
 function pkOutcome(sk,kz,aq,gs,gz,ar){
