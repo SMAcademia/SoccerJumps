@@ -1,0 +1,85 @@
+name: Android APK y AAB
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "capacitor.config.json", ".github/workflows/android.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Preparar web (www)
+        run: |
+          mkdir www
+          cp index.html manifest.webmanifest icon.svg www/
+          sed -i 's/,viewport-fit=cover//' www/index.html
+      - name: Capacitor + Android
+        run: |
+          npm init -y >/dev/null
+          npm i @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          npx cap sync android
+      - name: Iconos
+        run: |
+          sudo apt-get install -y -qq librsvg2-bin imagemagick >/dev/null
+          R=android/app/src/main/res
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}
+            rsvg-convert -w $s -h $s icon.svg -o $R/mipmap-$n/ic_launcher.png
+            cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
+            f=$((s*9/4)); i=$((f*60/100))
+            rsvg-convert -w $i -h $i icon.svg -o /tmp/fg.png
+            convert -size ${f}x${f} xc:none /tmp/fg.png -gravity center -composite $R/mipmap-$n/ic_launcher_foreground.png
+          done
+          printf '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#050811</color></resources>' > $R/values/ic_launcher_background.xml
+      - name: Firma y versión
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > android/app/release.keystore; P="$KS_PASS"; A="$KS_ALIAS"
+          else
+            echo "::warning::Sin clave propia: se firma con una clave temporal (el APK no se podrá actualizar encima del anterior)."
+            P=$(openssl rand -hex 12); A=temporal
+            keytool -genkeypair -keystore android/app/release.keystore -storepass "$P" -keypass "$P" -alias "$A" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SM Academia"
+          fi
+          echo "::add-mask::$P"
+          python3 - "$P" "$A" "${{ github.run_number }}" <<'PY'
+          import re,sys
+          p,a,vc=sys.argv[1:4]
+          g=open('android/app/build.gradle').read()
+          g=re.sub(r'versionCode \d+','versionCode '+vc,g)
+          g=re.sub(r'versionName "[^"]*"','versionName "1.0.'+vc+'"',g)
+          sc="signingConfigs {\n release {\n storeFile file('release.keystore')\n storePassword '%s'\n keyAlias '%s'\n keyPassword '%s'\n }\n }\n"%(p,a,p)
+          g=g.replace("android {\n","android {\n"+sc,1)
+          g=re.sub(r'(buildTypes\s*\{\s*release\s*\{)',r'\1\n signingConfig signingConfigs.release',g,1)
+          open('android/app/build.gradle','w').write(g)
+          PY
+          grep -n "signingConfig \|versionCode\|targetSdk" android/app/build.gradle android/variables.gradle
+      - name: Compilar APK y AAB
+        working-directory: android
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Recoger archivos
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/release/app-release.apk out/SoccerCoachSimulator.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/SoccerCoachSimulator.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: out/* }
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Android (última versión)
+          body: "Descarga SoccerCoachSimulator.apk en el móvil e instálalo. El .aab es para Google Play."
+          files: out/*
+          make_latest: true

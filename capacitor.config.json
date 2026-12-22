@@ -1,0 +1,10 @@
+{
+  "appId": "com.smacademia.soccercoach",
+  "appName": "Soccer Coach Simulator",
+  "webDir": "www",
+  "backgroundColor": "#050811",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" }
+  }
+}
