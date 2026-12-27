@@ -485,3 +485,4 @@ Prestigio del mánager más realista: curva con rendimientos decrecientes (5 est
 - Fase 117: el objetivo 'fichar un jugador de [país]' ya no pide nacionalidades casi inexistentes y siempre deja al menos 3 jugadores de ese país en el mercado (libres), de calidad alta, media y baja.
 - Fase 118: subir un jugador del filial al primer equipo cuenta para el objetivo 'subir canterano(s)'.
 - Fase 119: botón '🌱 XI Promesas' (con límite de edad ≤19/≤21/≤23) que alinea a los mejores jugadores jóvenes; si faltan en una posición, completa con los más jóvenes disponibles.
+- Fase 121: sonido — música épica deportiva de fondo (sintetizada, bucle de 8 compases, empieza al primer toque) y ovación de estadio con fanfarria al ganar un título; botón 🔊/🔇 en la barra superior (se recuerda).
